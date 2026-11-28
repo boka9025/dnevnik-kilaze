@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dnevnik kilaže</title>
+<meta name="description" content="Osobni dnevnik treninga: setovi, rutine, rekordi i tjelesne mjere.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kilaža">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF0F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D0F12" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one-column phone app — sticky view header, scrolling cards, dock (rest timer) above a fixed tab bar. */
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --surface2:#E4E7EC; --line:#D5D9E0;
+  --fg:#12151A; --muted:#5E6673; --accent:#1F55E0; --accent-fg:#FFFFFF;
+  --good:#16935A; --warn:#B87400; --bad:#D0362A;
+  --body-base:#C9CED7; --body-neutral:#DADEE5; --mus-p:#E3342A; --mus-s:#F1A39B;
+  --plate-red:#D9372B; --plate-blue:#1F55E0; --plate-yellow:#F0B90B; --plate-green:#1E9B4F; --plate-white:#F4F5F7; --plate-steel:#9AA1AC;
+  --display:"Barlow Condensed","Arial Narrow",-apple-system,system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --gut-l:max(16px, env(safe-area-inset-left, 0px));
+  --gut-r:max(16px, env(safe-area-inset-right, 0px));
+  --dock:0px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D0F12; --surface:#171A1F; --surface2:#22262D; --line:#2C313A;
+  --fg:#EDEFF2; --muted:#8E96A3; --accent:#5B86FF; --accent-fg:#FFFFFF;
+  --good:#3CCB7F; --warn:#F2B233; --bad:#FF5F52; --plate-white:#E6E8EC; --body-base:#3A414C; --body-neutral:#2D333C; --mus-p:#FF4A3D; --mus-s:#8C3A33; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0D0F12; --surface:#171A1F; --surface2:#22262D; --line:#2C313A;
+  --fg:#EDEFF2; --muted:#8E96A3; --accent:#5B86FF; --accent-fg:#FFFFFF;
+  --good:#3CCB7F; --warn:#F2B233; --bad:#FF5F52; --plate-white:#E6E8EC; --body-base:#3A414C; --body-neutral:#2D333C; --mus-p:#FF4A3D; --mus-s:#8C3A33; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--fg);font:16px/1.4 var(--body);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+input,select,textarea{font:inherit;color:var(--fg);font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.g{padding-left:var(--gut-l);padding-right:var(--gut-r)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.disp{font-family:var(--display);letter-spacing:.01em}
+
+#main{padding-bottom:calc(76px + var(--dock) + env(safe-area-inset-bottom,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-block:12px 10px;display:flex;align-items:center;gap:12px;min-height:58px}
+.top h1{font:700 30px/1 var(--display);margin:0;flex:1;min-width:0;text-wrap:balance;letter-spacing:.01em}
+.top .sub{font-size:13px;color:var(--muted)}
+.linkbtn{color:var(--accent);font-weight:600;padding:8px 2px}
+.content{display:flex;flex-direction:column;gap:18px;padding-block:6px 20px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 -6px}
+.sec-h h2{font:600 13px/1.2 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:600;background:var(--surface2);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.good{background:var(--good);color:#fff}
+.btn.danger{color:var(--bad);background:transparent}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:0 12px;border-radius:9px;font-size:14px}
+.btn:disabled{opacity:.45}
+
+.card{background:var(--surface);border-radius:14px;padding:14px}
+.list{background:var(--surface);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--muted);flex:none}
+
+.empty{text-align:center;padding:28px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--fg);font:600 22px/1.2 var(--display);margin-bottom:6px}
+
+.start-card{display:flex;flex-direction:column;gap:12px}
+.routine{display:flex;flex-direction:column;gap:10px}
+.routine .rt{display:flex;align-items:center;gap:8px}
+.routine .rt b{flex:1;min-width:0;font:600 22px/1.1 var(--display)}
+.tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface2);border-radius:6px;padding:2px 6px}
+.routine p{margin:0;font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--muted);flex:none}
+.iconbtn:active{background:var(--surface2)}
+
+/* active workout */
+.wk-head{display:flex;flex-direction:column;gap:10px}
+.wk-name{width:100%;border:0;background:transparent;font:700 30px/1.1 var(--display);padding:0;color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border-radius:12px;padding:10px 12px;min-width:0}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font:600 24px/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex{background:var(--surface);border-radius:14px;padding:12px 0 8px;display:flex;flex-direction:column;gap:6px}
+.ex-h{display:flex;align-items:center;gap:8px;padding:0 6px 0 14px}
+.ex-h .nm{flex:1;min-width:0;text-align:left;color:var(--accent);font:600 21px/1.15 var(--display)}
+.ex-meta{display:flex;gap:10px;align-items:center;padding:0 14px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);background:var(--surface2);border-radius:999px;padding:5px 10px}
+.note{width:100%;border:0;background:transparent;padding:2px 14px;font-size:14px;color:var(--fg)}
+.note::placeholder{color:var(--muted)}
+.sets{display:flex;flex-direction:column}
+.srow{display:grid;grid-template-columns:34px minmax(0,1fr) 70px 62px 44px;gap:6px;align-items:center;padding:4px 10px 4px 10px}
+.srow.t-mode{grid-template-columns:34px minmax(0,1fr) 92px 44px}
+.srow.hdr{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding-block:2px}
+.srow.hdr>*{text-align:center}
+.srow.hdr>:nth-child(2){text-align:left}
+.srow.done{background:color-mix(in srgb, var(--good) 13%, transparent)}
+.sno{height:38px;border-radius:8px;font:600 18px/1 var(--display);font-variant-numeric:tabular-nums}
+.sno.wu{color:var(--warn)} .sno.d{color:var(--accent)} .sno.f{color:var(--bad)}
+.prev{font-size:14px;color:var(--muted);text-align:left;height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.sin{width:100%;height:38px;border:0;border-radius:8px;background:var(--surface2);text-align:center;font-weight:600;font-variant-numeric:tabular-nums;padding:0 4px}
+.sin::placeholder{color:var(--muted);font-weight:500;opacity:.8}
+.srow.done .sin{background:transparent}
+.chk{width:40px;height:38px;border-radius:9px;background:var(--surface2);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);justify-self:center}
+.srow.done .chk{background:var(--good);color:#fff}
+.pr{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--warn);margin-left:4px;vertical-align:1px}
+.addset{margin:4px 14px 2px;min-height:38px;border-radius:9px;background:var(--surface2);font-weight:600;font-size:14px}
+
+/* dock */
+#dock{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;flex-direction:column;gap:8px;padding-left:var(--gut-l);padding-right:var(--gut-r);padding-bottom:8px;pointer-events:none}
+#dock>*{pointer-events:auto}
+.restbar{background:var(--fg);color:var(--bg);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.restbar .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent)}
+.restbar .tm{font:700 28px/1 var(--display);font-variant-numeric:tabular-nums;flex:1}
+.restbar .tm small{font:500 13px/1 var(--body);opacity:.7;margin-left:6px}
+.restbar button{min-height:36px;padding:0 10px;border-radius:9px;background:color-mix(in srgb, var(--bg) 16%, transparent);font-weight:600;font-size:14px;color:var(--bg)}
+.banner{background:var(--accent);color:var(--accent-fg);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2);width:100%;text-align:left}
+.banner .num{margin-left:auto;font:700 22px/1 var(--display)}
+
+/* tabs */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-left:var(--gut-l);padding-right:var(--gut-r);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+#tabs button[aria-current="page"]{color:var(--accent)}
+
+/* sheet */
+#sheetWrap{position:fixed;inset:0;z-index:20}
+.backdrop{position:absolute;inset:0;background:rgba(5,8,12,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;background:var(--bg);border-radius:18px 18px 0 0;overflow:auto;-webkit-overflow-scrolling:touch;padding-left:var(--gut-l);padding-right:var(--gut-r);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.sheet.tall{height:90%}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 4px;flex:none}
+.sh-h{display:flex;align-items:center;gap:8px;padding-block:8px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+.sh-h h3{flex:1;min-width:0;margin:0;font:700 24px/1.1 var(--display)}
+.sh-body{display:flex;flex-direction:column;gap:12px}
+.sheet.tall{padding-bottom:0}
+.sh-foot{position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:2}
+.menu{background:var(--surface);border-radius:14px;overflow:hidden}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-top:1px solid var(--line);text-align:left;font-weight:500}
+.menu button:first-child{border-top:0}
+.menu button.danger{color:var(--bad)}
+.menu button .s{margin-left:auto;color:var(--muted);font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+.inp{width:100%;min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:0 12px}
+textarea.inp{padding:10px 12px;min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.search{position:relative}
+.search input{padding-left:38px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin-inline:calc(-1 * var(--gut-l)) calc(-1 * var(--gut-r));padding-inline:var(--gut-l) var(--gut-r)}
+.chips::-webkit-scrollbar{display:none}
+.fchip{flex:none;min-height:34px;padding:0 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:500}
+.fchip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pick .row{cursor:pointer}
+.tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex:none;color:transparent}
+.row[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+.avatar{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:inline-flex;align-items:center;justify-content:center;font:700 15px/1 var(--display);color:var(--muted);flex:none;letter-spacing:.02em}
+.stepper{display:inline-flex;align-items:center;background:var(--surface2);border-radius:10px;flex:none}
+.stepper button{width:34px;height:34px;font-size:20px;font-weight:600;color:var(--accent)}
+.stepper span{min-width:46px;text-align:center;font-size:14px;font-weight:600}
+
+/* history */
+.wcard{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.wcard .wt{display:flex;align-items:baseline;gap:8px}
+.wcard .wt b{font:600 22px/1.1 var(--display);flex:1;min-width:0}
+.wcard .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.wcard .meta span{display:flex;flex-direction:column}
+.wcard .meta small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.wcard .meta strong{font:600 19px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.wcard ul{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:14px}
+.wcard li{display:flex;gap:8px}
+.wcard li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcard li .b{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.month{font:600 13px/1.2 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:6px 0 -8px}
+.trophy{color:var(--warn);font-weight:700;font-size:13px}
+
+.detail-set{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
+.detail-set:first-of-type{border-top:0}
+
+/* charts & tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--surface);border-radius:12px;padding:12px}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font:600 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .d{font-size:12px;color:var(--muted)}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:11px var(--body);font-variant-numeric:tabular-nums}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{fill:var(--accent);opacity:.13}
+.chart .pt{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.chart .end{fill:var(--accent)}
+.chart .endlbl{fill:var(--fg);font:600 13px var(--display)}
+.chart .barr{fill:var(--accent)}
+.chart .barr.zero{fill:var(--surface2)}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;min-height:32px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mbar{display:grid;grid-template-columns:92px 1fr 34px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.mbar .tr{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.mbar .tr i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.mbar .c{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* plate calculator */
+.plates{display:flex;align-items:center;justify-content:center;min-height:140px;padding:10px 0;overflow-x:auto}
+.plates .sleeve{height:14px;width:26px;background:var(--plate-steel);border-radius:2px;flex:none}
+.plates .bar{height:10px;width:46px;background:var(--plate-steel);flex:none}
+.plates .collar{height:28px;width:8px;background:var(--plate-steel);border-radius:2px;flex:none}
+.plate{width:16px;border-radius:3px;margin:0 1px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font:700 10px/1 var(--display);writing-mode:vertical-rl;transform:rotate(180deg)}
+.pl25{height:130px;background:var(--plate-red)} .pl20{height:130px;background:var(--plate-blue)} .pl15{height:116px;background:var(--plate-yellow);color:#222}
+.pl10{height:100px;background:var(--plate-green)} .pl5{height:76px;background:var(--plate-white);color:#222;width:12px;border:1px solid var(--line)}
+.pl2_5{height:60px;background:var(--plate-red);width:10px} .pl1_25{height:48px;background:var(--plate-steel);width:9px;color:#222}
+.platelist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+
+.bd{display:block;flex:none}
+.bd .m0{fill:var(--body-base)} .bd .nb{fill:var(--body-neutral)} .bd .mp{fill:var(--mus-p)} .bd .ms{fill:var(--mus-s)}
+.bdbox{background:var(--surface2);border-radius:10px;padding:3px;flex:none;display:inline-flex}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.langsw{display:flex;background:var(--surface2);border-radius:9px;padding:2px}
+.langsw button{min-height:30px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:700;color:var(--muted)}
+.langsw button[aria-pressed="true"]{background:var(--surface);color:var(--fg)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:30;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 28px rgba(0,0,0,.3);text-align:center}
+.sync{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.on{background:var(--good)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.kv:first-child{border-top:0}
+.kv b{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: no-preference){
+  .sheet{animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+<div id="main" aria-live="polite"></div>
+<div id="dock"></div>
+<nav id="tabs" ></nav>
+<div id="sheetWrap" hidden><div class="backdrop" data-a="closeSheet"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const APP_VERSION="2026.11.28";
+(function(){
+"use strict";
+
+/* ---------- state ---------- */
+const LS='dnevnik-kilaze-v1';
+const S={routines:[],workouts:[],custom:[],settings:{rest:90,sound:true,lang:'hr'},bw:[],meas:[],deleted:[],seeded:false,active:null,metaAt:0,activeAt:0};
+const ui={tab:'train',view:null,sheet:null,exq:'',exMuscle:'',restEnd:0,restTotal:0,metric:'e1rm',sync:'local'};
+const DEF_SET={rest:90,sound:true,lang:'hr'};
+function lsLoad(){try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);Object.assign(S,d);S.settings=Object.assign({},DEF_SET,d.settings||{});}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+lsLoad();
+if(!Array.isArray(S.meas))S.meas=[];
+if(!Array.isArray(S.maxes))S.maxes=[];
+function migrateBw(){if(Array.isArray(S.bw)&&S.bw.length){S.bw.forEach(b=>{if(b&&b.d&&typeof b.kg==='number'&&!S.meas.some(e=>e.d===b.d))S.meas.push({id:'m'+b.d.toString(36),d:b.d,v:{weight:b.kg}});});S.bw=[];return true;}return false;}
+if(migrateBw()){S.metaAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+
+/* ---------- language ---------- */
+const EN=()=>S.settings.lang==='en';
+const L=(hr,en)=>EN()?en:hr;
+let F={};
+function setupFmt(){
+  const loc=EN()?'en-GB':'hr-HR';
+  F={nf:new Intl.NumberFormat(loc,{maximumFractionDigits:2}),nf1:new Intl.NumberFormat(loc,{maximumFractionDigits:1}),n0:new Intl.NumberFormat(loc,{maximumFractionDigits:0}),
+    d:new Intl.DateTimeFormat(loc,{weekday:'short',day:'numeric',month:'short'}),dy:new Intl.DateTimeFormat(loc,{day:'numeric',month:'short',year:'numeric'}),
+    t:new Intl.DateTimeFormat(loc,{hour:'2-digit',minute:'2-digit'}),m:new Intl.DateTimeFormat(loc,{month:'long',year:'numeric'})};
+  document.documentElement.lang=EN()?'en':'hr';
+}
+setupFmt();
+function plHr(n,one,few,many){const a=n%10,b=n%100;if(a===1&&b!==11)return one;if(a>=2&&a<=4&&(b<12||b>14))return few;return many;}
+
+/* ---------- exercise library ---------- */
+const MUSCLES=['Prsa','Leđa','Ramena','Biceps','Triceps','Noge','Gluteus','Listovi','Trbuh','Podlaktice','Cijelo tijelo'];
+const MUS_EN={'Prsa':'Chest','Leđa':'Back','Ramena':'Shoulders','Biceps':'Biceps','Triceps':'Triceps','Noge':'Legs','Gluteus':'Glutes','Listovi':'Calves','Trbuh':'Core','Podlaktice':'Forearms','Cijelo tijelo':'Full body','Ostalo':'Other'};
+const EQUIP=['Šipka','Bučice','Sajla','Sprava','Tijelo','Kettlebell','Smith','Ostalo'];
+const EQ_EN={'Šipka':'Barbell','Bučice':'Dumbbell','Sajla':'Cable','Sprava':'Machine','Tijelo':'Bodyweight','Kettlebell':'Kettlebell','Smith':'Smith machine','Ostalo':'Other'};
+const mus=m=>EN()?(MUS_EN[m]||m):m;
+const eq=m=>EN()?(EQ_EN[m]||m):m;
+const TYPES={w:['Kilaža × ponavljanja','Weight × reps'],bw:['Vlastita težina (+ dodatni kg)','Bodyweight (+ added kg)'],t:['Vrijeme (sekunde)','Duration (seconds)']};
+const typeLbl=t=>L(TYPES[t][0],TYPES[t][1]);
+const MK={chest:['Prsa','Chest'],delts:['Prednje rame','Front delts'],rdelt:['Stražnje rame','Rear delts'],biceps:['Biceps','Biceps'],triceps:['Triceps','Triceps'],forearms:['Podlaktice','Forearms'],abs:['Trbušni','Abs'],obliques:['Kosi trbušni','Obliques'],quads:['Kvadricepsi','Quads'],hams:['Stražnja loža','Hamstrings'],glutes:['Gluteus','Glutes'],calves:['Listovi','Calves'],traps:['Trapezi','Traps'],rhomboids:['Romboidi','Rhomboids'],lats:['Latissimus','Lats'],lowback:['Donja leđa','Lower back']};
+const GROUP_MK={'Prsa':['chest'],'Leđa':['lats','traps'],'Ramena':['delts'],'Biceps':['biceps'],'Triceps':['triceps'],'Noge':['quads','hams'],'Gluteus':['glutes'],'Listovi':['calves'],'Trbuh':['abs'],'Podlaktice':['forearms'],'Cijelo tijelo':['quads','glutes','lats','delts']};
+/* id | hr | en | group | equipment | type | primary | secondary */
+const EX_RAW=`bench|Bench press (šipka)|Bench Press (Barbell)|Prsa|Šipka|w|chest|delts,triceps
+incline_bench|Kosi bench press (šipka)|Incline Bench Press (Barbell)|Prsa|Šipka|w|chest,delts|triceps
+db_bench|Potisak bučicama (ravna klupa)|Bench Press (Dumbbell)|Prsa|Bučice|w|chest|delts,triceps
+db_incline|Kosi potisak bučicama|Incline Bench Press (Dumbbell)|Prsa|Bučice|w|chest,delts|triceps
+db_fly|Razvlačenje bučicama|Chest Fly (Dumbbell)|Prsa|Bučice|w|chest|delts
+cable_cross|Crossover na sajli|Cable Crossover|Prsa|Sajla|w|chest|delts
+chest_press|Chest press (sprava)|Chest Press (Machine)|Prsa|Sprava|w|chest|delts,triceps
+pec_deck|Pec deck (razvlačenje za prsa)|Pectoral Fly / Pec Deck (Machine)|Prsa|Sprava|w|chest|delts
+machine_fly|Razvlačenje na spravi|Chest Fly (Machine)|Prsa|Sprava|w|chest|delts
+pushup|Sklekovi|Push-Up|Prsa|Tijelo|bw|chest|delts,triceps,abs
+dips|Propadanja (dips)|Chest Dip|Prsa|Tijelo|bw|chest,triceps|delts
+deadlift|Mrtvo dizanje (šipka)|Deadlift (Barbell)|Leđa|Šipka|w|lowback,hams,glutes|quads,traps,forearms,lats
+pullup|Zgibovi|Pull-Up|Leđa|Tijelo|bw|lats|biceps,rdelt,forearms
+chinup|Zgibovi pothvatom|Chin-Up|Leđa|Tijelo|bw|lats,biceps|forearms
+lat_pd|Lat pulldown (sajla)|Lat Pulldown (Cable)|Leđa|Sajla|w|lats|biceps,rdelt
+bb_row|Veslanje šipkom|Bent Over Row (Barbell)|Leđa|Šipka|w|lats,traps|rdelt,biceps,lowback
+db_row|Jednoručno veslanje bučicom|Single Arm Row (Dumbbell)|Leđa|Bučice|w|lats|rdelt,biceps,traps
+cable_row|Veslanje na sajli (sjedeći)|Seated Cable Row|Leđa|Sajla|w|lats,traps|rdelt,biceps
+tbar_row|T-bar veslanje|T-Bar Row|Leđa|Šipka|w|lats,traps|rdelt,biceps,lowback
+pullover|Pullover na sajli|Straight Arm Pulldown (Cable)|Leđa|Sajla|w|lats|chest,triceps
+hyperext|Hiperekstenzija|Back Extension|Leđa|Tijelo|bw|lowback|glutes,hams
+shrug|Slijeganje ramenima (bučice)|Shrug (Dumbbell)|Leđa|Bučice|w|traps|forearms
+ohp|Vojnički potisak (šipka)|Overhead Press (Barbell)|Ramena|Šipka|w|delts|triceps,traps
+db_press|Potisak bučicama iznad glave|Shoulder Press (Dumbbell)|Ramena|Bučice|w|delts|triceps
+machine_sp|Potisak za ramena (sprava)|Shoulder Press (Machine)|Ramena|Sprava|w|delts|triceps,traps
+iso_sp|Jednoručni potisak za ramena (Hammer Strength)|Iso-Lateral Shoulder Press (Hammer Strength)|Ramena|Sprava|w|delts|triceps,traps
+arnold|Arnold potisak|Arnold Press (Dumbbell)|Ramena|Bučice|w|delts|triceps
+lat_raise|Odručenje bučicama|Lateral Raise (Dumbbell)|Ramena|Bučice|w|delts|traps
+cable_lat|Odručenje na sajli|Lateral Raise (Cable)|Ramena|Sajla|w|delts|traps
+front_raise|Prednje podizanje bučica|Front Raise (Dumbbell)|Ramena|Bučice|w|delts|chest
+face_pull|Face pull|Face Pull (Cable)|Ramena|Sajla|w|rdelt,traps|biceps
+rear_delt|Stražnje rame (sprava)|Rear Delt Machine (Reverse Fly)|Ramena|Sprava|w|rdelt|traps
+rear_delt_row|Veslanje za stražnje rame (sprava)|Rear Delt Row (Machine)|Leđa|Sprava|w|rdelt,traps,rhomboids|lats,biceps
+bb_curl|Pregib s ravnom šipkom|Bicep Curl (Straight Barbell)|Biceps|Šipka|w|biceps|forearms
+db_curl|Pregib s bučicama|Bicep Curl (Dumbbell)|Biceps|Bučice|w|biceps|forearms
+hammer|Hammer pregib|Hammer Curl (Dumbbell)|Biceps|Bučice|w|biceps,forearms|
+ez_reverse|Obrnuti pregib sa Z šipkom|Z Bar Reverse Biceps Curl|Biceps|Šipka|w|forearms,biceps|
+preacher|Pregib na Scott klupi|Preacher Curl (Barbell)|Biceps|Šipka|w|biceps|forearms
+cable_curl|Pregib na sajli|Bicep Curl (Cable)|Biceps|Sajla|w|biceps|forearms
+conc_curl|Koncentrirani pregib|Concentration Curl|Biceps|Bučice|w|biceps|forearms
+cgbp|Bench press uskim hvatom|Close Grip Bench Press|Triceps|Šipka|w|triceps,chest|delts
+skull|Francuski potisak|Skullcrusher (Barbell)|Triceps|Šipka|w|triceps|
+pushdown|Ekstenzija na sajli (pushdown)|Triceps Pushdown (Cable)|Triceps|Sajla|w|triceps|
+oh_ext|Ekstenzija iznad glave (sajla)|Overhead Triceps Extension (Cable)|Triceps|Sajla|w|triceps|
+bench_dip|Propadanja na klupi|Bench Dip|Triceps|Tijelo|bw|triceps|chest,delts
+squat|Čučanj (šipka)|Squat (Barbell)|Noge|Šipka|w|quads,glutes|hams,lowback
+front_squat|Prednji čučanj|Front Squat (Barbell)|Noge|Šipka|w|quads|glutes,abs
+leg_press|Nožni potisak|Leg Press (Machine)|Noge|Sprava|w|quads,glutes|hams
+hack|Hack čučanj|Hack Squat (Machine)|Noge|Sprava|w|quads|glutes
+goblet|Goblet čučanj|Goblet Squat|Noge|Kettlebell|w|quads,glutes|abs
+bulgarian|Bugarski čučanj|Bulgarian Split Squat|Noge|Bučice|w|quads,glutes|hams
+lunge|Iskoraci s bučicama|Lunge (Dumbbell)|Noge|Bučice|w|quads,glutes|hams
+leg_ext|Ekstenzija nogu|Leg Extension (Machine)|Noge|Sprava|w|quads|
+leg_curl|Pregib nogu ležeći|Lying Leg Curl (Machine)|Noge|Sprava|w|hams|calves
+seat_curl|Pregib nogu sjedeći|Seated Leg Curl (Machine)|Noge|Sprava|w|hams|calves
+rdl|Rumunjsko mrtvo dizanje|Romanian Deadlift (Barbell)|Noge|Šipka|w|hams,glutes|lowback
+sumo|Sumo mrtvo dizanje|Sumo Deadlift (Barbell)|Noge|Šipka|w|glutes,quads,hams|lowback,traps
+smith_squat|Čučanj na Smith spravi|Squat (Smith Machine)|Noge|Smith|w|quads,glutes|hams
+hip_thrust|Hip thrust (šipka)|Hip Thrust (Barbell)|Gluteus|Šipka|w|glutes|hams
+abductor|Abdukcija (sprava)|Hip Abduction (Machine)|Gluteus|Sprava|w|glutes|
+kickback|Kickback na sajli|Glute Kickback (Cable)|Gluteus|Sajla|w|glutes|hams
+calf_stand|Podizanje na prste (stojeći)|Standing Calf Raise|Listovi|Sprava|w|calves|
+calf_seat|Podizanje na prste (sjedeći)|Seated Calf Raise|Listovi|Sprava|w|calves|
+plank|Plank|Plank|Trbuh|Tijelo|t|abs|obliques,delts
+crunch|Trbušnjaci|Crunch|Trbuh|Tijelo|bw|abs|
+hang_raise|Podizanje nogu u visu|Hanging Leg Raise|Trbuh|Tijelo|bw|abs|obliques,forearms
+ab_wheel|Ab wheel|Ab Wheel Rollout|Trbuh|Tijelo|bw|abs|lats
+cable_crunch|Trbušnjaci na sajli|Cable Crunch|Trbuh|Sajla|w|abs|obliques
+russian|Ruski twist|Russian Twist|Trbuh|Tijelo|bw|obliques|abs
+wrist_curl|Pregib zapešća|Wrist Curl (Barbell)|Podlaktice|Šipka|w|forearms|
+kb_swing|Kettlebell swing|Kettlebell Swing|Cijelo tijelo|Kettlebell|w|glutes,hams|lowback,delts
+clean|Nabačaj (power clean)|Power Clean|Cijelo tijelo|Šipka|w|quads,glutes,traps|hams,delts,lowback`;
+const sp=x=>x?x.split(',').filter(Boolean):[];
+const BASE_EX=EX_RAW.split('\n').map(l=>{const [id,name,en,muscle,equip,type,p,s]=l.split('|');return {id,name,en,muscle,equip,type,p:sp(p),s:sp(s)};});
+
+const SAMPLE_ROUTINES=[
+  {id:'r_push',name:'Push',ex:[['bench',4],['db_incline',3],['ohp',3],['lat_raise',3],['pushdown',3]]},
+  {id:'r_pull',name:'Pull',ex:[['deadlift',3],['pullup',3],['bb_row',3],['face_pull',3],['db_curl',3]]},
+  {id:'r_legs',name:'Legs',ex:[['squat',4],['rdl',3],['leg_press',3],['leg_curl',3],['calf_stand',4]]}
+].map(r=>({id:r.id,name:r.name,sample:true,ex:r.ex.map(([exId,sets])=>({exId,sets,rest:null}))}));
+/* example routines from v1 are removed: the user builds their own */
+function dropSamples(){const n=S.routines.length;S.routines=S.routines.filter(r=>!r.sample);if(S.routines.length!==n){S.seeded=true;return true;}return false;}
+if(dropSamples())lsSave();
+
+/* ---------- cloud sync (db capability) ---------- */
+let col=null, metaT=null, actT=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function metaDoc(){return clone({routines:S.routines,custom:S.custom,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes,deleted:S.deleted.slice(-400),seeded:S.seeded,metaAt:S.metaAt});}
+function onDbErr(){ui.sync='error';renderSyncLine();}
+function okSync(){if(ui.sync!=='cloud'){ui.sync='cloud';renderSyncLine();}}
+function touchMeta(){S.metaAt=Date.now();lsSave();clearTimeout(metaT);metaT=setTimeout(()=>{if(col)col.doc('meta').set(metaDoc()).then(okSync,onDbErr);},700);}
+function touchActive(){S.activeAt=Date.now();lsSave();clearTimeout(actT);actT=setTimeout(touchActiveNow,1200);}
+function touchActiveNow(){if(col)col.doc('active').set({active:S.active?clone(S.active):null,activeAt:S.activeAt}).then(okSync,onDbErr);}
+function pushWorkout(w){lsSave();if(col)return col.doc('w_'+w.id).set(clone(w)).then(okSync,onDbErr);return Promise.resolve();}
+async function initDb(){
+  return; /* standalone app: data lives on this phone */
+  if(!window.claude||typeof window.claude.use!=='function')return;
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    col=db.collection('data/users/'+id);
+    const snap=await col.get();
+    let rMeta=null,rAct=null;const rW={};
+    snap.docs.forEach(d=>{if(!d.exists)return;const v=d.data();if(d.id==='meta')rMeta=v;else if(d.id==='active')rAct=v;else if(d.id.startsWith('w_'))rW[v.id]=v;});
+    const del=new Set([...(S.deleted||[]),...((rMeta&&rMeta.deleted)||[])]);
+    let localNewer=true;
+    if(rMeta&&(rMeta.metaAt||0)>(S.metaAt||0)){
+      S.routines=rMeta.routines||[];S.custom=rMeta.custom||[];S.settings=Object.assign({},DEF_SET,rMeta.settings||{});S.bw=rMeta.bw||[];S.meas=rMeta.meas||[];S.maxes=rMeta.maxes||[];S.seeded=!!rMeta.seeded;S.metaAt=rMeta.metaAt;localNewer=false;setupFmt();
+    }
+    if(dropSamples()){S.metaAt=Date.now();localNewer=true;}
+    if(migrateBw()){S.metaAt=Date.now();localNewer=true;}
+    S.deleted=[...del];
+    const map={};S.workouts.forEach(w=>map[w.id]=w);const toPush=[];
+    Object.values(rW).forEach(w=>{map[w.id]=w;});
+    S.workouts.forEach(w=>{if(!rW[w.id])toPush.push(w);});
+    S.workouts=Object.values(map).filter(w=>!del.has(w.id)).sort((a,b)=>b.start-a.start);
+    if(rAct&&(rAct.activeAt||0)>(S.activeAt||0)){S.active=rAct.active||null;S.activeAt=rAct.activeAt;}
+    else if((S.activeAt||0)>((rAct&&rAct.activeAt)||0))touchActiveNow();
+    ui.sync='cloud';lsSave();
+    if(localNewer||!rMeta)col.doc('meta').set(metaDoc()).catch(onDbErr);
+    for(const w of toPush){if(!del.has(w.id)){try{await col.doc('w_'+w.id).set(clone(w));}catch(e){onDbErr();break;}}}
+    for(const x of del){if(rW[x])col.doc('w_'+x).delete().catch(()=>{});}
+    const ae=document.activeElement;if(!(ae&&ae.tagName==='INPUT'))render();else renderSyncLine();
+  }catch(e){ui.sync='error';renderSyncLine();}
+}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=n=>F.nf.format(Math.round(n*100)/100);
+const fmtInt=n=>F.n0.format(Math.round(n));
+const num=v=>{if(v===''||v==null)return NaN;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:NaN;};
+function allEx(){return BASE_EX.concat(S.custom);}
+function exById(id){return allEx().find(e=>e.id===id)||{id,name:'Nepoznata vježba',en:'Unknown exercise',muscle:'',equip:'',type:'w',p:[],s:[]};}
+const exName=ex=>EN()&&ex.en?ex.en:ex.name;
+function exMus(ex){if(ex.p&&ex.p.length)return {p:ex.p,s:ex.s||[]};return {p:GROUP_MK[ex.muscle]||[],s:[]};}
+function e1rm(kg,reps){if(!(kg>0)||!(reps>0))return 0;if(reps===1)return kg;return kg*(1+reps/30);}
+function dur(ms){const m=Math.max(0,Math.round(ms/60000));const h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`;}
+function clock(ms){const s=Math.max(0,Math.floor(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');}
+function restLbl(s){if(!s)return L('Isključen','Off');return s>=60?(Math.floor(s/60)+':'+String(s%60).padStart(2,'0')):s+' s';}
+function dd(ts){const d=new Date(ts);return EN()?d.getDate()+'/'+(d.getMonth()+1):d.getDate()+'.'+(d.getMonth()+1)+'.';}
+function setVol(s,type){if(s.t==='wu'||type==='t')return 0;const kg=num(s.kg),r=num(s.reps);return (kg>0&&r>0)?kg*r:0;}
+function wVolume(w){let v=0;w.exercises.forEach(e=>{const t=exById(e.exId).type;e.sets.forEach(s=>{if(w===S.active&&!s.done)return;v+=setVol(s,t);});});return v;}
+function wSets(w){let n=0;w.exercises.forEach(e=>e.sets.forEach(s=>{if(w===S.active?s.done:true)n++;}));return n;}
+function setStr(s,type,compact){
+  const kg=num(s.kg),r=num(s.reps);const R=isNaN(r)?'–':fmt(r);
+  if(type==='t')return R+(compact?'s':' s');
+  if(type==='bw')return kg>0?(compact?`+${fmt(kg)}×${R}`:`+${fmt(kg)} kg × ${R}`):(compact?`×${R}`:`${R} ${L('pon.','reps')}`);
+  const K=isNaN(kg)?'–':fmt(kg);return compact?`${K}×${R}`:`${K} kg × ${R}`;
+}
+function bests(exId,list){
+  const r={maxKg:0,e1rm:0,vol:0,reps:0,secs:0,sets:0,sessions:0,last:0};
+  list.forEach(w=>{w.exercises.forEach(e=>{if(e.exId!==exId)return;r.sessions++;r.last=Math.max(r.last,w.start);
+    e.sets.forEach(s=>{if(s.t==='wu')return;const kg=num(s.kg)||0,rp=num(s.reps)||0;r.sets++;
+      r.maxKg=Math.max(r.maxKg,kg);r.e1rm=Math.max(r.e1rm,e1rm(kg,rp));r.vol=Math.max(r.vol,kg*rp);r.reps=Math.max(r.reps,rp);r.secs=Math.max(r.secs,rp);});});});
+  return r;
+}
+function maxRecs(exId){return S.maxes.filter(m=>!exId||m.exId===exId).map(m=>({id:m.id,start:m.d,end:m.d,manual:true,name:L('Upisani maksimum','Logged max'),exercises:[{exId:m.exId,sets:[{kg:m.kg,reps:m.reps,t:'n'}]}]}));}
+function allData(exId){return S.workouts.concat(maxRecs(exId));}
+function lastSets(exId){for(const w of S.workouts){const e=w.exercises.find(x=>x.exId===exId);if(e)return e.sets;}
+  const m=S.maxes.filter(x=>x.exId===exId).sort((a,b)=>b.d-a.d)[0];return m?[{kg:m.kg,reps:m.reps,t:'n'}]:null;}
+function usage(){const u={};S.workouts.forEach(w=>w.exercises.forEach(e=>{u[e.exId]=(u[e.exId]||0)+1;}));S.maxes.forEach(m=>{u[m.exId]=(u[m.exId]||0)+1;});return u;}
+function bestSet(exId){const t=exById(exId).type;let best=null,bv=0;
+  allData(exId).forEach(w=>w.exercises.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(s=>{if(s.t==='wu')return;const kg=num(s.kg)||0,rp=num(s.reps)||0;
+    const v=t==='w'?e1rm(kg,rp)+kg*1e-6:rp+kg*1e-3;if(v>bv){bv=v;best={kg:s.kg,reps:s.reps,d:w.start};}});}));return best;}
+function weekStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getTime();}
+function filterEx(q,muscle,pri){
+  const u=usage();q=q.trim().toLowerCase();pri=pri||new Set();
+  const mine=muscle==='__mine'?new Set(Object.keys(u).concat(...S.routines.map(r=>r.ex.map(x=>x.exId)))):null;
+  const list=allEx().filter(e=>(!muscle||(mine?mine.has(e.id):e.muscle===muscle))&&(!q||e.name.toLowerCase().includes(q)||(e.en||'').toLowerCase().includes(q)||mus(e.muscle).toLowerCase().includes(q)||eq(e.equip).toLowerCase().includes(q)));
+  list.sort((a,b)=>(pri.has(b.id)-pri.has(a.id))||(u[b.id]||0)-(u[a.id]||0)||exName(a).localeCompare(exName(b),EN()?'en':'hr'));
+  return {list,u};
+}
+
+/* ---------- body diagram ---------- */
+/* [muscle key | null for neutral, shape e=ellipse(cx,cy,rx,ry) r=rect(x,y,w,h)]  front figure centred at x=24, back figure at x=76 */
+const BODY=[
+  [null,'e',24,7.5,5.2,5.6],[null,'r',21.6,12,4.8,4],[null,'r',17,48,14,4.5],
+  ['delts','e',13.6,21.5,4.9,4.5],['delts','e',34.4,21.5,4.9,4.5],
+  ['chest','e',19.3,24.8,5.4,4.5],['chest','e',28.7,24.8,5.4,4.5],
+  ['biceps','e',10.6,31.6,2.9,6],['biceps','e',37.4,31.6,2.9,6],
+  ['forearms','e',8.6,44,2.5,6.4],['forearms','e',39.4,44,2.5,6.4],
+  ['abs','r',19.7,30.6,8.6,17],
+  ['obliques','e',16.5,39,2.2,6.6],['obliques','e',31.5,39,2.2,6.6],
+  ['quads','e',19.6,62.5,4.3,11.2],['quads','e',28.4,62.5,4.3,11.2],
+  ['calves','e',19.6,86.5,2.9,8],['calves','e',28.4,86.5,2.9,8],
+  [null,'e',76,7.5,5.2,5.6],
+  ['traps','e',76,18.6,8,4.2],
+  ['rdelt','e',65.6,22,4.6,4.3],['rdelt','e',86.4,22,4.6,4.3],
+  ['triceps','e',62.6,32,2.9,6.2],['triceps','e',89.4,32,2.9,6.2],
+  ['lats','e',70.4,32.6,4.6,8.6],['lats','e',81.6,32.6,4.6,8.6],
+  ['rhomboids','e',76,26.5,3,4.2],
+  ['forearms','e',60.6,44,2.5,6.4],['forearms','e',91.4,44,2.5,6.4],
+  ['lowback','r',72.6,39,6.8,9.6],
+  ['glutes','e',71.6,54,4.5,4.6],['glutes','e',80.4,54,4.5,4.6],
+  ['hams','e',71.6,68,4.1,9.6],['hams','e',80.4,68,4.1,9.6],
+  ['calves','e',71.6,86.5,3.3,7.6],['calves','e',80.4,86.5,3.3,7.6]
+];
+function coverage(exIds){const P=new Set(),Sd=new Set();exIds.forEach(id=>{const m=exMus(exById(id));m.p.forEach(k=>P.add(k));m.s.forEach(k=>Sd.add(k));});P.forEach(k=>Sd.delete(k));return {p:[...P],s:[...Sd]};}
+function musNames(keys){return keys.map(k=>L(MK[k][0],MK[k][1])).join(', ');}
+function lastDone(exId){for(const w of S.workouts){if(w.exercises.some(e=>e.exId===exId))return w.start;}return 0;}
+function ago(ts){if(!ts)return L('još nije rađeno','not done yet');const d0=new Date();d0.setHours(0,0,0,0);const d1=new Date(ts);d1.setHours(0,0,0,0);const n=Math.round((d0-d1)/864e5);
+  if(n<=0)return L('danas','today');if(n===1)return L('jučer','yesterday');return L(`prije ${n} dana`,`${n} days ago`);}
+function bodySvg(ex,w){
+  const m=ex.p&&ex.mixed?ex:exMus(ex);const P=new Set(m.p),Sd=new Set(m.s);
+  let s=`<svg class="bd" width="${w}" height="${Math.round(w*0.96)}" viewBox="2 0 96 96" aria-hidden="true">`;
+  BODY.forEach(([k,t,a,b,c,d])=>{const cls=k===null?'nb':P.has(k)?'mp':Sd.has(k)?'ms':'m0';
+    s+=t==='e'?`<ellipse class="${cls}" cx="${a}" cy="${b}" rx="${c}" ry="${d}"/>`:`<rect class="${cls}" x="${a}" y="${b}" width="${c}" height="${d}" rx="2.2"/>`;});
+  return s+'</svg>';
+}
+const bodyIcon=ex=>`<span class="bdbox">${bodySvg(ex,40)}</span>`;
+
+const I={
+  dumbbell:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
+  clock:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  list:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  user:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg>',
+  check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  dots:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  chev:'<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  timer:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4M9.5 2.5h5"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
+  tape:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="11" r="6.5"/><circle cx="9.5" cy="11" r="2"/><path d="M9.5 17.5H21v-4h-3M14 17.5v-2M17.5 17.5v-2"/></svg>',
+  play:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>'
+};
+
+/* ---------- toast / sound / wake lock ---------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},2600);}
+let actx=null;
+document.addEventListener('pointerdown',()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}else if(actx.state==='suspended'){actx.resume().catch(()=>{});}},{passive:true});
+function beep(){if(S.settings.sound&&actx){try{[0,.22,.44].forEach(off=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=off>.4?1175:880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+off;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.18);});}catch(e){}}
+  try{navigator.vibrate&&navigator.vibrate([200,80,200]);}catch(e){}}
+let wake=null;
+async function wakeOn(){try{if(navigator.wakeLock&&S.active&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;});}}catch(e){wake=null;}}
+function wakeOff(){try{wake&&wake.release();}catch(e){}wake=null;}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wakeOn();tick();}});
+
+/* ---------- charts ---------- */
+function niceScale(min,max,n){
+  if(min===max){const pad=Math.abs(min)*0.1||1;min-=pad;max+=pad;}
+  const span=max-min,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;
+  const step=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;
+  const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;const ticks=[];
+  for(let v=lo;v<=hi+step/2;v+=step)ticks.push(Math.round(v*1000)/1000);
+  return {lo,hi,ticks};
+}
+function lineChart(pts,unit){
+  const W=340,H=190,L0=44,R=40,T=14,B=26;
+  if(!pts.length)return `<div class="empty" style="padding:20px">${L('Još nema podataka za graf.','No data to chart yet.')}</div>`;
+  const ys=pts.map(p=>p.y);const mn=Math.min(...ys),mx=Math.max(...ys);
+  const sc=niceScale(Math.max(0,mn-(mx-mn)*0.15),mx,4);
+  const x0=pts[0].x,x1=pts[pts.length-1].x;
+  const X=x=>pts.length===1?L0+(W-L0-R)/2:L0+(x-x0)/(x1-x0||1)*(W-L0-R);
+  const Y=y=>T+(1-(y-sc.lo)/(sc.hi-sc.lo||1))*(H-T-B);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Graf napretka','Progress chart')}">`;
+  sc.ticks.forEach(t=>{const y=Y(t);s+=`<line class="grid" x1="${L0}" x2="${W-R+10}" y1="${y}" y2="${y}"/><text x="${L0-6}" y="${y+4}" text-anchor="end">${fmt(t)}</text>`;});
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join(' ');
+  if(pts.length>1)s+=`<path class="ar" d="${path} L${X(x1).toFixed(1)} ${Y(sc.lo)} L${X(x0).toFixed(1)} ${Y(sc.lo)} Z"/><path class="ln" d="${path}"/>`;
+  if(pts.length<=24)pts.slice(0,-1).forEach(p=>{s+=`<circle class="pt" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3"/>`;});
+  const lp=pts[pts.length-1];
+  s+=`<circle class="end" cx="${X(lp.x).toFixed(1)}" cy="${Y(lp.y).toFixed(1)}" r="5"/>`;
+  s+=`<text class="endlbl" x="${Math.min(X(lp.x)+8,W-2).toFixed(1)}" y="${(Y(lp.y)-8).toFixed(1)}" text-anchor="${X(lp.x)>W-R-4?'end':'start'}">${fmt(lp.y)}${unit?' '+unit:''}</text>`;
+  s+=`<text x="${X(x0)}" y="${H-6}" text-anchor="${pts.length===1?'middle':'start'}">${dd(x0)}</text>`;
+  if(pts.length>1)s+=`<text x="${X(x1)}" y="${H-6}" text-anchor="end">${dd(x1)}</text>`;
+  return s+'</svg>';
+}
+function weekBars(){
+  const now=weekStart(Date.now()),WEEK=7*864e5,N=12;const counts=new Array(N).fill(0);
+  S.workouts.forEach(w=>{const i=Math.round((now-weekStart(w.start))/WEEK);if(i>=0&&i<N)counts[N-1-i]++;});
+  const W=340,H=150,L0=8,R=8,T=18,B=24,bw=(W-L0-R)/N;const mx=Math.max(3,...counts);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('Treninzi po tjednu','Workouts per week')}"><line class="grid" x1="${L0}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/>`;
+  counts.forEach((c,i)=>{const h=c?(c/mx)*(H-T-B):3;const x=L0+i*bw+bw*0.18,w=bw*0.64,y=H-B-h;
+    s+=`<rect class="barr${c?'':' zero'}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3"/>`;
+    if(c)s+=`<text x="${(x+w/2).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle">${c}</text>`;
+    if(i%3===0||i===N-1)s+=`<text x="${(x+w/2).toFixed(1)}" y="${H-7}" text-anchor="middle">${i===N-1?L('ovaj','now'):dd(now-(N-1-i)*WEEK)}</text>`;});
+  return s+'</svg>';
+}
+
+/* ---------- rendering ---------- */
+function render(){renderMain();renderTabs();renderDock();if(ui.sheet)renderSheet();}
+function renderTabs(){
+  const tabs=[['train',L('Trening','Workout'),I.dumbbell],['history',L('Povijest','History'),I.clock],['measure',L('Mjere','Body'),I.tape],['exercises',L('Vježbe','Exercises'),I.list],['me',L('Profil','Profile'),I.user]];
+  $('#tabs').setAttribute('aria-label',L('Glavni izbornik','Main menu'));
+  $('#tabs').innerHTML=tabs.map(([k,l,ic])=>`<button data-a="tab" data-k="${k}" ${ui.tab===k?'aria-current="page"':''}>${ic}<span>${l}</span></button>`).join('');
+}
+function renderMain(){
+  let h='';const v=ui.view;
+  if(v&&v.type==='routine')h=vRoutineEdit(v);
+  else if(v&&v.type==='measEntry')h=vMeasEntry(v);
+  else if(v&&v.type==='meas')h=vMeasDetail(v.f);
+  else if(v&&v.type==='ex')h=vExercise(v.id);
+  else if(v&&v.type==='workout')h=vWorkout(v.id);
+  else if(ui.tab==='train')h=S.active?vActive():vHome();
+  else if(ui.tab==='history')h=vHistory();
+  else if(ui.tab==='measure')h=vMeasure();
+  else if(ui.tab==='exercises')h=vExercises();
+  else h=vMe();
+  $('#main').innerHTML=h;
+}
+const langSwitch=()=>`<div class="langsw" role="group" aria-label="Language"><button data-a="lang" data-k="hr" aria-pressed="${!EN()}">HR</button><button data-a="lang" data-k="en" aria-pressed="${EN()}">EN</button></div>`;
+
+function vHome(){
+  let h=`<header class="top g"><h1>${L('Trening','Workout')}</h1>${langSwitch()}</header><div class="content g">`;
+  if(!S.workouts.length&&!S.maxes.length&&!S.routines.length)h+=`<div class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--accent)"><b style="font:600 22px/1.15 var(--display)">${L('Prenesi podatke iz starog Dnevnika','Bring over your data')}</b><div class="sync" style="font-size:15px">${L('Odaberi backup datoteku (.json) iz Datoteka. Treninzi, rutine, maksimumi i mjere prenose se odjednom.','Pick your backup file (.json) from Files. Workouts, routines, maxes and measurements come over in one go.')}</div><button class="btn primary block" data-a="import">${L('Uvezi backup','Import backup')}</button></div>`;
+  h+=measBanner();
+  h+=`<button class="btn primary block" data-a="startEmpty" style="min-height:52px">${I.play} ${L('Počni prazan trening','Start empty workout')}</button>`;
+  h+=`<div class="sec-h"><h2>${L('Moje rutine','My routines')}</h2>${S.routines.length?`<button class="linkbtn" data-a="newRoutine">+ ${L('Nova rutina','New routine')}</button>`:''}</div>`;
+  if(!S.routines.length)h+=`<div class="card" style="display:flex;flex-direction:column;gap:12px"><b style="font:600 22px/1.15 var(--display)">${L('Napravi svoju rutinu','Build your own routine')}</b>
+    <div class="sync" style="font-size:15px">${L('Ubaci sve vježbe koje inače radiš, npr. 10 ili više. Na dan treninga odabereš njih nekoliko, a aplikacija predlaže one koje najduže nisi radio, pa kroz tjedan pogodiš sve mišiće.','Add every exercise you usually do, 10 or more is fine. On the day you pick a few, and the app suggests the ones you haven’t done longest so the week covers every muscle.')}</div>
+    <button class="btn primary block" data-a="newRoutine">+ ${L('Nova rutina','New routine')}</button></div>`;
+  S.routines.forEach(r=>{
+    const names=r.ex.map(e=>exName(exById(e.exId))).join(', ');const cov=coverage(r.ex.map(e=>e.exId));const pd=r.perDay||6;const pool=r.ex.length>pd;
+    h+=`<div class="card routine"><div class="rt"><span class="bdbox">${bodySvg({p:cov.p,s:cov.s,mixed:true},40)}</span><b>${esc(r.name)}</b><button class="iconbtn" data-a="routineMenu" data-id="${r.id}" aria-label="${L('Opcije rutine','Routine options')}">${I.dots}</button></div>
+      <p>${esc(names)||L('Bez vježbi','No exercises')}</p><div class="sync">${r.ex.length} ${L(plHr(r.ex.length,'vježba','vježbe','vježbi'),r.ex.length===1?'exercise':'exercises')}${pool?' · '+L(`dnevno biraš ${pd}`,`pick ${pd} per day`):''}</div>
+      <button class="btn primary block" data-a="startRoutine" data-id="${r.id}">${pool?L('Odaberi današnje vježbe','Pick today’s exercises'):L('Počni rutinu','Start routine')}</button></div>`;
+  });
+  const last=S.workouts[0];
+  if(last)h+=`<div class="sec-h"><h2>${L('Zadnji trening','Last workout')}</h2></div>`+wCard(last);
+  return h+'</div>';
+}
+
+function vActive(){
+  const a=S.active;
+  let h=`<header class="top g"><div style="flex:1;min-width:0"><div class="sub">${L('Trening u tijeku','Workout in progress')}</div></div><button class="btn sm good" data-a="finish">${L('Završi','Finish')}</button></header>`;
+  h+=`<div class="content g"><div class="wk-head"><input class="wk-name" id="wname" data-f="wname" value="${esc(a.name)}" aria-label="${L('Naziv treninga','Workout name')}" autocomplete="off">
+    <div class="stats"><div class="stat"><div class="k">${L('Trajanje','Duration')}</div><div class="v" id="elapsed">${clock(Date.now()-a.start)}</div></div>
+    <div class="stat"><div class="k">${L('Volumen','Volume')}</div><div class="v">${fmtInt(wVolume(a))} kg</div></div>
+    <div class="stat"><div class="k">${L('Setovi','Sets')}</div><div class="v">${wSets(a)}</div></div></div></div>`;
+  if(!a.exercises.length)h+=`<div class="card empty"><b>${L('Dodaj prvu vježbu','Add your first exercise')}</b>${L('Odaberi vježbe iz popisa, upiši kilažu i ponavljanja, pa označi set kvačicom.','Pick exercises from the list, enter weight and reps, then tick the set.')}</div>`;
+  a.exercises.forEach((e,i)=>{h+=exBlock(e,i);});
+  h+=`<button class="btn primary block" data-a="addEx">+ ${L('Dodaj vježbe','Add exercises')}</button>
+      <button class="btn danger block" data-a="discard">${L('Odbaci trening','Discard workout')}</button></div>`;
+  return h;
+}
+function exBlock(e,i){
+  const ex=exById(e.exId),t=ex.type;const prev=lastSets(e.exId)||[];const prior=bests(e.exId,allData(e.exId));const tm=t==='t';
+  let h=`<section class="ex"><div class="ex-h"><button class="bdbox" data-a="exInfo" data-i="${i}" aria-label="${L('Mišići','Muscles')}" style="padding:2px">${bodySvg(ex,40)}</button><button class="nm" data-a="exMenu" data-i="${i}">${esc(exName(ex))}</button><button class="iconbtn" data-a="exMenu" data-i="${i}" aria-label="${L('Opcije vježbe','Exercise options')}">${I.dots}</button></div>`;
+  h+=`<input class="note" data-f="exnote" data-i="${i}" value="${esc(e.notes||'')}" placeholder="${L('Dodaj bilješku…','Add a note…')}" autocomplete="off">`;
+  h+=`<div class="ex-meta"><button class="chip" data-a="restPick" data-i="${i}">${I.timer} ${L('Odmor','Rest')}: ${restLbl(e.rest)}</button></div>`;
+  h+=`<div class="sets"><div class="srow hdr${tm?' t-mode':''}"><span>Set</span><span>${L('Prethodno','Previous')}</span>${tm?'':`<span>${t==='bw'?'+kg':'kg'}</span>`}<span>${tm?L('sek','sec'):L('pon','reps')}</span><span>✓</span></div>`;
+  const work=prev.filter(x=>x.t!=='wu');let n=0;
+  e.sets.forEach((s,j)=>{
+    if(s.t==='n'||s.t==='f')n++;
+    const lbl=s.t==='wu'?'W':s.t==='d'?'D':String(n);
+    const p=s.t==='wu'?prev.find(x=>x.t==='wu'):(n>0?work[n-1]:null);
+    const ph=p?{kg:p.kg==null?'':p.kg,reps:p.reps==null?'':p.reps}:{kg:'',reps:''};
+    let isPr=false;
+    if(s.done&&prior.sets>0&&s.t!=='wu'){const kg=num(s.kg)||0,rp=num(s.reps)||0;
+      if(t==='w'&&(kg>prior.maxKg||e1rm(kg,rp)>prior.e1rm+0.01))isPr=true;
+      if(t!=='w'&&rp>prior.reps)isPr=true;}
+    h+=`<div class="srow${s.done?' done':''}${tm?' t-mode':''}">
+      <button class="sno ${s.t}" data-a="setType" data-i="${i}" data-j="${j}" aria-label="${L('Vrsta seta','Set type')}">${lbl}${s.t==='f'?'<sup style="font-size:9px;color:var(--bad)">F</sup>':''}</button>
+      <button class="prev" data-a="usePrev" data-i="${i}" data-j="${j}">${p?esc(setStr(p,t,true)):'–'}${isPr?'<span class="pr">PR</span>':''}</button>
+      ${tm?'':`<input class="sin" data-f="kg" data-i="${i}" data-j="${j}" inputmode="decimal" enterkeyhint="next" value="${esc(s.kg)}" placeholder="${esc(ph.kg)}" aria-label="kg">`}
+      <input class="sin" data-f="reps" data-i="${i}" data-j="${j}" inputmode="numeric" enterkeyhint="done" value="${esc(s.reps)}" placeholder="${esc(ph.reps)}" aria-label="${tm?L('sekunde','seconds'):L('ponavljanja','reps')}">
+      <button class="chk" data-a="check" data-i="${i}" data-j="${j}" aria-label="${L('Označi set','Complete set')}">${I.check}</button></div>`;
+  });
+  h+=`</div><button class="addset" data-a="addSet" data-i="${i}">+ ${L('Dodaj set','Add set')}</button></section>`;
+  return h;
+}
+
+function wCard(w){
+  const prs=(w.prs||[]).length;
+  let h=`<button class="card wcard" data-a="openWorkout" data-id="${w.id}"><div class="wt"><b>${esc(w.name)}</b>${I.chev}</div>
+    <div class="sync">${esc(F.d.format(w.start))} · ${F.t.format(w.start)}</div>
+    <div class="meta"><span><small>${L('Trajanje','Duration')}</small><strong>${dur(w.end-w.start)}</strong></span><span><small>${L('Volumen','Volume')}</small><strong>${fmtInt(wVolume(w))} kg</strong></span>${prs?`<span><small>${L('Rekordi','Records')}</small><strong class="trophy">${prs} PR</strong></span>`:''}</div><ul>`;
+  w.exercises.forEach(e=>{const ex=exById(e.exId);let best=null,bv=-1;
+    e.sets.filter(s=>s.t!=='wu').forEach(s=>{const v=ex.type==='w'?e1rm(num(s.kg)||0,num(s.reps)||0):num(s.reps)||0;if(v>bv){bv=v;best=s;}});
+    h+=`<li><span class="n">${e.sets.length} × ${esc(exName(ex))}</span><span class="b">${best?esc(setStr(best,ex.type)):''}</span></li>`;});
+  return h+'</ul></button>';
+}
+function vHistory(){
+  const n=S.workouts.length;
+  let h=`<header class="top g"><h1>${L('Povijest','History')}</h1><span class="sub">${n} ${L(plHr(n,'trening','treninga','treninga'),n===1?'workout':'workouts')}</span></header><div class="content g">`;
+  if(!n)return h+`<div class="card empty"><b>${L('Još nema treninga','No workouts yet')}</b>${L('Završeni treninzi pojavit će se ovdje, s trajanjem, volumenom i rekordima.','Finished workouts show up here with duration, volume and records.')}</div></div>`;
+  let m='';
+  S.workouts.forEach(w=>{const mm=F.m.format(w.start);if(mm!==m){m=mm;const cnt=S.workouts.filter(x=>F.m.format(x.start)===mm).length;h+=`<div class="month">${esc(mm)} · ${cnt}</div>`;}h+=wCard(w);});
+  return h+'</div>';
+}
+function vWorkout(id){
+  const w=S.workouts.find(x=>x.id===id);
+  if(!w)return `<header class="top g"><button class="iconbtn" data-a="back" aria-label="${L('Natrag','Back')}">${I.back}</button><h1>${L('Trening','Workout')}</h1></header><div class="content g"><div class="card empty"><b>${L('Trening nije pronađen','Workout not found')}</b></div></div>`;
+  let h=`<header class="top g"><button class="iconbtn" data-a="back" aria-label="${L('Natrag','Back')}">${I.back}</button><h1>${esc(w.name)}</h1></header><div class="content g">`;
+  h+=`<div class="sync">${esc(F.dy.format(w.start))}, ${F.t.format(w.start)}–${F.t.format(w.end)}</div>`;
+  h+=`<div class="stats"><div class="stat"><div class="k">${L('Trajanje','Duration')}</div><div class="v">${dur(w.end-w.start)}</div></div><div class="stat"><div class="k">${L('Volumen','Volume')}</div><div class="v">${fmtInt(wVolume(w))} kg</div></div><div class="stat"><div class="k">${L('Setovi','Sets')}</div><div class="v">${wSets(w)}</div></div></div>`;
+  if(w.prs&&w.prs.length)h+=`<div class="card"><div class="trophy" style="margin-bottom:6px">${L('Novi rekordi','New records')}</div>${w.prs.map(p=>`<div class="kv"><span>${esc(exName(exById(p.exId)))}</span><b>${esc(prLabel(p))}</b></div>`).join('')}</div>`;
+  w.exercises.forEach(e=>{const ex=exById(e.exId);let n=0;
+    h+=`<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${bodyIcon(ex)}<button class="linkbtn" style="font:600 20px/1.15 var(--display);padding:0;text-align:left" data-a="openEx" data-id="${e.exId}">${esc(exName(ex))}</button></div>${e.notes?`<div class="sync" style="margin-bottom:6px">${esc(e.notes)}</div>`:''}`;
+    e.sets.forEach(s=>{if(s.t!=='wu')n++;const l=s.t==='wu'?'W':s.t==='d'?'D':n;
+      h+=`<div class="detail-set"><span class="muted">${l}</span><span>${esc(setStr(s,ex.type))}</span><span class="muted">${ex.type==='w'&&s.t!=='wu'&&num(s.reps)>1?'1RM ≈ '+fmt(Math.round(e1rm(num(s.kg),num(s.reps))*2)/2):''}</span></div>`;});
+    h+='</div>';});
+  h+=`<button class="btn primary block" data-a="repeatWorkout" data-id="${w.id}">${I.play} ${L('Ponovi trening','Repeat workout')}</button>
+    <button class="btn block" data-a="saveAsRoutine" data-id="${w.id}">${L('Spremi kao rutinu','Save as routine')}</button>
+    <button class="btn danger block" data-a="deleteWorkout" data-id="${w.id}">${L('Obriši trening','Delete workout')}</button></div>`;
+  return h;
+}
+function prLabel(p){
+  const v=p.v!=null?p.v:null;
+  if(v==null)return p.label||'';
+  if(p.kind==='max')return L('Max ','Max ')+fmt(v)+' kg';
+  if(p.kind==='e1rm')return '1RM ≈ '+fmt(v)+' kg';
+  if(p.kind==='vol')return L('Set ','Set ')+fmtInt(v)+' kg';
+  if(p.kind==='reps')return fmt(v)+' '+L('pon.','reps');
+  return fmt(v)+' s';
+}
+
+function vExercises(){
+  let h=`<header class="top g"><h1>${L('Vježbe','Exercises')}</h1><button class="linkbtn" data-a="newEx">+ ${L('Nova','New')}</button></header><div class="content g">`;
+  h+=`<div class="search"><span>${I.search}</span><input class="inp" id="exq" data-f="exq" type="search" placeholder="${L('Traži vježbu (HR ili EN)','Search exercises')}" value="${esc(ui.exq)}" autocomplete="off"></div>`;
+  h+=`<div class="chips">${['','__mine',...MUSCLES].map(m=>`<button class="fchip" data-a="exMuscle" data-m="${esc(m)}" aria-pressed="${ui.exMuscle===m}">${m==='__mine'?L('Moje','Mine'):m?esc(mus(m)):L('Sve','All')}</button>`).join('')}</div>
+  <div class="sync">${L('Dodirni vježbu da upišeš trenutni maksimum.','Tap an exercise to log your current max.')}</div>`;
+  h+=`<div class="list" id="exList">${exListRows()}</div></div>`;
+  return h;
+}
+function exRow(e,u,act,extra){
+  return `<button class="row" data-a="${act}" data-id="${e.id}"${extra||''}>${bodyIcon(e)}<span class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(mus(e.muscle))} · ${esc(eq(e.equip))}${u&&u[e.id]?` · ${u[e.id]}×`:''}</div></span>`;
+}
+function exListRows(){
+  const {list,u}=filterEx(ui.exq,ui.exMuscle);
+  if(!list.length)return `<div class="empty">${L('Nema vježbe s tim imenom. Dodaj je preko „+ Nova”.','No exercise with that name. Add it with “+ New”.')}</div>`;
+  return list.map(e=>{const b=bestSet(e.id);
+    return exRow(e,u,'quickMax')+(b?`<span style="text-align:right;flex:none"><b class="num" style="font:600 18px/1.1 var(--display);white-space:nowrap">${esc(setStr(b,e.type,true))}</b><div class="sync" style="font-size:11px">${L('maks.','max')}</div></span>`:`<span class="muted" style="font-size:13px;flex:none">+ ${L('maks.','max')}</span>`)+'</button>';}).join('');
+}
+function vExercise(id){
+  const ex=exById(id);const b=bests(id,allData(id));const t=ex.type;const m=exMus(ex);
+  const sessions=allData(id).filter(w=>w.exercises.some(e=>e.exId===id)).sort((x,y)=>x.start-y.start);
+  const metrics=t==='w'?[['e1rm','1RM'],['max','Max kg'],['vol',L('Volumen','Volume')],['reps',L('Pon.','Reps')]]:t==='bw'?[['reps',L('Pon.','Reps')],['max','+kg'],['vol',L('Volumen','Volume')]]:[['reps',L('Sekunde','Seconds')]];
+  if(!metrics.some(x=>x[0]===ui.metric))ui.metric=metrics[0][0];
+  const pts=sessions.map(w=>{let v=0;w.exercises.filter(x=>x.exId===id).forEach(x=>x.sets.forEach(s=>{if(s.t==='wu')return;const kg=num(s.kg)||0,rp=num(s.reps)||0;
+      if(ui.metric==='e1rm')v=Math.max(v,e1rm(kg,rp));else if(ui.metric==='max')v=Math.max(v,kg);else if(ui.metric==='vol')v+=kg*rp;else v=Math.max(v,rp);}));
+    return {x:w.start,y:Math.round(v*10)/10};}).filter(p=>p.y>0||ui.metric==='max');
+  const unit={e1rm:'kg',max:'kg',vol:'kg',reps:t==='t'?'s':''}[ui.metric];
+  const last=b.last?L('zadnji ','last ')+dd(b.last):'';
+  let h=`<header class="top g"><button class="iconbtn" data-a="back" aria-label="${L('Natrag','Back')}">${I.back}</button><h1>${esc(exName(ex))}</h1></header><div class="content g">`;
+  h+=`<div class="sync">${EN()&&ex.en?'':(ex.en?esc(ex.en)+' · ':'')}${esc(mus(ex.muscle))} · ${esc(eq(ex.equip))} · ${esc(typeLbl(t))}</div>`;
+  h+=`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="bdbox" style="padding:8px">${bodySvg(ex,150)}</span>
+    <div class="legend" style="flex:1;min-width:130px"><div><i style="background:var(--mus-p)"></i><b>${L('Primarni','Primary')}</b><br><span class="muted">${esc(m.p.map(k=>L(MK[k][0],MK[k][1])).join(', ')||'–')}</span></div>
+    ${m.s.length?`<div><i style="background:var(--mus-s)"></i><b>${L('Sekundarni','Secondary')}</b><br><span class="muted">${esc(m.s.map(k=>L(MK[k][0],MK[k][1])).join(', '))}</span></div>`:''}
+    <div class="muted" style="font-size:12px">${L('Lijevo sprijeda, desno straga','Left: front, right: back')}</div></div></div>`;
+  h+=`<button class="btn primary block" data-a="quickMax" data-id="${id}">+ ${L('Upiši trenutni maksimum','Log current max')}</button>`;
+  h+=`<div class="tiles">`;
+  if(t==='w')h+=tile(L('Procijenjeni 1RM','Estimated 1RM'),b.e1rm?fmt(Math.round(b.e1rm*2)/2)+' kg':'–',L('Epley formula','Epley formula'))+tile(L('Najveća kilaža','Heaviest weight'),b.maxKg?fmt(b.maxKg)+' kg':'–','')+tile(L('Najbolji set (volumen)','Best set volume'),b.vol?fmtInt(b.vol)+' kg':'–',L('kg × pon.','kg × reps'))+tile(L('Treninga','Workouts'),b.sessions,last);
+  else if(t==='bw')h+=tile(L('Najviše ponavljanja','Most reps'),b.reps||'–','')+tile(L('Najveći dodatni teret','Most added weight'),b.maxKg?'+'+fmt(b.maxKg)+' kg':'–','')+tile(L('Setova ukupno','Total sets'),b.sets,'')+tile(L('Treninga','Workouts'),b.sessions,last);
+  else h+=tile(L('Najduže','Longest'),b.secs?fmt(b.secs)+' s':'–','')+tile(L('Treninga','Workouts'),b.sessions,last);
+  h+=`</div>`;
+  h+=`<div class="card"><div class="seg" role="group">${metrics.map(([k,l])=>`<button data-a="metric" data-k="${k}" aria-pressed="${ui.metric===k}">${l}</button>`).join('')}</div><div style="margin-top:10px">${lineChart(pts,unit)}</div></div>`;
+  if(sessions.length){h+=`<div class="sec-h"><h2>${L('Povijest','History')}</h2></div>`;
+    sessions.slice().reverse().slice(0,30).forEach(w=>{const e=w.exercises.find(x=>x.exId===id);
+      h+=`<button class="card wcard" data-a="${w.manual?'maxEdit':'openWorkout'}" data-id="${w.id}"><div class="wt"><b style="font-size:18px">${esc(F.d.format(w.start))}</b><span class="sync">${esc(w.name)}</span></div><ul style="padding-top:6px">${e.sets.map(s=>`<li><span class="n muted">${s.t==='wu'?'W':s.t==='d'?'D':''}</span><span class="b" style="color:var(--fg)">${esc(setStr(s,t))}</span></li>`).join('')}</ul></button>`;});}
+  else h+=`<div class="card empty"><b>${L('Još nisi radio ovu vježbu','You haven’t done this exercise yet')}</b>${L('Upiši trenutni maksimum ili odradi vježbu na treningu, pa se ovdje pojave rekordi i graf napretka.','Log your current max or do it in a workout to see records and a progress chart here.')}</div>`;
+  if(S.custom.some(c=>c.id===id))h+=`<button class="btn danger block" data-a="delCustom" data-id="${id}">${L('Obriši vlastitu vježbu','Delete custom exercise')}</button>`;
+  return h+'</div>';
+}
+function tile(k,v,d){return `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${d?`<div class="d">${esc(d)}</div>`:''}</div>`;}
+
+function vMe(){
+  const total=S.workouts.length;const wk=weekStart(Date.now());
+  const thisWeek=S.workouts.filter(w=>w.start>=wk).length;
+  let streak=0;{let cur=wk;const weeks=new Set(S.workouts.map(w=>weekStart(w.start)));if(!weeks.has(cur))cur-=7*864e5;while(weeks.has(cur)){streak++;cur=weekStart(cur-3*864e5);}}
+  const totVol=S.workouts.reduce((a,w)=>a+wVolume(w),0);
+  const totTime=S.workouts.reduce((a,w)=>a+(w.end-w.start),0);
+  let h=`<header class="top g"><h1>${L('Profil','Profile')}</h1>${langSwitch()}</header><div class="content g">`;
+  h+=`<div class="tiles">${tile(L('Treninga ukupno','Total workouts'),total,'')}${tile(L('Ovaj tjedan','This week'),thisWeek,'')}${tile(L('Tjedni niz','Week streak'),streak+L(' tj.',' wk'),L('tjedana zaredom s treningom','weeks in a row with a workout'))}${tile(L('Ukupni volumen','Total volume'),totVol>=1e4?F.nf1.format(totVol/1000)+' t':fmtInt(totVol)+' kg',total?dur(totTime)+L(' u teretani',' in the gym'):'')}</div>`;
+  h+=`<div class="sec-h"><h2>${L('Treninzi po tjednu','Workouts per week')}</h2></div><div class="card">${weekBars()}</div>`;
+  const since=Date.now()-30*864e5;const mc={};
+  S.workouts.filter(w=>w.start>=since).forEach(w=>w.exercises.forEach(e=>{const m=exById(e.exId).muscle||'Ostalo';mc[m]=(mc[m]||0)+e.sets.filter(s=>s.t!=='wu').length;}));
+  const me=Object.entries(mc).sort((a,b)=>b[1]-a[1]);const mmax=me.length?me[0][1]:1;
+  h+=`<div class="sec-h"><h2>${L('Setovi po mišićima · 30 dana','Sets per muscle · 30 days')}</h2></div><div class="card">${me.length?me.map(([m,c])=>`<div class="mbar"><span>${esc(mus(m))}</span><span class="tr"><i style="width:${(c/mmax*100).toFixed(1)}%"></i></span><span class="c">${c}</span></div>`).join(''):`<div class="empty" style="padding:12px">${L('Nema treninga u zadnjih 30 dana.','No workouts in the last 30 days.')}</div>`}</div>`;
+  h+=`<button class="card" data-a="tab" data-k="measure" style="display:flex;align-items:center;gap:12px;text-align:left;width:100%"><span style="color:var(--accent)">${I.tape}</span><span style="flex:1"><b>${L('Tjelesne mjere','Body measurements')}</b><div class="sync">${L('Težina, struk, prsa, biceps…','Weight, waist, chest, biceps…')}</div></span>${I.chev}</button>`;
+  h+=`<div class="sec-h"><h2>${L('Alati','Tools')}</h2></div><div class="menu"><button data-a="plateCalc">${L('Kalkulator pločica','Plate calculator')}<span class="s">${L('šipka 20 kg','20 kg bar')}</span></button><button data-a="rmCalc">${L('Kalkulator 1RM','1RM calculator')}<span class="s">${L('postoci','percentages')}</span></button></div>`;
+  h+=`<div class="sec-h"><h2>${L('Postavke','Settings')}</h2></div><div class="menu"><button data-a="toggleLang">${L('Jezik','Language')}<span class="s">${EN()?'English':'Hrvatski'}</span></button><button data-a="defRest">${L('Zadani odmor','Default rest')}<span class="s">${restLbl(S.settings.rest)}</span></button><button data-a="toggleSound">${L('Zvuk kad odmor završi','Sound when rest ends')}<span class="s">${S.settings.sound?L('Uključen','On'):L('Isključen','Off')}</span></button></div>`;
+  h+=`<div class="sec-h"><h2>${L('Podaci','Data')}</h2></div><div class="card" style="display:flex;flex-direction:column;gap:10px"><div id="syncLine">${syncLine()}</div>
+    <div style="display:flex;gap:8px"><button class="btn block" data-a="export">${L('Izvezi backup','Export backup')}</button><button class="btn block" data-a="import">${L('Uvezi','Import')}</button></div></div>`;
+  return h+'</div>';
+}
+function syncLine(){
+  if(ui.sync==='cloud')return `<span class="sync"><span class="dot on"></span>${L('Spremljeno na tvom Claude računu i na ovom uređaju','Saved to your Claude account and this device')}</span>`;
+  if(ui.sync==='error')return `<span class="sync"><span class="dot" style="background:var(--warn)"></span>${L('Sinkronizacija trenutno ne radi. Podaci su spremljeni na ovom uređaju.','Sync isn’t working right now. Your data is saved on this device.')}</span>`;
+  return `<span class="sync"><span class="dot on"></span>${L('Spremljeno na ovom iPhoneu. Jednom mjesečno izvezi backup u Datoteke.','Saved on this iPhone. Export a backup to Files once a month.')}</span><span class="sync">${L('Verzija','Version')} ${APP_VERSION}${lastBackupTxt()}</span>`;
+}
+function renderSyncLine(){const el=$('#syncLine');if(el)el.innerHTML=syncLine();}
+
+function vRoutineEdit(v){
+  const r=v.r;
+  let h=`<header class="top g"><button class="linkbtn" data-a="back">${L('Odustani','Cancel')}</button><h1 style="text-align:center;font-size:22px">${v.isNew?L('Nova rutina','New routine'):L('Uredi rutinu','Edit routine')}</h1><button class="linkbtn" data-a="saveRoutine">${L('Spremi','Save')}</button></header><div class="content g">`;
+  h+=`<div class="field"><label for="rname">${L('Naziv','Name')}</label><input class="inp" id="rname" data-f="rname" value="${esc(r.name)}" placeholder="${L('npr. Push dan','e.g. Push day')}" autocomplete="off"></div>`;
+  const pd=r.perDay||6;
+  h+=`<div class="card" style="display:flex;align-items:center;gap:12px"><span class="grow" style="flex:1;min-width:0"><b>${L('Vježbi po treningu','Exercises per workout')}</b><div class="sync">${L('Toliko ti aplikacija predloži na dan treninga','How many the app suggests each workout day')}</div></span>
+    <span class="stepper"><button data-a="rPerDay" data-d="-1" aria-label="${L('Manje','Fewer')}">−</button><span class="num">${pd}</span><button data-a="rPerDay" data-d="1" aria-label="${L('Više','More')}">+</button></span></div>`;
+  if(r.ex.length){const cov=coverage(r.ex.map(e=>e.exId));
+    h+=`<div class="card" style="display:flex;gap:14px;align-items:center"><span class="bdbox" style="padding:6px">${bodySvg({p:cov.p,s:cov.s,mixed:true},110)}</span><div class="legend" style="flex:1;min-width:0"><b>${L('Rutina pogađa','This routine hits')}</b><span class="muted">${esc(musNames(cov.p))||'–'}</span>${cov.s.length?`<span class="muted" style="font-size:13px">${L('Pomoćno','Also')}: ${esc(musNames(cov.s))}</span>`:''}</div></div>`;}
+  if(!r.ex.length)h+=`<div class="card empty"><b>${L('Prazna rutina','Empty routine')}</b>${L('Dodaj sve vježbe koje inače radiš. Na dan treninga biraš koje ćeš odraditi.','Add every exercise you usually do. On the day you choose which ones to do.')}</div>`;
+  else{h+=`<div class="list">`;r.ex.forEach((e,i)=>{const ex=exById(e.exId);
+    h+=`<div class="row" style="flex-wrap:wrap">${bodyIcon(ex)}<span class="grow"><div class="t">${esc(exName(ex))}</div><div class="s">${esc(mus(ex.muscle))}</div></span>
+      <span style="display:flex;align-items:center;gap:2px;margin-left:auto"><span class="stepper"><button data-a="rSets" data-i="${i}" data-d="-1" aria-label="${L('Manje setova','Fewer sets')}">−</button><span class="num">${e.sets} ${L(plHr(e.sets,'set','seta','setova'),e.sets===1?'set':'sets')}</span><button data-a="rSets" data-i="${i}" data-d="1" aria-label="${L('Više setova','More sets')}">+</button></span>
+      ${i?`<button class="iconbtn" data-a="rUp" data-i="${i}" aria-label="${L('Pomakni gore','Move up')}">${I.up}</button>`:''}<button class="iconbtn" data-a="rDel" data-i="${i}" aria-label="${L('Ukloni','Remove')}">${I.x}</button></span></div>`;});h+=`</div>`;}
+  h+=`<button class="btn primary block" data-a="addExRoutine">+ ${L('Dodaj vježbe','Add exercises')}</button>`;
+  if(!v.isNew)h+=`<button class="btn danger block" data-a="deleteRoutine" data-id="${r.id}">${L('Obriši rutinu','Delete routine')}</button>`;
+  return h+'</div>';
+}
+
+/* ---------- body measurements ---------- */
+/* key, hr, en, unit, side?, good direction (+1 up is good, -1 down is good, 0 neutral), default on, tip hr, tip en */
+const MEAS=[
+  ['weight','Težina','Body weight','kg',0,0,1,'Ujutro nakon WC-a, prije jela i pića, bez odjeće. Uvijek ista vaga na tvrdom, ravnom podu.','In the morning after the toilet, before eating or drinking, without clothes. Same scale, on a hard flat floor.'],
+  ['bodyfat','Postotak masti','Body fat','%',0,-1,0,'Ista vaga ili metoda, isto vrijeme, ujutro. Kućne vage griješe, zato gledaj trend kroz tjedne, ne pojedinačni broj.','Same scale or method, same time, in the morning. Home scales are rough, so watch the trend over weeks, not one reading.'],
+  ['waist','Struk','Waist','cm',0,-1,1,'Stojeći opušteno, metar vodoravno u visini pupka. Mjeri na kraju normalnog izdaha i ne uvlači trbuh.','Standing relaxed, tape level at the navel. Measure at the end of a normal breath out and don’t suck in.'],
+  ['chest','Prsa','Chest','cm',0,1,1,'Ruke opuštene uz tijelo, metar preko bradavica i lopatica, vodoravno ispod pazuha. Mjeri na kraju normalnog izdaha, bez napinjanja.','Arms relaxed at your sides, tape over the nipples and shoulder blades, level under the armpits. End of a normal breath out, not flexed.'],
+  ['biceps','Biceps','Biceps','cm',1,1,1,'Ruka savijena i napeta (šaka prema ramenu), metar na najdebljem dijelu nadlaktice. Mjeri uvijek istu ruku, ili obje.','Arm bent and flexed (fist toward shoulder), tape around the thickest part of the upper arm. Always the same arm, or both.'],
+  ['neck','Vrat','Neck','cm',0,0,0,'Glava ravno, pogled naprijed. Metar odmah ispod Adamove jabučice, blago nagnut prema naprijed.','Head level, looking ahead. Tape just below the Adam’s apple, sloping slightly down at the front.'],
+  ['shoulders','Ramena','Shoulders','cm',0,1,0,'Stojeći, ruke opuštene. Metar oko najširega dijela ramena, preko deltoida. Ovdje treba pomoć druge osobe.','Standing, arms relaxed. Tape around the widest point of the shoulders, over the delts. Easier with a helper.'],
+  ['hips','Bokovi','Hips','cm',0,0,0,'Stopala skupljena, metar vodoravno oko najširega dijela stražnjice.','Feet together, tape level around the widest part of the glutes.'],
+  ['thigh','Bedro','Thigh','cm',1,1,0,'Stojeći, težina na obje noge. Metar na najdebljem dijelu bedra, odmah ispod stražnjice.','Standing, weight on both legs. Tape around the thickest part of the thigh, just below the glutes.'],
+  ['calf','List','Calf','cm',1,1,0,'Stojeći, težina na obje noge. Metar na najdebljem dijelu lista.','Standing, weight on both legs. Tape around the thickest part of the calf.'],
+  ['forearm','Podlaktica','Forearm','cm',1,1,0,'Ruka ispružena prema dolje, šaka stisnuta. Metar na najdebljem dijelu podlaktice, blizu lakta.','Arm hanging straight, fist clenched. Tape around the thickest part of the forearm, near the elbow.']
+].map(([k,hr,en,unit,side,dir,def,thr,ten])=>({k,hr,en,unit,side:!!side,dir,def:!!def,thr,ten}));
+const MEAS_BY={};MEAS.forEach(m=>MEAS_BY[m.k]=m);
+function measOn(){const on=S.settings.measOn;return Array.isArray(on)&&on.length?on.filter(k=>MEAS_BY[k]):MEAS.filter(m=>m.def).map(m=>m.k);}
+function measBoth(){return S.settings.measSides==='both';}
+/* fields actually entered: side measures split into _l/_r when "both" */
+function measFields(){const out=[];measOn().forEach(k=>{const m=MEAS_BY[k];if(m.side&&measBoth()){out.push({f:k+'_l',m,side:'l'},{f:k+'_r',m,side:'r'});}else out.push({f:k,m,side:''});});return out;}
+function fLabel(x){return L(x.m.hr,x.m.en)+(x.side==='l'?L(' (L)',' (L)'):x.side==='r'?L(' (D)',' (R)'):'');}
+function measSorted(){return S.meas.slice().sort((a,b)=>a.d-b.d);}
+function measSeries(f){return measSorted().filter(e=>e.v&&typeof e.v[f]==='number').map(e=>({x:e.d,y:e.v[f],id:e.id}));}
+function measAt(series,ts){let r=null;series.forEach(p=>{if(p.x<=ts)r=p;});return r;}
+function fmtDelta(d,unit,dir){
+  if(d==null||isNaN(d))return '<span class="muted">–</span>';
+  const r=Math.round(d*10)/10;if(r===0)return `<span class="muted">0 ${unit}</span>`;
+  const good=dir===0?null:(r>0)===(dir>0);const col=good===null?'var(--muted)':good?'var(--good)':'var(--warn)';
+  return `<span style="color:${col};font-weight:600">${r>0?'+':'−'}${F.nf1.format(Math.abs(r))} ${unit}</span>`;
+}
+function measDue(){
+  const d=new Date();const day=d.getDay();if(day!==0&&day!==1)return false;
+  const last=S.meas.reduce((a,e)=>Math.max(a,e.d),0);return Date.now()-last>3*864e5;
+}
+function measBanner(){
+  if(!measDue())return '';
+  return `<button class="card" data-a="measNew" style="display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:2px solid var(--accent)"><span style="color:var(--accent);flex:none">${I.tape}</span><span style="flex:1;min-width:0"><b style="font:600 20px/1.15 var(--display)">${L('Vrijeme za tjedne mjere','Time for weekly measurements')}</b><div class="sync">${L('Prije doručka i treninga, oko 2 minute','Before breakfast and training, about 2 minutes')}</div></span>${I.chev}</button>`;
+}
+function vMeasure(){
+  const fields=measFields();const all=measSorted();
+  let h=`<header class="top g"><h1>${L('Mjere','Measurements')}</h1><button class="linkbtn" data-a="measSettings">${L('Što pratim','Tracked')}</button></header><div class="content g">`;
+  h+=measBanner();
+  h+=`<button class="btn primary block" data-a="measNew" style="min-height:52px">+ ${L('Upiši mjere','Log measurements')}</button>`;
+  if(!all.length){
+    h+=`<div class="card empty"><b>${L('Još nema mjera','No measurements yet')}</b>${L('Mjeri jednom tjedno, nedjeljom ujutro, uvijek na isti način. Uz svako polje je uputa kako mjeriti.','Measure once a week, Sunday morning, the same way every time. Each field has instructions.')}</div>`;
+    return h+measGeneralTips()+'</div>';
+  }
+  const lastE=all[all.length-1];const now=lastE.d;
+  h+=`<div class="sync">${L('Zadnje mjerenje','Last measured')}: ${esc(F.dy.format(now))}</div>`;
+  h+=`<div class="list">`;
+  fields.forEach(x=>{const s=measSeries(x.f);const cur=s.length?s[s.length-1]:null;
+    const prev=s.length>1?s[s.length-2]:null;const m4=cur?measAt(s.filter(p=>p.x<cur.x),cur.x-27*864e5):null;const first=s.length>1?s[0]:null;
+    h+=`<button class="row" data-a="measOpen" data-k="${x.f}" style="flex-wrap:wrap"><span class="grow" style="min-width:110px"><div class="t">${esc(fLabel(x))}</div><div class="s" style="display:flex;gap:10px;flex-wrap:wrap;white-space:normal">
+      <span>${L('tjedan','week')} ${fmtDelta(prev&&cur?cur.y-prev.y:null,x.m.unit,x.m.dir)}</span><span>4 ${L('tj.','wk')} ${fmtDelta(m4&&cur?cur.y-m4.y:null,x.m.unit,x.m.dir)}</span><span>${L('ukupno','total')} ${fmtDelta(first&&cur?cur.y-first.y:null,x.m.unit,x.m.dir)}</span></div></span>
+      <span style="font:600 24px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap">${cur?fmt(cur.y)+'<small style="font:500 13px var(--body);color:var(--muted)"> '+x.m.unit+'</small>':'<span class="muted">–</span>'}</span>${I.chev}</button>`;});
+  h+=`</div>`;
+  /* waist-to-chest ratio */
+  const wf=measOn().includes('waist')&&measOn().includes('chest');
+  if(wf){const ws=measSeries('waist'),cs=measSeries('chest');const pts=[];
+    all.forEach(e=>{if(e.v&&typeof e.v.waist==='number'&&typeof e.v.chest==='number'&&e.v.chest>0)pts.push({x:e.d,y:Math.round(e.v.waist/e.v.chest*1000)/1000});});
+    if(pts.length){const c=pts[pts.length-1].y,p=pts.length>1?pts[0].y:null;
+      h+=`<div class="sec-h"><h2>${L('Omjer struk / prsa','Waist / chest ratio')}</h2></div><div class="card"><div style="display:flex;align-items:baseline;gap:10px"><span style="font:600 30px/1 var(--display);font-variant-numeric:tabular-nums">${F.nf.format(c)}</span>${p!=null?`<span style="color:${c<p?'var(--good)':c>p?'var(--warn)':'var(--muted)'};font-weight:600">${c>p?'+':c<p?'−':''}${F.nf.format(Math.abs(Math.round((c-p)*1000)/1000))} ${L('od početka','since start')}</span>`:''}</div>
+      <div class="sync" style="margin:4px 0 8px">${L('Manje je bolje. Ako težina stoji, a omjer pada, gubiš mast i dobivaš mišić.','Lower is better. If weight holds steady while this falls, you’re losing fat and gaining muscle.')}</div>${pts.length>1?lineChart(pts,''):''}</div>`;}}
+  h+=`<div class="sec-h"><h2>${L('Sva mjerenja','All entries')}</h2></div><div class="list">`;
+  all.slice().reverse().slice(0,40).forEach(e=>{const n=Object.keys(e.v||{}).length;
+    h+=`<button class="row" data-a="measEdit" data-id="${e.id}"><span class="grow"><div class="t">${esc(F.dy.format(e.d))}</div><div class="s">${n} ${L(plHr(n,'mjera','mjere','mjera'),n===1?'measurement':'measurements')}${typeof (e.v||{}).weight==='number'?' · '+fmt(e.v.weight)+' kg':''}${typeof (e.v||{}).waist==='number'?' · '+L('struk ','waist ')+fmt(e.v.waist)+' cm':''}</div></span>${I.chev}</button>`;});
+  h+=`</div>`+measGeneralTips();
+  return h+'</div>';
+}
+function measGeneralTips(){
+  return `<details class="card"><summary style="font-weight:600;cursor:pointer">${L('Kako mjeriti da brojevi budu usporedivi','How to get comparable numbers')}</summary><ul style="margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px">
+    <li>${L('Isti dan i vrijeme: nedjelja ujutro, nakon WC-a, prije doručka i treninga.','Same day and time: Sunday morning, after the toilet, before breakfast and training.')}</li>
+    <li>${L('Mekani krojački metar. Priliježe uz kožu, ali ne steže i ne utiskuje se.','A soft tailor’s tape. Snug on the skin, not tight or digging in.')}</li>
+    <li>${L('Mjeri pred ogledalom da vidiš je li metar vodoravan.','Measure in front of a mirror to check the tape is level.')}</li>
+    <li>${L('Mjeri na koži, ne preko odjeće, i na kraju normalnog izdaha.','Measure on bare skin, at the end of a normal breath out.')}</li>
+    <li>${L('Ako nisi siguran, izmjeri dvaput i upiši prosjek.','If unsure, measure twice and log the average.')}</li>
+    <li>${L('Promjena od 0,5 cm u jednom tjednu je unutar greške mjerenja. Gledaj trend kroz 4 tjedna.','A 0.5 cm change in one week is within measuring error. Watch the 4-week trend.')}</li></ul></details>`;
+}
+function vMeasEntry(v){
+  const fields=measFields();const all=measSorted().filter(e=>e.id!==v.id);
+  const prevOf=f=>{for(let i=all.length-1;i>=0;i--){if(all[i].d<=v.d&&all[i].v&&typeof all[i].v[f]==='number')return all[i].v[f];}return null;};
+  let h=`<header class="top g"><button class="linkbtn" data-a="back">${L('Odustani','Cancel')}</button><h1 style="text-align:center;font-size:22px">${v.isNew?L('Nove mjere','New measurements'):L('Uredi mjere','Edit measurements')}</h1><button class="linkbtn" data-a="measSave">${L('Spremi','Save')}</button></header><div class="content g">`;
+  h+=`<div class="field"><label for="mDate">${L('Datum','Date')}</label><input class="inp" type="date" id="mDate" data-f="mDate" value="${isoDay(v.d)}"></div>`;
+  fields.forEach(x=>{const p=prevOf(x.f);const val=v.vals[x.f];
+    h+=`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:10px">
+      <label for="m_${x.f}" style="flex:1;min-width:0;font-weight:600">${esc(fLabel(x))}<div class="sync">${p!=null?L('Prošli put','Last time')+': '+fmt(p)+' '+x.m.unit:L('Prvo mjerenje','First measurement')}</div></label>
+      ${p!=null?`<button class="btn sm" data-a="measSame" data-f="${x.f}" data-v="${p}" aria-label="${L('Isto kao prošli put','Same as last time')}">=</button>`:''}
+      <span style="display:flex;align-items:center;gap:6px"><input class="sin" style="width:86px;height:44px;font-size:18px" id="m_${x.f}" data-f="meas" data-k="${x.f}" inputmode="decimal" value="${val!=null?esc(String(val).replace('.',EN()?'.':',')):''}" placeholder="${p!=null?esc(fmt(p)):''}" autocomplete="off"><span class="muted" style="width:22px">${x.m.unit}</span></span></div>
+      <details><summary class="sync" style="cursor:pointer;color:var(--accent);font-weight:600">${L('Kako mjeriti','How to measure')}</summary><div style="font-size:15px;margin-top:6px">${esc(L(x.m.thr,x.m.ten))}</div></details></div>`;});
+  h+=`<button class="btn primary block" data-a="measSave">${L('Spremi mjere','Save measurements')}</button>`;
+  if(!v.isNew)h+=`<button class="btn danger block" data-a="measDel" data-id="${v.id}">${L('Obriši ovo mjerenje','Delete this entry')}</button>`;
+  return h+'</div>';
+}
+function isoDay(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function vMeasDetail(f){
+  const base=f.replace(/_(l|r)$/,'');const m=MEAS_BY[base];if(!m)return '';
+  const x={f,m,side:/_l$/.test(f)?'l':/_r$/.test(f)?'r':''};const s=measSeries(f);
+  let h=`<header class="top g"><button class="iconbtn" data-a="back" aria-label="${L('Natrag','Back')}">${I.back}</button><h1>${esc(fLabel(x))}</h1></header><div class="content g">`;
+  if(s.length){const cur=s[s.length-1],first=s[0];const mn=Math.min(...s.map(p=>p.y)),mx=Math.max(...s.map(p=>p.y));
+    h+=`<div class="tiles">${tile(L('Sada','Now'),fmt(cur.y)+' '+m.unit,F.dy.format(cur.x))}${tile(L('Početak','Start'),fmt(first.y)+' '+m.unit,F.dy.format(first.x))}${tile(L('Najmanje','Lowest'),fmt(mn)+' '+m.unit,'')}${tile(L('Najviše','Highest'),fmt(mx)+' '+m.unit,'')}</div>`;
+    h+=`<div class="card"><div style="margin-bottom:6px">${L('Promjena od početka','Change since start')}: ${fmtDelta(cur.y-first.y,m.unit,m.dir)}</div>${lineChart(s,m.unit)}</div>`;}
+  else h+=`<div class="card empty"><b>${L('Još nema podataka','No data yet')}</b>${L('Upiši prvo mjerenje.','Log your first measurement.')}</div>`;
+  if(base==='biceps'||base==='forearm'||base==='chest'||base==='thigh'||base==='calf'||base==='shoulders'){
+    const grp={biceps:'Biceps',forearm:'Podlaktice',chest:'Prsa',thigh:'Noge',calf:'Listovi',shoulders:'Ramena'}[base];
+    const pts=S.workouts.slice().reverse().map(w=>{let v=0;w.exercises.forEach(e=>{const ex=exById(e.exId);if(ex.muscle!==grp||ex.type!=='w')return;e.sets.forEach(st=>{if(st.t==='wu')return;v=Math.max(v,e1rm(num(st.kg)||0,num(st.reps)||0));});});return {x:w.start,y:Math.round(v*2)/2};}).filter(p=>p.y>0);
+    h+=`<div class="sec-h"><h2>${L('Snaga: ','Strength: ')}${esc(mus(grp))}</h2></div><div class="card"><div class="sync" style="margin-bottom:6px">${L('Najbolji procijenjeni 1RM po treningu, na vježbama za ovu skupinu','Best estimated 1RM per workout on exercises for this group')}</div>${lineChart(pts,'kg')}</div>`;}
+  h+=`<div class="card"><b>${L('Kako mjeriti','How to measure')}</b><div style="font-size:15px;margin-top:6px">${esc(L(m.thr,m.ten))}</div></div>`;
+  if(s.length){h+=`<div class="list">`;s.slice().reverse().forEach((p,i,arr)=>{const nx=arr[i+1];h+=`<button class="row" data-a="measEdit" data-id="${p.id}"><span class="grow"><div class="t">${esc(F.dy.format(p.x))}</div></span><span>${nx?fmtDelta(p.y-nx.y,m.unit,m.dir):''}</span><b class="num" style="min-width:70px;text-align:right">${fmt(p.y)} ${m.unit}</b></button>`;});h+=`</div>`;}
+  return h+'</div>';
+}
+
+/* ---------- dock (rest timer + active banner) ---------- */
+function renderDock(){
+  let h='';const now=Date.now();
+  if(S.active&&(ui.tab!=='train'||ui.view))h+=`<button class="banner" data-a="goActive">${I.dumbbell}<span>${esc(S.active.name)}</span><span class="num" id="bannerT">${clock(now-S.active.start)}</span></button>`;
+  if(ui.restEnd&&ui.restEnd>now){const left=ui.restEnd-now;const pct=Math.max(0,Math.min(100,left/(ui.restTotal*1000)*100));
+    h+=`<div class="restbar"><span class="tm" id="restT">${clock(left)}<small>${L('odmor','rest')}</small></span><button data-a="restAdj" data-d="-15">−15</button><button data-a="restAdj" data-d="15">+15</button><button data-a="restSkip">${L('Preskoči','Skip')}</button><span class="bar" id="restBar" style="width:${pct}%"></span></div>`;}
+  const d=$('#dock');d.innerHTML=h;
+  document.documentElement.style.setProperty('--dock',(h?d.offsetHeight:0)+'px');
+}
+function tick(){
+  const now=Date.now();
+  if(S.active){const e=$('#elapsed');if(e)e.textContent=clock(now-S.active.start);const b=$('#bannerT');if(b)b.textContent=clock(now-S.active.start);}
+  if(ui.restEnd){
+    if(now>=ui.restEnd){ui.restEnd=0;beep();toast(L('Odmor gotov. Idemo na sljedeći set.','Rest over. Time for the next set.'));renderDock();}
+    else{const t=$('#restT');if(t)t.firstChild.textContent=clock(ui.restEnd-now);else renderDock();const bar=$('#restBar');if(bar)bar.style.width=Math.max(0,Math.min(100,(ui.restEnd-now)/(ui.restTotal*1000)*100))+'%';}
+  }
+}
+setInterval(tick,500);
+
+/* ---------- sheets ---------- */
+function openSheet(s){ui.sheet=s;renderSheet();}
+function closeSheet(){ui.sheet=null;$('#sheetWrap').hidden=true;$('#sheet').innerHTML='';$('#sheet').className='sheet';}
+function renderSheet(){
+  const s=ui.sheet;if(!s){closeSheet();return;}
+  const el=$('#sheet');let h='<div class="grab"></div>';let tall=false;
+  const cancel=L('Odustani','Cancel');
+  if(s.type==='confirm'){
+    h+=`<div class="sh-h"><h3>${esc(s.title)}</h3></div><div class="sh-body">${s.body?`<div class="sync" style="font-size:15px">${s.body}</div>`:''}<div class="menu">${s.actions.map((a,i)=>`<button data-a="sheetAct" data-i="${i}" class="${a.danger?'danger':''}" style="${a.primary?'color:var(--accent);font-weight:600':''}">${esc(a.label)}</button>`).join('')}</div><button class="btn block" data-a="closeSheet">${cancel}</button></div>`;
+  }else if(s.type==='info'){
+    const ex=exById(s.exId);const m=exMus(ex);
+    h+=`<div class="sh-h"><h3>${esc(exName(ex))}</h3></div><div class="sh-body"><div class="card" style="display:flex;justify-content:center"><span>${bodySvg(ex,220)}</span></div>
+      <div class="legend"><div><i style="background:var(--mus-p)"></i><b>${L('Primarni','Primary')}:</b> ${esc(m.p.map(k=>L(MK[k][0],MK[k][1])).join(', ')||'–')}</div>${m.s.length?`<div><i style="background:var(--mus-s)"></i><b>${L('Sekundarni','Secondary')}:</b> ${esc(m.s.map(k=>L(MK[k][0],MK[k][1])).join(', '))}</div>`:''}</div>
+      <button class="btn block" data-a="closeSheet">${L('Zatvori','Close')}</button></div>`;
+  }else if(s.type==='today'){
+    tall=true;const r=S.routines.find(x=>x.id===s.rid);if(!r){closeSheet();return;}
+    const cov=coverage(s.sel);const pd=r.perDay||6;
+    h+=`<div class="sh-h"><button class="linkbtn" data-a="closeSheet">${cancel}</button><h3 style="text-align:center;font-size:21px">${esc(r.name)}</h3><button class="linkbtn" data-a="todaySuggest">${L('Predloži','Suggest')}</button></div>
+      <div class="sh-body pick"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="bdbox" style="padding:5px">${bodySvg({p:cov.p,s:cov.s,mixed:true},96)}</span>
+      <div class="legend" style="flex:1;min-width:0"><b>${s.sel.length} / ${pd} ${L('odabrano','picked')}</b><span class="muted" style="font-size:13px">${s.sel.length?esc(musNames(cov.p)):L('Odaberi vježbe za danas','Choose today’s exercises')}</span></div></div>
+      <div class="sync">${L('Predložene su vježbe koje najduže nisi radio. Mijenjaj po volji.','Suggested are the ones you haven’t done longest. Change as you like.')}</div>
+      <div class="list">${r.ex.map(e=>{const ex=exById(e.exId);const ls=lastSets(e.exId);const top=ls?ls.filter(x=>x.t!=='wu').slice(-1)[0]:null;
+        return `<button class="row" data-a="todayToggle" data-id="${e.exId}" aria-pressed="${s.sel.includes(e.exId)}">${bodyIcon(ex)}<span class="grow"><div class="t">${esc(exName(ex))}</div><div class="s">${esc(ago(lastDone(e.exId)))}${top?' · '+esc(setStr(top,ex.type,true)):''}</div></span><span class="tick">${I.check}</span></button>`;}).join('')}</div></div>
+      <div class="sh-foot"><button class="btn primary block" data-a="todayStart" ${s.sel.length?'':'disabled'}>${I.play} ${L('Počni trening','Start workout')}${s.sel.length?' ('+s.sel.length+')':''}</button></div>`;
+  }else if(s.type==='max'){
+    const ex=exById(s.exId);const t=ex.type;const b=bestSet(s.exId);const rec=s.editId?S.maxes.find(x=>x.id===s.editId):null;
+    h+=`<div class="sh-h">${bodyIcon(ex)}<h3>${esc(exName(ex))}</h3></div><form class="sh-body" data-form="max">
+      <div class="card"><div class="kv"><span>${L('Trenutni maksimum','Current max')}</span><b>${b?esc(setStr(b,t)):'–'}</b></div>${b&&t==='w'&&num(b.reps)>1?`<div class="kv"><span>${L('Procijenjeni 1RM','Estimated 1RM')}</span><b>${fmt(Math.round(e1rm(num(b.kg),num(b.reps))*2)/2)} kg</b></div>`:''}${b&&t!=='t'?(()=>{const bb=bests(s.exId,allData(s.exId));return bb.maxKg>(num(b.kg)||0)?`<div class="kv"><span>${L('Najveća kilaža','Heaviest weight')}</span><b>${fmt(bb.maxKg)} kg</b></div>`:'';})():''}${b?`<div class="kv"><span>${L('Postignuto','Set on')}</span><b>${esc(F.dy.format(b.d))}</b></div>`:''}</div>
+      <div style="display:flex;gap:8px">${t==='t'?'':`<div class="field" style="flex:1"><label for="mxKg">${t==='bw'?L('Dodatni kg','Added kg'):'kg'}</label><input class="inp" id="mxKg" inputmode="decimal" value="${rec?esc(rec.kg??''):''}" placeholder="${b?esc(b.kg??''):''}" autocomplete="off"></div>`}
+      <div class="field" style="flex:1"><label for="mxR">${t==='t'?L('Sekunde','Seconds'):L('Ponavljanja','Reps')}</label><input class="inp" id="mxR" inputmode="numeric" value="${rec?esc(rec.reps??''):''}" placeholder="${b?esc(b.reps??''):''}" autocomplete="off"></div></div>
+      <div class="field"><label for="mxD">${L('Datum','Date')}</label><input class="inp" type="date" id="mxD" value="${isoDay(rec?rec.d:Date.now())}"></div>
+      <button class="btn primary block" type="submit">${rec?L('Spremi promjene','Save changes'):L('Spremi maksimum','Save max')}</button>
+      ${rec?`<button class="btn danger block" type="button" data-a="maxDel" data-id="${rec.id}">${L('Obriši ovaj unos','Delete this entry')}</button>`:''}
+      <button class="btn ghost block" type="button" data-a="openExFromSheet" data-id="${ex.id}">${L('Napredak i povijest','Progress and history')} ›</button></form>`;
+  }else if(s.type==='measSet'){
+    const on=measOn();
+    h+=`<div class="sh-h"><h3>${L('Što pratim','What I track')}</h3></div><div class="sh-body"><div class="list">${MEAS.map(m=>`<button class="row" data-a="measToggle" data-k="${m.k}" aria-pressed="${on.includes(m.k)}"><span class="grow"><div class="t">${esc(L(m.hr,m.en))}</div><div class="s">${m.unit}${m.side?' · '+L('lijeva/desna','left/right'):''}</div></span><span class="tick">${I.check}</span></button>`).join('')}</div>
+      <div class="field"><label>${L('Ruke i noge','Arms and legs')}</label><div class="seg" role="group"><button data-a="measSides" data-k="one" aria-pressed="${!measBoth()}">${L('Jedna strana','One side')}</button><button data-a="measSides" data-k="both" aria-pressed="${measBoth()}">${L('Obje strane (L/D)','Both sides (L/R)')}</button></div></div>
+      <button class="btn primary block" data-a="closeSheet">${L('Gotovo','Done')}</button></div>`;
+  }else if(s.type==='picker'){
+    tall=true;
+    h+=`<div class="sh-h"><button class="linkbtn" data-a="closeSheet">${cancel}</button><h3 style="text-align:center;font-size:21px">${L('Dodaj vježbe','Add exercises')}</h3><button class="linkbtn" data-a="newExFromPicker">${L('Nova','New')}</button></div>
+      <div class="sh-body pick"><div class="search"><span>${I.search}</span><input class="inp" id="pq" data-f="pq" type="search" placeholder="${L('Traži vježbu (HR ili EN)','Search exercises')}" value="${esc(s.q)}" autocomplete="off"></div>
+      <div class="chips">${['',...MUSCLES].map(m=>`<button class="fchip" data-a="pMuscle" data-m="${esc(m)}" aria-pressed="${s.muscle===m}">${m?esc(mus(m)):L('Sve','All')}</button>`).join('')}</div>
+      <div class="list" id="pList">${pickRows()}</div></div>
+      <div class="sh-foot"><button class="btn primary block" data-a="pickDone" ${s.sel.length?'':'disabled'}>${L('Dodaj','Add')}${s.sel.length?' ('+s.sel.length+')':''}</button></div>`;
+  }else if(s.type==='newEx'){
+    h+=`<div class="sh-h"><h3>${L('Nova vježba','New exercise')}</h3></div><form class="sh-body" data-form="newEx">
+      <div class="field"><label for="nxName">${L('Naziv','Name')}</label><input class="inp" id="nxName" placeholder="${L('npr. Potisak na kosoj spravi','e.g. Incline Chest Press (Machine)')}" required autocomplete="off"></div>
+      <div class="field"><label for="nxMuscle">${L('Mišićna skupina','Muscle group')}</label><select class="inp" id="nxMuscle">${MUSCLES.map(m=>`<option value="${m}">${esc(mus(m))}</option>`).join('')}</select></div>
+      <div class="field"><label for="nxEquip">${L('Oprema','Equipment')}</label><select class="inp" id="nxEquip">${EQUIP.map(m=>`<option value="${m}">${esc(eq(m))}</option>`).join('')}</select></div>
+      <div class="field"><label for="nxType">${L('Kako se bilježi','How it’s logged')}</label><select class="inp" id="nxType">${Object.keys(TYPES).map(k=>`<option value="${k}">${esc(typeLbl(k))}</option>`).join('')}</select></div>
+      <button class="btn primary block" type="submit">${L('Spremi vježbu','Save exercise')}</button><button class="btn block" type="button" data-a="${s.back?'backToPicker':'closeSheet'}">${cancel}</button></form>`;
+  }else if(s.type==='rest'){
+    const opts=[0,30,45,60,75,90,105,120,150,180,240,300];const cur=s.i==null?S.settings.rest:S.active.exercises[s.i].rest;
+    h+=`<div class="sh-h"><h3>${s.i==null?L('Zadani odmor','Default rest'):L('Odmor između setova','Rest between sets')}</h3></div><div class="sh-body"><div class="menu">${opts.map(o=>`<button data-a="restSet" data-v="${o}">${restLbl(o)}${cur===o?'<span class="s">✓</span>':''}</button>`).join('')}</div></div>`;
+  }else if(s.type==='summary'){
+    const w=s.w;const n=(w.prs||[]).length;
+    h+=`<div class="sh-h"><h3>${L('Bravo, trening spremljen','Nice work, workout saved')}</h3></div><div class="sh-body">
+      <div class="stats"><div class="stat"><div class="k">${L('Trajanje','Duration')}</div><div class="v">${dur(w.end-w.start)}</div></div><div class="stat"><div class="k">${L('Volumen','Volume')}</div><div class="v">${fmtInt(wVolume(w))} kg</div></div><div class="stat"><div class="k">${L('Setovi','Sets')}</div><div class="v">${wSets(w)}</div></div></div>
+      ${n?`<div class="card"><div class="trophy" style="margin-bottom:4px">${n} ${L(plHr(n,'novi rekord','nova rekorda','novih rekorda'),n===1?'new record':'new records')}</div>${w.prs.map(p=>`<div class="kv"><span>${esc(exName(exById(p.exId)))}</span><b>${esc(prLabel(p))}</b></div>`).join('')}</div>`:''}
+      ${s.routineId&&S.routines.some(r=>r.id===s.routineId)?`<button class="btn block" data-a="updateRoutineFrom" data-id="${w.id}">${L('Spremi današnje setove u rutinu','Save today’s sets to the routine')}</button>`:`<button class="btn block" data-a="saveAsRoutine" data-id="${w.id}">${L('Spremi kao rutinu','Save as routine')}</button>`}
+      <button class="btn primary block" data-a="closeSheet">${L('Gotovo','Done')}</button></div>`;
+  }else if(s.type==='plate'){
+    const target=num(s.kg);
+    h+=`<div class="sh-h"><h3>${L('Kalkulator pločica','Plate calculator')}</h3></div><div class="sh-body">
+      <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label for="plKg">${L('Ukupno kg','Total kg')}</label><input class="inp" id="plKg" data-f="plKg" inputmode="decimal" value="${esc(s.kg)}" autocomplete="off"></div>
+      <div class="field" style="width:130px"><label for="plBar">${L('Šipka','Bar')}</label><select class="inp" id="plBar" data-f="plBar">${[20,15,10,0].map(b=>`<option value="${b}" ${b===s.bar?'selected':''}>${b?b+' kg':L('bez šipke','no bar')}</option>`).join('')}</select></div></div>
+      <div id="plOut">${plateOut(plateMath(target,s.bar),target)}</div></div>`;
+  }else if(s.type==='rm'){
+    h+=`<div class="sh-h"><h3>${L('Kalkulator 1RM','1RM calculator')}</h3></div><div class="sh-body">
+      <div style="display:flex;gap:8px"><div class="field" style="flex:1"><label for="rmKg">${L('Kilaža','Weight')}</label><input class="inp" id="rmKg" data-f="rmKg" inputmode="decimal" value="${esc(s.kg)}" autocomplete="off"></div>
+      <div class="field" style="flex:1"><label for="rmR">${L('Ponavljanja','Reps')}</label><input class="inp" id="rmR" data-f="rmR" inputmode="numeric" value="${esc(s.r)}" autocomplete="off"></div></div><div id="rmOut">${rmOut(s)}</div></div>`;
+  }else if(s.type==='import'){
+    h+=`<div class="sh-h"><h3>${L('Uvezi backup','Import backup')}</h3></div><div class="sh-body">
+      <div class="sync" style="font-size:15px">${L('Odaberi .json datoteku koju si ranije izvezao, ili zalijepi njezin sadržaj. Treninzi se spajaju s postojećima, ništa se ne briše.','Choose a .json file you exported earlier, or paste its contents. Workouts are merged with existing ones; nothing is deleted.')}</div>
+      <input class="inp" type="file" id="impFile" accept="application/json,.json" style="padding-top:10px">
+      <textarea class="inp" id="impText" placeholder="${L('ili zalijepi JSON ovdje','or paste the JSON here')}"></textarea>
+      <button class="btn primary block" data-a="doImport">${L('Uvezi','Import')}</button><button class="btn block" data-a="closeSheet">${cancel}</button></div>`;
+  }else if(s.type==='exportText'){
+    h+=`<div class="sh-h"><h3>Backup</h3></div><div class="sh-body"><div class="sync" style="font-size:15px">${L('Spremanje datoteke nije uspjelo. Označi tekst ispod, kopiraj ga i spremi u Bilješke.','Saving the file didn’t work. Select the text below, copy it and keep it in Notes.')}</div><textarea class="inp" id="expText" readonly style="min-height:240px">${esc(s.data)}</textarea><button class="btn block" data-a="closeSheet">${L('Zatvori','Close')}</button></div>`;
+  }
+  el.innerHTML=h;el.className='sheet'+(tall?' tall':'');$('#sheetWrap').hidden=false;
+}
+function pickRows(){
+  const s=ui.sheet;let pri=new Set();
+  if(s.mode==='active'&&S.active&&S.active.routineId){const r=S.routines.find(x=>x.id===S.active.routineId);if(r){const inW=new Set(S.active.exercises.map(e=>e.exId));r.ex.forEach(e=>{if(!inW.has(e.exId))pri.add(e.exId);});}}
+  const {list}=filterEx(s.q,s.muscle,pri);
+  if(!list.length)return `<div class="empty">${L('Nema rezultata. Dodaj vlastitu vježbu preko „Nova”.','No results. Add your own with “New”.')}</div>`;
+  return list.map(e=>exRow(e,null,'pickToggle',` aria-pressed="${s.sel.includes(e.id)}"`).replace('</div></span>',`${pri.has(e.id)?` · ${L('iz rutine','in routine')} · ${esc(ago(lastDone(e.id)))}`:''}</div></span>`)+`<span class="tick">${I.check}</span></button>`).join('');
+}
+function plateMath(target,bar){
+  if(!(target>0))return null;const per=(target-bar)/2;if(per<0)return {err:L('Kilaža je manja od same šipke.','That’s less than the bar itself.')};
+  const plates=[25,20,15,10,5,2.5,1.25];let rem=Math.round(per*100)/100;const used=[];
+  plates.forEach(p=>{while(rem>=p-1e-9){used.push(p);rem=Math.round((rem-p)*100)/100;}});
+  return {used,rem};
+}
+function plateOut(res,target){
+  if(!res)return `<div class="sync">${L('Upiši ukupnu kilažu.','Enter the total weight.')}</div>`;
+  if(res.err)return `<div class="sync">${res.err}</div>`;
+  const cls=p=>'pl'+String(p).replace('.','_');
+  let h=`<div class="plates" aria-hidden="true"><span class="sleeve"></span><span class="collar"></span>${res.used.slice().reverse().map(p=>`<span class="plate ${cls(p)}">${fmt(p)}</span>`).join('')}<span class="collar"></span><span class="bar"></span></div>`;
+  h+=`<div class="card"><div class="kv"><span>${L('Po strani','Per side')}</span><b>${res.used.length?res.used.map(fmt).join(' + ')+' kg':L('samo šipka','bar only')}</b></div>`;
+  if(res.rem>0)h+=`<div class="kv"><span>${L('Ne može točno','Can’t load exactly')}</span><b>${L('fali','short by')} ${fmt(res.rem*2)} kg</b></div>`;
+  h+=`<div class="kv"><span>${L('Ukupno','Total')}</span><b>${fmt(target-res.rem*2)} kg</b></div></div><div class="sync">${L('Boje prate natjecateljske pločice: 25 crvena, 20 plava, 15 žuta, 10 zelena.','Colours follow competition plates: 25 red, 20 blue, 15 yellow, 10 green.')}</div>`;
+  return h;
+}
+function rmOut(s){
+  const kg=num(s.kg),r=num(s.r);if(!(kg>0&&r>0))return `<div class="sync">${L('Upiši kilažu i broj ponavljanja.','Enter weight and reps.')}</div>`;
+  const one=e1rm(kg,r);
+  let h=`<div class="tile" style="margin-bottom:8px"><div class="k">${L('Procijenjeni 1RM','Estimated 1RM')}</div><div class="v">${fmt(Math.round(one*2)/2)} kg</div></div><div class="card">`;
+  [[95,2],[90,4],[85,6],[80,8],[75,10],[70,12],[65,15],[60,20]].forEach(([p,rp])=>{h+=`<div class="kv"><span>${p} % · ~${rp} ${L('pon.','reps')}</span><b>${fmt(Math.round(one*p/100*2)/2)} kg</b></div>`;});
+  return h+'</div>';
+}
+
+/* ---------- actions ---------- */
+function confirmSheet(title,body,actions){openSheet({type:'confirm',title,body,actions});}
+function startWorkout(src){
+  const go=()=>{
+    S.active={id:uid(),name:src?src.name:L('Trening','Workout'),start:Date.now(),routineId:src&&src.routineId||null,exercises:[]};
+    if(src)S.active.exercises=src.ex.map(e=>({exId:e.exId,notes:'',rest:e.rest!=null?e.rest:S.settings.rest,sets:Array.from({length:Math.max(1,e.sets)},(_,k)=>({kg:'',reps:'',t:(e.types&&e.types[k])||'n',done:false}))}));
+    ui.tab='train';ui.view=null;ui.restEnd=0;touchActive();wakeOn();closeSheet();render();window.scrollTo(0,0);
+  };
+  if(S.active)confirmSheet(L('Već imaš trening u tijeku','A workout is already in progress'),L('Možeš nastaviti postojeći ili ga odbaciti i početi novi.','Continue it, or discard it and start a new one.'),[{label:L('Nastavi postojeći','Continue current'),primary:true,fn:()=>{ui.tab='train';ui.view=null;closeSheet();render();}},{label:L('Odbaci i počni novi','Discard and start new'),danger:true,fn:go}]);
+  else go();
+}
+function finishWorkout(){
+  const a=S.active;let undone=0,doneCnt=0;
+  a.exercises.forEach(e=>e.sets.forEach(s=>{if(s.done)doneCnt++;else undone++;}));
+  if(!doneCnt){toast(L('Označi barem jedan set kvačicom prije završetka.','Tick at least one set before finishing.'));return;}
+  const body=undone?L(`${undone} ${plHr(undone,'set nije označen','seta nisu označena','setova nije označeno')} i neće se spremiti.`,`${undone} unticked ${undone===1?'set':'sets'} won’t be saved.`):L('Svi setovi su označeni.','All sets are ticked.');
+  confirmSheet(L('Završiti trening?','Finish workout?'),esc(body),[{label:L('Spremi trening','Save workout'),primary:true,fn:saveWorkout},{label:L('Nastavi trenirati','Keep training'),fn:closeSheet}]);
+}
+function saveWorkout(){
+  const a=S.active;const prior=allData();
+  const w={id:a.id,name:(a.name||'').trim()||L('Trening','Workout'),start:a.start,end:Date.now(),routineId:a.routineId||null,exercises:[]};
+  a.exercises.forEach(e=>{const sets=e.sets.filter(s=>s.done).map(s=>({kg:isNaN(num(s.kg))?null:num(s.kg),reps:isNaN(num(s.reps))?null:num(s.reps),t:s.t}));
+    if(sets.length)w.exercises.push({exId:e.exId,notes:(e.notes||'').trim(),rest:e.rest,sets});});
+  w.prs=[];
+  w.exercises.forEach(e=>{const ex=exById(e.exId);const p=bests(e.exId,prior);if(!p.sets)return;const n=bests(e.exId,[w]);
+    if(ex.type==='w'){
+      if(n.maxKg>p.maxKg)w.prs.push({exId:e.exId,kind:'max',v:n.maxKg});
+      if(n.e1rm>p.e1rm+0.01)w.prs.push({exId:e.exId,kind:'e1rm',v:Math.round(n.e1rm*2)/2});
+      else if(n.vol>p.vol)w.prs.push({exId:e.exId,kind:'vol',v:n.vol});
+    }else if(ex.type==='bw'){if(n.reps>p.reps)w.prs.push({exId:e.exId,kind:'reps',v:n.reps});}
+    else if(n.secs>p.secs)w.prs.push({exId:e.exId,kind:'secs',v:n.secs});});
+  S.workouts.unshift(w);S.workouts.sort((x,y)=>y.start-x.start);
+  const rid=a.routineId;S.active=null;ui.restEnd=0;touchActive();pushWorkout(w);wakeOff();
+  render();window.scrollTo(0,0);openSheet({type:'summary',w,routineId:rid});
+}
+function suggestToday(r){
+  const pd=r.perDay||6;
+  const ranked=r.ex.map((e,i)=>({id:e.exId,i,t:lastDone(e.exId)})).sort((a,b)=>a.t-b.t||a.i-b.i).slice(0,pd);
+  const keep=new Set(ranked.map(x=>x.id));return r.ex.filter(e=>keep.has(e.exId)).map(e=>e.exId);
+}
+function routineFromWorkout(w,name){return {id:'r'+uid(),name:name||w.name,ex:w.exercises.map(e=>({exId:e.exId,sets:e.sets.length,types:e.sets.map(s=>s.t),rest:e.rest!=null?e.rest:null}))};}
+function checkSet(i,j){
+  const e=S.active.exercises[i],s=e.sets[j],ex=exById(e.exId);
+  if(s.done){s.done=false;touchActive();renderMain();return;}
+  const row=document.querySelector(`.sin[data-f="reps"][data-i="${i}"][data-j="${j}"]`);
+  const kgIn=document.querySelector(`.sin[data-f="kg"][data-i="${i}"][data-j="${j}"]`);
+  if(s.reps===''&&row&&row.placeholder)s.reps=row.placeholder;
+  if(s.kg===''&&kgIn&&kgIn.placeholder)s.kg=kgIn.placeholder;
+  if(isNaN(num(s.reps))||num(s.reps)<=0){toast(ex.type==='t'?L('Upiši trajanje u sekundama.','Enter the duration in seconds.'):L('Upiši broj ponavljanja.','Enter the number of reps.'));if(row)row.focus();return;}
+  if(ex.type==='w'&&isNaN(num(s.kg))){toast(L('Upiši kilažu (0 ako je bez tereta).','Enter the weight (0 if unloaded).'));if(kgIn)kgIn.focus();return;}
+  s.done=true;
+  const prior=bests(e.exId,allData(e.exId));
+  if(prior.sets&&s.t!=='wu'){const kg=num(s.kg)||0,rp=num(s.reps)||0;
+    if(ex.type==='w'&&e1rm(kg,rp)>prior.e1rm+0.01)toast(L('Novi rekord! 1RM ≈ ','New record! 1RM ≈ ')+fmt(Math.round(e1rm(kg,rp)*2)/2)+' kg');
+    else if(ex.type==='w'&&kg>prior.maxKg)toast(L('Novi rekord kilaže: ','New weight record: ')+fmt(kg)+' kg');
+    else if(ex.type!=='w'&&rp>prior.reps)toast(L('Novi rekord: ','New record: ')+fmt(rp)+(ex.type==='t'?' s':L(' pon.',' reps')));}
+  const rest=e.rest!=null?e.rest:S.settings.rest;
+  if(rest>0){ui.restTotal=rest;ui.restEnd=Date.now()+rest*1000;}
+  touchActive();renderMain();renderDock();
+}
+function lastBackupTxt(){const t=S.settings.lastBackup;return t?' · '+L('zadnji backup ','last backup ')+F.dy.format(t):' · '+L('backup još nije napravljen','no backup yet');}
+function exportData(){
+  const data=JSON.stringify({app:'dnevnik-kilaze',version:1,exportedAt:new Date().toISOString(),routines:S.routines,workouts:S.workouts,custom:S.custom,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes},null,1);
+  const fname='dnevnik-kilaze-'+new Date().toISOString().slice(0,10)+'.json';
+  const done=()=>{S.settings.lastBackup=Date.now();lsSave();renderMain();};
+  (async()=>{
+    try{const file=new File([data],fname,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname});done();toast(L('Backup spremljen.','Backup saved.'));return;}}
+    catch(e){if(e&&e.name==='AbortError')return;}
+    try{await navigator.clipboard.writeText(data);done();toast(L('Backup kopiran. Zalijepi ga u Bilješke.','Backup copied. Paste it into Notes.'));}catch(e){openSheet({type:'exportText',data});}
+  })();
+}
+function importData(txt){
+  let d;try{d=JSON.parse(txt);}catch(e){toast(L('To nije ispravan backup (JSON se ne može pročitati).','That isn’t a valid backup (the JSON can’t be read).'));return;}
+  if(!d||!Array.isArray(d.workouts)){toast(L('U datoteci nema treninga za uvoz.','No workouts found in that file.'));return;}
+  if(d.settings&&!S.workouts.length&&!S.maxes.length){S.settings=Object.assign({},DEF_SET,d.settings);setupFmt();}
+  S.seeded=true;
+  const ids=new Set(S.workouts.map(w=>w.id));let added=0;
+  d.workouts.forEach(w=>{if(w&&w.id&&Array.isArray(w.exercises)&&!ids.has(w.id)){S.workouts.push(w);ids.add(w.id);added++;pushWorkout(w);}});
+  S.workouts.sort((a,b)=>b.start-a.start);
+  if(Array.isArray(d.custom))d.custom.forEach(c=>{if(c&&c.id&&!S.custom.some(x=>x.id===c.id))S.custom.push(c);});
+  if(Array.isArray(d.routines))d.routines.forEach(r=>{if(r&&r.id&&!S.routines.some(x=>x.id===r.id))S.routines.push(r);});
+  if(Array.isArray(d.bw))d.bw.forEach(b=>{if(b&&b.d&&!S.bw.some(x=>x.d===b.d))S.bw.push(b);});migrateBw();
+  if(Array.isArray(d.maxes))d.maxes.forEach(m=>{if(m&&m.id&&m.exId&&!S.maxes.some(x=>x.id===m.id))S.maxes.push(m);});
+  if(Array.isArray(d.meas))d.meas.forEach(m=>{if(m&&m.id&&m.d&&!S.meas.some(x=>x.id===m.id))S.meas.push(m);});
+  S.deleted=S.deleted.filter(id=>!ids.has(id));
+  touchMeta();closeSheet();render();toast(L('Uvezeno treninga: ','Workouts imported: ')+added);
+}
+function setLang(k){if(S.settings.lang===k)return;S.settings.lang=k;setupFmt();touchMeta();render();}
+
+const A={
+  tab(el){ui.tab=el.dataset.k;ui.view=null;closeSheet();render();window.scrollTo(0,0);},
+  back(){ui.view=null;render();window.scrollTo(0,0);},
+  goActive(){ui.tab='train';ui.view=null;render();},
+  closeSheet,
+  lang(el){setLang(el.dataset.k);},
+  toggleLang(){setLang(EN()?'hr':'en');},
+  startEmpty(){startWorkout(null);},
+  startRoutine(el){const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;
+    if(r.ex.length>(r.perDay||6))openSheet({type:'today',rid:r.id,sel:suggestToday(r)});
+    else startWorkout({name:r.name,routineId:r.id,ex:r.ex});},
+  todaySuggest(){const r=S.routines.find(x=>x.id===ui.sheet.rid);if(r){ui.sheet.sel=suggestToday(r);renderSheet();}},
+  todayToggle(el){const s=ui.sheet,id=el.dataset.id;const k=s.sel.indexOf(id);if(k>=0)s.sel.splice(k,1);else s.sel.push(id);const sc=$('#sheet').scrollTop;renderSheet();$('#sheet').scrollTop=sc;},
+  todayStart(){const s=ui.sheet;const r=S.routines.find(x=>x.id===s.rid);if(!r||!s.sel.length)return;
+    startWorkout({name:r.name,routineId:r.id,ex:r.ex.filter(e=>s.sel.includes(e.exId))});},
+  rPerDay(el){const r=ui.view.r;r.perDay=Math.max(1,Math.min(20,(r.perDay||6)+(+el.dataset.d)));renderMain();},
+  newRoutine(){ui.view={type:'routine',isNew:true,r:{id:'r'+uid(),name:'',ex:[]}};render();window.scrollTo(0,0);},
+  routineMenu(el){const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;
+    confirmSheet(r.name,'',[{label:L('Uredi rutinu','Edit routine'),fn:()=>{closeSheet();ui.view={type:'routine',isNew:false,r:clone(r)};render();window.scrollTo(0,0);}},
+      {label:L('Dupliciraj','Duplicate'),fn:()=>{const c=clone(r);c.id='r'+uid();c.name=r.name+L(' (kopija)',' (copy)');delete c.sample;S.routines.push(c);touchMeta();closeSheet();render();}},
+      {label:L('Obriši rutinu','Delete routine'),danger:true,fn:()=>{S.routines=S.routines.filter(x=>x.id!==r.id);touchMeta();closeSheet();render();toast(L('Rutina obrisana.','Routine deleted.'));}}]);},
+  saveRoutine(){const v=ui.view;const n=$('#rname');v.r.name=(n?n.value:v.r.name).trim();
+    if(!v.r.name){toast(L('Upiši naziv rutine.','Give the routine a name.'));n&&n.focus();return;}
+    if(!v.r.ex.length){toast(L('Dodaj barem jednu vježbu.','Add at least one exercise.'));return;}
+    delete v.r.sample;const i=S.routines.findIndex(x=>x.id===v.r.id);if(i>=0)S.routines[i]=v.r;else S.routines.push(v.r);
+    touchMeta();ui.view=null;ui.tab='train';render();toast(L('Rutina spremljena.','Routine saved.'));},
+  deleteRoutine(el){confirmSheet(L('Obrisati rutinu?','Delete routine?'),L('Treninzi odrađeni po ovoj rutini ostaju u povijesti.','Workouts done with this routine stay in your history.'),[{label:L('Obriši','Delete'),danger:true,fn:()=>{S.routines=S.routines.filter(x=>x.id!==el.dataset.id);touchMeta();closeSheet();ui.view=null;render();}}]);},
+  rSets(el){const e=ui.view.r.ex[+el.dataset.i];e.sets=Math.max(1,Math.min(12,e.sets+(+el.dataset.d)));if(e.types)e.types=e.types.slice(0,e.sets);renderMain();},
+  rDel(el){ui.view.r.ex.splice(+el.dataset.i,1);renderMain();},
+  rUp(el){const i=+el.dataset.i;const x=ui.view.r.ex;[x[i-1],x[i]]=[x[i],x[i-1]];renderMain();},
+  addExRoutine(){const n=$('#rname');if(n)ui.view.r.name=n.value;openSheet({type:'picker',mode:'routine',q:'',muscle:'',sel:[]});},
+  addEx(){openSheet({type:'picker',mode:'active',q:'',muscle:'',sel:[]});},
+  pMuscle(el){ui.sheet.muscle=el.dataset.m;renderSheet();},
+  pickToggle(el){const s=ui.sheet,id=el.dataset.id;const k=s.sel.indexOf(id);if(k>=0)s.sel.splice(k,1);else s.sel.push(id);
+    el.setAttribute('aria-pressed',String(k<0));const b=document.querySelector('[data-a="pickDone"]');if(b){b.disabled=!s.sel.length;b.textContent=L('Dodaj','Add')+(s.sel.length?' ('+s.sel.length+')':'');}},
+  pickDone(){const s=ui.sheet;
+    if(s.mode==='active'&&S.active){s.sel.forEach(id=>{const prev=lastSets(id);const n=prev?Math.min(prev.length,6):3;
+        S.active.exercises.push({exId:id,notes:'',rest:S.settings.rest,sets:Array.from({length:n},(_,k)=>({kg:'',reps:'',t:prev&&prev[k]?prev[k].t:'n',done:false}))});});touchActive();}
+    else if(s.mode==='routine'&&ui.view&&ui.view.r)s.sel.forEach(id=>ui.view.r.ex.push({exId:id,sets:3,rest:null}));
+    closeSheet();renderMain();},
+  newExFromPicker(){ui.sheet={type:'newEx',back:ui.sheet};renderSheet();setTimeout(()=>{const n=$('#nxName');n&&n.focus();},50);},
+  backToPicker(){ui.sheet=ui.sheet.back;renderSheet();},
+  newEx(){openSheet({type:'newEx'});},
+  delCustom(el){const id=el.dataset.id;confirmSheet(L('Obrisati vježbu?','Delete exercise?'),L('Stari treninzi s njom ostaju, ali će je prikazivati kao nepoznatu.','Past workouts keep it, but it will show as unknown.'),[{label:L('Obriši','Delete'),danger:true,fn:()=>{S.custom=S.custom.filter(c=>c.id!==id);touchMeta();closeSheet();ui.view=null;render();}}]);},
+  openEx(el){ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
+  exInfo(el){openSheet({type:'info',exId:S.active.exercises[+el.dataset.i].exId});},
+  exMuscle(el){ui.exMuscle=el.dataset.m;renderMain();},
+  metric(el){ui.metric=el.dataset.k;renderMain();},
+  openWorkout(el){ui.view={type:'workout',id:el.dataset.id};render();window.scrollTo(0,0);},
+  repeatWorkout(el){const w=S.workouts.find(x=>x.id===el.dataset.id);if(!w)return;const r=routineFromWorkout(w);startWorkout({name:w.name,routineId:w.routineId,ex:r.ex});},
+  saveAsRoutine(el){const w=S.workouts.find(x=>x.id===el.dataset.id);if(!w)return;const r=routineFromWorkout(w);S.routines.push(r);touchMeta();closeSheet();toast(L('Spremljeno kao rutina: ','Saved as routine: ')+r.name);render();},
+  updateRoutineFrom(el){const w=S.workouts.find(x=>x.id===el.dataset.id);const i=S.routines.findIndex(r=>r.id===w.routineId);if(i<0)return;
+    const r=S.routines[i];const fresh=routineFromWorkout(w);
+    fresh.ex.forEach(fe=>{const ex=r.ex.find(x=>x.exId===fe.exId);if(ex){ex.sets=fe.sets;ex.types=fe.types;if(fe.rest!=null)ex.rest=fe.rest;}else r.ex.push(fe);});
+    touchMeta();closeSheet();toast(L('Setovi spremljeni u rutinu.','Sets saved to the routine.'));render();},
+  deleteWorkout(el){const id=el.dataset.id;confirmSheet(L('Obrisati trening?','Delete workout?'),L('Ovo se ne može poništiti.','This can’t be undone.'),[{label:L('Obriši trening','Delete workout'),danger:true,fn:()=>{
+    S.workouts=S.workouts.filter(w=>w.id!==id);S.deleted.push(id);touchMeta();if(col)col.doc('w_'+id).delete().catch(()=>{});closeSheet();ui.view=null;render();toast(L('Trening obrisan.','Workout deleted.'));}}]);},
+  finish:finishWorkout,
+  discard(){confirmSheet(L('Odbaciti trening?','Discard workout?'),L('Svi setovi iz ovog treninga bit će izgubljeni.','All sets from this workout will be lost.'),[{label:L('Odbaci trening','Discard workout'),danger:true,fn:()=>{S.active=null;ui.restEnd=0;touchActive();wakeOff();closeSheet();render();}}]);},
+  addSet(el){const e=S.active.exercises[+el.dataset.i];const last=e.sets[e.sets.length-1];e.sets.push({kg:last?last.kg:'',reps:last?last.reps:'',t:'n',done:false});touchActive();renderMain();},
+  check(el){checkSet(+el.dataset.i,+el.dataset.j);},
+  usePrev(el){const i=+el.dataset.i,j=+el.dataset.j;const s=S.active.exercises[i].sets[j];
+    const k=document.querySelector(`.sin[data-f="kg"][data-i="${i}"][data-j="${j}"]`),r=document.querySelector(`.sin[data-f="reps"][data-i="${i}"][data-j="${j}"]`);
+    if(k&&k.placeholder)s.kg=k.placeholder;if(r&&r.placeholder)s.reps=r.placeholder;touchActive();renderMain();},
+  setType(el){const i=+el.dataset.i,j=+el.dataset.j;const e=S.active.exercises[i];const s=e.sets[j];
+    const setT=t=>()=>{s.t=t;touchActive();closeSheet();renderMain();};
+    confirmSheet('Set '+(j+1),'',[{label:L('Zagrijavanje (W)','Warm-up (W)'),fn:setT('wu')},{label:L('Normalni set','Normal set'),fn:setT('n')},{label:'Drop set (D)',fn:setT('d')},{label:L('Do otkaza (F)','To failure (F)'),fn:setT('f')},
+      {label:L('Obriši set','Delete set'),danger:true,fn:()=>{e.sets.splice(j,1);touchActive();closeSheet();renderMain();}}]);},
+  exMenu(el){const i=+el.dataset.i;const e=S.active.exercises[i];const ex=exById(e.exId);const acts=[];
+    acts.push({label:L('Mišići','Muscles worked'),fn:()=>openSheet({type:'info',exId:e.exId})});
+    acts.push({label:L('Napredak i rekordi','Progress and records'),fn:()=>{closeSheet();ui.view={type:'ex',id:e.exId};render();window.scrollTo(0,0);}});
+    if(ex.equip==='Šipka'||ex.equip==='Smith'){const last=[...e.sets].reverse().find(s=>s.kg!=='')||{};acts.push({label:L('Kalkulator pločica','Plate calculator'),fn:()=>openSheet({type:'plate',kg:last.kg||'',bar:ex.equip==='Smith'?0:20})});}
+    if(i>0)acts.push({label:L('Pomakni gore','Move up'),fn:()=>{const x=S.active.exercises;[x[i-1],x[i]]=[x[i],x[i-1]];touchActive();closeSheet();renderMain();}});
+    if(i<S.active.exercises.length-1)acts.push({label:L('Pomakni dolje','Move down'),fn:()=>{const x=S.active.exercises;[x[i+1],x[i]]=[x[i],x[i+1]];touchActive();closeSheet();renderMain();}});
+    acts.push({label:L('Ukloni vježbu','Remove exercise'),danger:true,fn:()=>{S.active.exercises.splice(i,1);touchActive();closeSheet();renderMain();}});
+    confirmSheet(exName(ex),'',acts);},
+  restPick(el){openSheet({type:'rest',i:+el.dataset.i});},
+  defRest(){openSheet({type:'rest',i:null});},
+  restSet(el){const v=+el.dataset.v;if(ui.sheet.i==null){S.settings.rest=v;touchMeta();}else{S.active.exercises[ui.sheet.i].rest=v;touchActive();}closeSheet();renderMain();},
+  restAdj(el){const d=+el.dataset.d;ui.restEnd+=d*1000;ui.restTotal=Math.max(ui.restTotal+d,1);if(ui.restEnd<=Date.now())ui.restEnd=0;renderDock();},
+  restSkip(){ui.restEnd=0;renderDock();},
+  toggleSound(){S.settings.sound=!S.settings.sound;touchMeta();renderMain();},
+  plateCalc(){openSheet({type:'plate',kg:'100',bar:20});},
+  rmCalc(){openSheet({type:'rm',kg:'100',r:'5'});},
+  delBw(el){S.bw=S.bw.filter(x=>x.d!==+el.dataset.d);touchMeta();renderMain();},
+  export:exportData,
+  import(){openSheet({type:'import'});},
+  doImport(){const f=$('#impFile'),t=$('#impText');
+    if(f&&f.files&&f.files[0]){const rd=new FileReader();rd.onload=()=>importData(String(rd.result));rd.onerror=()=>toast(L('Datoteka se ne može pročitati.','The file can’t be read.'));rd.readAsText(f.files[0]);}
+    else if(t&&t.value.trim())importData(t.value.trim());else toast(L('Odaberi datoteku ili zalijepi backup.','Choose a file or paste a backup.'));},
+  measNew(){const today=new Date();today.setHours(8,0,0,0);ui.tab='measure';ui.view={type:'measEntry',isNew:true,id:'m'+uid(),d:today.getTime(),vals:{}};closeSheet();render();window.scrollTo(0,0);},
+  measEdit(el){const e=S.meas.find(x=>x.id===el.dataset.id);if(!e)return;ui.view={type:'measEntry',isNew:false,id:e.id,d:e.d,vals:Object.assign({},e.v||{})};render();window.scrollTo(0,0);},
+  measOpen(el){ui.view={type:'meas',f:el.dataset.k};render();window.scrollTo(0,0);},
+  measSame(el){const v=ui.view;v.vals[el.dataset.f]=+el.dataset.v;const i=document.getElementById('m_'+el.dataset.f);if(i)i.value=fmt(+el.dataset.v);},
+  measSave(){const v=ui.view;const vals={};let bad=null;
+    Object.keys(v.vals).forEach(k=>{const n=typeof v.vals[k]==='number'?v.vals[k]:num(v.vals[k]);if(v.vals[k]===''||v.vals[k]==null)return;if(!(n>0&&n<500)){bad=k;return;}vals[k]=Math.round(n*100)/100;});
+    if(bad){toast(L('Provjeri vrijednost: ','Check the value: ')+fLabel({m:MEAS_BY[bad.replace(/_(l|r)$/,'')],side:/_l$/.test(bad)?'l':/_r$/.test(bad)?'r':''}));const i=document.getElementById('m_'+bad);i&&i.focus();return;}
+    if(!Object.keys(vals).length){toast(L('Upiši barem jednu mjeru.','Enter at least one measurement.'));return;}
+    const i=S.meas.findIndex(x=>x.id===v.id);const e={id:v.id,d:v.d,v:vals};if(i>=0)S.meas[i]=e;else S.meas.push(e);
+    touchMeta();ui.view=null;ui.tab='measure';render();window.scrollTo(0,0);toast(L('Mjere spremljene.','Measurements saved.'));},
+  measDel(el){const id=el.dataset.id;confirmSheet(L('Obrisati mjerenje?','Delete this entry?'),L('Ovo se ne može poništiti.','This can’t be undone.'),[{label:L('Obriši','Delete'),danger:true,fn:()=>{S.meas=S.meas.filter(x=>x.id!==id);touchMeta();closeSheet();ui.view=null;render();}}]);},
+  measSettings(){openSheet({type:'measSet'});},
+  measToggle(el){const k=el.dataset.k;let on=measOn().slice();if(on.includes(k)){if(on.length===1){toast(L('Ostavi barem jednu mjeru.','Keep at least one.'));return;}on=on.filter(x=>x!==k);}else on.push(k);
+    S.settings.measOn=MEAS.map(m=>m.k).filter(x=>on.includes(x));touchMeta();renderSheet();renderMain();},
+  measSides(el){S.settings.measSides=el.dataset.k;touchMeta();renderSheet();renderMain();},
+  quickMax(el){openSheet({type:'max',exId:el.dataset.id});setTimeout(()=>{const i=$('#mxKg')||$('#mxR');i&&i.focus();},60);},
+  maxEdit(el){const m=S.maxes.find(x=>x.id===el.dataset.id);if(m)openSheet({type:'max',exId:m.exId,editId:m.id});},
+  maxDel(el){const id=el.dataset.id;S.maxes=S.maxes.filter(x=>x.id!==id);touchMeta();closeSheet();render();toast(L('Unos obrisan.','Entry deleted.'));},
+  openExFromSheet(el){closeSheet();ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
+  sheetAct(el){const a=ui.sheet&&ui.sheet.actions[+el.dataset.i];if(a&&a.fn)a.fn();}
+};
+
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){ev.preventDefault();f(el);}});
+function plRefresh(){const o=$('#plOut');if(o)o.innerHTML=plateOut(plateMath(num(ui.sheet.kg),ui.sheet.bar),num(ui.sheet.kg));}
+document.addEventListener('input',ev=>{const el=ev.target;const f=el.dataset&&el.dataset.f;if(!f)return;
+  if(f==='kg'||f==='reps'){const e=S.active&&S.active.exercises[+el.dataset.i];const s=e&&e.sets[+el.dataset.j];if(s){s[f]=el.value;touchActive();}}
+  else if(f==='wname'){if(S.active){S.active.name=el.value;touchActive();}}
+  else if(f==='exnote'){const e=S.active&&S.active.exercises[+el.dataset.i];if(e){e.notes=el.value;touchActive();}}
+  else if(f==='meas'){if(ui.view&&ui.view.vals)ui.view.vals[el.dataset.k]=el.value;}
+  else if(f==='mDate'){if(ui.view&&el.value){const [y,mo,dd2]=el.value.split('-').map(Number);ui.view.d=new Date(y,mo-1,dd2,8,0,0).getTime();}}
+  else if(f==='rname'){if(ui.view&&ui.view.r)ui.view.r.name=el.value;}
+  else if(f==='exq'){ui.exq=el.value;const l=$('#exList');if(l)l.innerHTML=exListRows();}
+  else if(f==='pq'){ui.sheet.q=el.value;const l=$('#pList');if(l)l.innerHTML=pickRows();}
+  else if(f==='plKg'){ui.sheet.kg=el.value;plRefresh();}
+  else if(f==='plBar'){ui.sheet.bar=+el.value;plRefresh();}
+  else if(f==='rmKg'||f==='rmR'){if(f==='rmKg')ui.sheet.kg=el.value;else ui.sheet.r=el.value;const o=$('#rmOut');if(o)o.innerHTML=rmOut(ui.sheet);}
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='plBar'&&ui.sheet){ui.sheet.bar=+ev.target.value;plRefresh();}});
+document.addEventListener('submit',ev=>{const form=ev.target;ev.preventDefault();
+  if(form.dataset.form==='bw'){const v=num($('#bwIn').value);if(!(v>20&&v<400)){toast(L('Upiši težinu u kg, npr. 82,5.','Enter your weight in kg, e.g. 82.5.'));return;}S.bw.push({d:Date.now(),kg:v});touchMeta();renderMain();toast(L('Težina zapisana.','Weight logged.'));}
+  else if(form.dataset.form==='max'){const s=ui.sheet;const ex=exById(s.exId);const t=ex.type;
+    const ki=$('#mxKg'),ri=$('#mxR');let kg=ki?num(ki.value===''&&t!=='bw'?ki.placeholder:ki.value):0;const rp=num(ri.value);
+    if(t==='bw'&&isNaN(kg))kg=0;
+    if(!(rp>0)){toast(t==='t'?L('Upiši trajanje u sekundama.','Enter the duration in seconds.'):L('Upiši broj ponavljanja.','Enter the number of reps.'));ri.focus();return;}
+    if(t==='w'&&!(kg>=0)){toast(L('Upiši kilažu.','Enter the weight.'));ki&&ki.focus();return;}
+    const dv=$('#mxD').value;let d=Date.now();if(dv){const [y,mo,da]=dv.split('-').map(Number);const nd=new Date(y,mo-1,da,12,0,0);if(isoDay(nd.getTime())!==isoDay(Date.now()))d=nd.getTime();}
+    const prior=bests(s.exId,allData(s.exId).filter(w=>w.id!==s.editId));
+    const rec={id:s.editId||'x'+uid(),exId:s.exId,d,kg:t==='t'?null:kg,reps:rp};
+    const i=S.maxes.findIndex(x=>x.id===rec.id);if(i>=0)S.maxes[i]=rec;else S.maxes.push(rec);touchMeta();closeSheet();render();
+    const better=t==='w'?e1rm(kg,rp)>prior.e1rm+0.01||kg>prior.maxKg:rp>prior.reps;
+    toast(prior.sets&&better?L('Novi rekord: ','New record: ')+setStr(rec,t):L('Maksimum spremljen: ','Max saved: ')+setStr(rec,t));}
+  else if(form.dataset.form==='newEx'){const name=$('#nxName').value.trim();if(!name){toast(L('Upiši naziv vježbe.','Enter a name.'));return;}
+    const ex={id:'c'+uid(),name,muscle:$('#nxMuscle').value,equip:$('#nxEquip').value,type:$('#nxType').value};S.custom.push(ex);touchMeta();
+    const back=ui.sheet.back;if(back){back.sel.push(ex.id);back.q='';ui.sheet=back;renderSheet();}else{closeSheet();renderMain();}toast(L('Vježba dodana.','Exercise added.'));}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&ui.sheet)closeSheet();
+  if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('sin')){ev.preventDefault();ev.target.blur();}});
+window.addEventListener('resize',()=>renderDock());
+
+render();
+if(S.active)wakeOn();
+initDb();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{
+      if(nw.state==='installed'&&navigator.serviceWorker.controller)toast(L('Nova verzija je spremna. Zatvori i ponovno otvori aplikaciju.','A new version is ready. Close and reopen the app.'));});});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
+  }).catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>
