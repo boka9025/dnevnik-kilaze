@@ -243,6 +243,11 @@ textarea.inp{padding:10px 12px;min-height:120px;font-size:13px;font-family:ui-mo
 .dot.on{background:var(--good)}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .kv:first-child{border-top:0}
+textarea.inp.note{min-height:64px;font-size:16px;font-family:inherit;resize:vertical}
+.mxnote{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;padding:0 0 10px;font-size:14px;color:var(--muted);text-align:left}
+.wcard .mxnote{padding:8px 0 0}
+.feel{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface2);color:var(--fg)}
+.feel.hard{background:rgba(220,60,50,.15);color:#c0392b}.feel.room{background:rgba(40,160,90,.15);color:#1e8a4c}
 .kv b{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion: no-preference){
   .sheet{animation:up .22s ease-out}
@@ -258,7 +263,7 @@ textarea.inp{padding:10px 12px;min-height:120px;font-size:13px;font-family:ui-mo
 <div id="toast" role="status" hidden></div>
 
 <script>
-const APP_VERSION="2026.11.28";
+const APP_VERSION="2026.11.28.2";
 (function(){
 "use strict";
 
@@ -460,14 +465,17 @@ function bests(exId,list){
       r.maxKg=Math.max(r.maxKg,kg);r.e1rm=Math.max(r.e1rm,e1rm(kg,rp));r.vol=Math.max(r.vol,kg*rp);r.reps=Math.max(r.reps,rp);r.secs=Math.max(r.secs,rp);});});});
   return r;
 }
-function maxRecs(exId){return S.maxes.filter(m=>!exId||m.exId===exId).map(m=>({id:m.id,start:m.d,end:m.d,manual:true,name:L('Upisani maksimum','Logged max'),exercises:[{exId:m.exId,sets:[{kg:m.kg,reps:m.reps,t:'n'}]}]}));}
+const FEELS={hard:['Teško','Hard'],ok:['Taman','Just right'],room:['Ima još prostora','Room to grow']};
+function feelLbl(f){return FEELS[f]?L(FEELS[f][0],FEELS[f][1]):'';}
+function noteHtml(o){if(!o||(!o.feel&&!o.note))return '';return `<div class="mxnote">${o.feel?`<span class="feel ${o.feel}">${esc(feelLbl(o.feel))}</span>`:''}${o.note?`<span>${esc(o.note)}</span>`:''}</div>`;}
+function maxRecs(exId){return S.maxes.filter(m=>!exId||m.exId===exId).map(m=>({id:m.id,start:m.d,end:m.d,manual:true,note:m.note||'',feel:m.feel||'',name:L('Upisani maksimum','Logged max'),exercises:[{exId:m.exId,sets:[{kg:m.kg,reps:m.reps,t:'n'}]}]}));}
 function allData(exId){return S.workouts.concat(maxRecs(exId));}
 function lastSets(exId){for(const w of S.workouts){const e=w.exercises.find(x=>x.exId===exId);if(e)return e.sets;}
   const m=S.maxes.filter(x=>x.exId===exId).sort((a,b)=>b.d-a.d)[0];return m?[{kg:m.kg,reps:m.reps,t:'n'}]:null;}
 function usage(){const u={};S.workouts.forEach(w=>w.exercises.forEach(e=>{u[e.exId]=(u[e.exId]||0)+1;}));S.maxes.forEach(m=>{u[m.exId]=(u[m.exId]||0)+1;});return u;}
 function bestSet(exId){const t=exById(exId).type;let best=null,bv=0;
   allData(exId).forEach(w=>w.exercises.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(s=>{if(s.t==='wu')return;const kg=num(s.kg)||0,rp=num(s.reps)||0;
-    const v=t==='w'?e1rm(kg,rp)+kg*1e-6:rp+kg*1e-3;if(v>bv){bv=v;best={kg:s.kg,reps:s.reps,d:w.start};}});}));return best;}
+    const v=t==='w'?e1rm(kg,rp)+kg*1e-6:rp+kg*1e-3;if(v>bv){bv=v;best={kg:s.kg,reps:s.reps,d:w.start,note:w.note||'',feel:w.feel||''};}});}));return best;}
 function weekStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getTime();}
 function filterEx(q,muscle,pri){
   const u=usage();q=q.trim().toLowerCase();pri=pri||new Set();
@@ -755,7 +763,7 @@ function vExercise(id){
   h+=`<div class="card"><div class="seg" role="group">${metrics.map(([k,l])=>`<button data-a="metric" data-k="${k}" aria-pressed="${ui.metric===k}">${l}</button>`).join('')}</div><div style="margin-top:10px">${lineChart(pts,unit)}</div></div>`;
   if(sessions.length){h+=`<div class="sec-h"><h2>${L('Povijest','History')}</h2></div>`;
     sessions.slice().reverse().slice(0,30).forEach(w=>{const e=w.exercises.find(x=>x.exId===id);
-      h+=`<button class="card wcard" data-a="${w.manual?'maxEdit':'openWorkout'}" data-id="${w.id}"><div class="wt"><b style="font-size:18px">${esc(F.d.format(w.start))}</b><span class="sync">${esc(w.name)}</span></div><ul style="padding-top:6px">${e.sets.map(s=>`<li><span class="n muted">${s.t==='wu'?'W':s.t==='d'?'D':''}</span><span class="b" style="color:var(--fg)">${esc(setStr(s,t))}</span></li>`).join('')}</ul></button>`;});}
+      h+=`<button class="card wcard" data-a="${w.manual?'maxEdit':'openWorkout'}" data-id="${w.id}"><div class="wt"><b style="font-size:18px">${esc(F.d.format(w.start))}</b><span class="sync">${esc(w.name)}</span></div><ul style="padding-top:6px">${e.sets.map(s=>`<li><span class="n muted">${s.t==='wu'?'W':s.t==='d'?'D':''}</span><span class="b" style="color:var(--fg)">${esc(setStr(s,t))}</span></li>`).join('')}</ul>${w.manual?noteHtml(w):''}</button>`;});}
   else h+=`<div class="card empty"><b>${L('Još nisi radio ovu vježbu','You haven’t done this exercise yet')}</b>${L('Upiši trenutni maksimum ili odradi vježbu na treningu, pa se ovdje pojave rekordi i graf napretka.','Log your current max or do it in a workout to see records and a progress chart here.')}</div>`;
   if(S.custom.some(c=>c.id===id))h+=`<button class="btn danger block" data-a="delCustom" data-id="${id}">${L('Obriši vlastitu vježbu','Delete custom exercise')}</button>`;
   return h+'</div>';
@@ -965,10 +973,12 @@ function renderSheet(){
   }else if(s.type==='max'){
     const ex=exById(s.exId);const t=ex.type;const b=bestSet(s.exId);const rec=s.editId?S.maxes.find(x=>x.id===s.editId):null;
     h+=`<div class="sh-h">${bodyIcon(ex)}<h3>${esc(exName(ex))}</h3></div><form class="sh-body" data-form="max">
-      <div class="card"><div class="kv"><span>${L('Trenutni maksimum','Current max')}</span><b>${b?esc(setStr(b,t)):'–'}</b></div>${b&&t==='w'&&num(b.reps)>1?`<div class="kv"><span>${L('Procijenjeni 1RM','Estimated 1RM')}</span><b>${fmt(Math.round(e1rm(num(b.kg),num(b.reps))*2)/2)} kg</b></div>`:''}${b&&t!=='t'?(()=>{const bb=bests(s.exId,allData(s.exId));return bb.maxKg>(num(b.kg)||0)?`<div class="kv"><span>${L('Najveća kilaža','Heaviest weight')}</span><b>${fmt(bb.maxKg)} kg</b></div>`:'';})():''}${b?`<div class="kv"><span>${L('Postignuto','Set on')}</span><b>${esc(F.dy.format(b.d))}</b></div>`:''}</div>
+      <div class="card"><div class="kv"><span>${L('Trenutni maksimum','Current max')}</span><b>${b?esc(setStr(b,t)):'–'}</b></div>${b&&t==='w'&&num(b.reps)>1?`<div class="kv"><span>${L('Procijenjeni 1RM','Estimated 1RM')}</span><b>${fmt(Math.round(e1rm(num(b.kg),num(b.reps))*2)/2)} kg</b></div>`:''}${b&&t!=='t'?(()=>{const bb=bests(s.exId,allData(s.exId));return bb.maxKg>(num(b.kg)||0)?`<div class="kv"><span>${L('Najveća kilaža','Heaviest weight')}</span><b>${fmt(bb.maxKg)} kg</b></div>`:'';})():''}${b?`<div class="kv"><span>${L('Postignuto','Set on')}</span><b>${esc(F.dy.format(b.d))}</b></div>${noteHtml(b)}`:''}</div>
       <div style="display:flex;gap:8px">${t==='t'?'':`<div class="field" style="flex:1"><label for="mxKg">${t==='bw'?L('Dodatni kg','Added kg'):'kg'}</label><input class="inp" id="mxKg" inputmode="decimal" value="${rec?esc(rec.kg??''):''}" placeholder="${b?esc(b.kg??''):''}" autocomplete="off"></div>`}
       <div class="field" style="flex:1"><label for="mxR">${t==='t'?L('Sekunde','Seconds'):L('Ponavljanja','Reps')}</label><input class="inp" id="mxR" inputmode="numeric" value="${rec?esc(rec.reps??''):''}" placeholder="${b?esc(b.reps??''):''}" autocomplete="off"></div></div>
       <div class="field"><label for="mxD">${L('Datum','Date')}</label><input class="inp" type="date" id="mxD" value="${isoDay(rec?rec.d:Date.now())}"></div>
+      <div class="field"><label>${L('Kako je išlo','How it felt')}</label><div class="seg" role="group" id="mxFeel">${Object.keys(FEELS).map(k=>`<button type="button" data-a="maxFeel" data-k="${k}" aria-pressed="${rec&&rec.feel===k}">${esc(feelLbl(k))}</button>`).join('')}</div></div>
+      <div class="field"><label for="mxN">${L('Komentar','Comment')}</label><textarea class="inp note" id="mxN" rows="2" maxlength="300" placeholder="${L('npr. zadnje ponavljanje na rubu, ili moglo je još 2','e.g. last rep was a grind, or had 2 more in the tank')}">${rec?esc(rec.note||''):''}</textarea></div>
       <button class="btn primary block" type="submit">${rec?L('Spremi promjene','Save changes'):L('Spremi maksimum','Save max')}</button>
       ${rec?`<button class="btn danger block" type="button" data-a="maxDel" data-id="${rec.id}">${L('Obriši ovaj unos','Delete this entry')}</button>`:''}
       <button class="btn ghost block" type="button" data-a="openExFromSheet" data-id="${ex.id}">${L('Napredak i povijest','Progress and history')} ›</button></form>`;
@@ -1249,6 +1259,7 @@ const A={
     S.settings.measOn=MEAS.map(m=>m.k).filter(x=>on.includes(x));touchMeta();renderSheet();renderMain();},
   measSides(el){S.settings.measSides=el.dataset.k;touchMeta();renderSheet();renderMain();},
   quickMax(el){openSheet({type:'max',exId:el.dataset.id});setTimeout(()=>{const i=$('#mxKg')||$('#mxR');i&&i.focus();},60);},
+  maxFeel(el){const on=el.getAttribute('aria-pressed')==='true';el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));if(!on)el.setAttribute('aria-pressed','true');},
   maxEdit(el){const m=S.maxes.find(x=>x.id===el.dataset.id);if(m)openSheet({type:'max',exId:m.exId,editId:m.id});},
   maxDel(el){const id=el.dataset.id;S.maxes=S.maxes.filter(x=>x.id!==id);touchMeta();closeSheet();render();toast(L('Unos obrisan.','Entry deleted.'));},
   openExFromSheet(el){closeSheet();ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
@@ -1280,7 +1291,8 @@ document.addEventListener('submit',ev=>{const form=ev.target;ev.preventDefault()
     if(t==='w'&&!(kg>=0)){toast(L('Upiši kilažu.','Enter the weight.'));ki&&ki.focus();return;}
     const dv=$('#mxD').value;let d=Date.now();if(dv){const [y,mo,da]=dv.split('-').map(Number);const nd=new Date(y,mo-1,da,12,0,0);if(isoDay(nd.getTime())!==isoDay(Date.now()))d=nd.getTime();}
     const prior=bests(s.exId,allData(s.exId).filter(w=>w.id!==s.editId));
-    const rec={id:s.editId||'x'+uid(),exId:s.exId,d,kg:t==='t'?null:kg,reps:rp};
+    const fb=document.querySelector('#mxFeel [aria-pressed="true"]');const note=($('#mxN')?$('#mxN').value:'').trim().slice(0,300);
+    const rec={id:s.editId||'x'+uid(),exId:s.exId,d,kg:t==='t'?null:kg,reps:rp};if(fb)rec.feel=fb.dataset.k;if(note)rec.note=note;
     const i=S.maxes.findIndex(x=>x.id===rec.id);if(i>=0)S.maxes[i]=rec;else S.maxes.push(rec);touchMeta();closeSheet();render();
     const better=t==='w'?e1rm(kg,rp)>prior.e1rm+0.01||kg>prior.maxKg:rp>prior.reps;
     toast(prior.sets&&better?L('Novi rekord: ','New record: ')+setStr(rec,t):L('Maksimum spremljen: ','Max saved: ')+setStr(rec,t));}

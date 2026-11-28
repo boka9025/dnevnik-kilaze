@@ -1,5 +1,5 @@
 /* Dnevnik kilaže: offline cache. The app opens from cache instantly and refreshes itself in the background. */
-const CACHE = 'dk-2026.11.28';
+const CACHE = 'dk-2026.11.28.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
