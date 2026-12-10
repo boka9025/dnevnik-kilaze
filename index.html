@@ -232,6 +232,9 @@ textarea.inp{padding:10px 12px;min-height:120px;font-size:13px;font-family:ui-mo
 .bd{display:block;flex:none}
 .bd .m0{fill:var(--body-base)} .bd .nb{fill:var(--body-neutral)} .bd .mp{fill:var(--mus-p)} .bd .ms{fill:var(--mus-s)}
 .bdbox{background:var(--surface2);border-radius:10px;padding:3px;flex:none;display:inline-flex}
+.exico{background:var(--surface2);border-radius:10px;width:46px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
+.exi{width:28px;height:28px;display:block}
+.ex-h .exico{width:40px;height:38px}.ex-h .exi{width:26px;height:26px}
 .legend{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .langsw{display:flex;background:var(--surface2);border-radius:9px;padding:2px}
@@ -263,7 +266,7 @@ textarea.inp.note{min-height:64px;font-size:16px;font-family:inherit;resize:vert
 <div id="toast" role="status" hidden></div>
 
 <script>
-const APP_VERSION="2026.12.11.2";
+const APP_VERSION="2026.12.12";
 (function(){
 "use strict";
 
@@ -306,7 +309,7 @@ const mus=m=>EN()?(MUS_EN[m]||m):m;
 const eq=m=>EN()?(EQ_EN[m]||m):m;
 const TYPES={w:['Kilaža × ponavljanja','Weight × reps'],bw:['Vlastita težina (+ dodatni kg)','Bodyweight (+ added kg)'],t:['Vrijeme (sekunde)','Duration (seconds)']};
 const typeLbl=t=>L(TYPES[t][0],TYPES[t][1]);
-const MK={chest:['Prsa','Chest'],delts:['Prednje rame','Front delts'],delt_lat:['Bočno rame','Side delts'],rdelt:['Stražnje rame','Rear delts'],biceps:['Biceps','Biceps'],triceps:['Triceps','Triceps'],forearms:['Podlaktice','Forearms'],abs:['Trbušni','Abs'],obliques:['Kosi trbušni','Obliques'],quads:['Kvadricepsi','Quads'],hams:['Stražnja loža','Hamstrings'],glutes:['Gluteus','Glutes'],calves:['Listovi','Calves'],traps:['Trapezi','Traps'],rhomboids:['Romboidi','Rhomboids'],lats:['Latissimus','Lats'],lowback:['Donja leđa','Lower back']};
+const MK={chest:['Prsa','Chest'],delts:['Prednje rame','Front delts'],delt_lat:['Bočno rame','Side delts'],rdelt:['Stražnje rame','Rear delts'],biceps:['Biceps','Biceps'],triceps:['Triceps','Triceps'],forearms:['Podlaktice','Forearms'],abs:['Trbušni','Abs'],obliques:['Kosi trbušni','Obliques'],quads:['Kvadricepsi','Quads'],hams:['Stražnja loža','Hamstrings'],glutes:['Gluteus','Glutes'],calves:['Listovi','Calves'],traps:['Trapezi','Traps'],rhomboids:['Romboidi','Rhomboids'],lats:['Latissimus','Lats'],adductors:['Primicači','Adductors'],lowback:['Donja leđa','Lower back']};
 const GROUP_MK={'Prsa':['chest'],'Leđa':['lats','traps'],'Ramena':['delts'],'Biceps':['biceps'],'Triceps':['triceps'],'Noge':['quads','hams'],'Gluteus':['glutes'],'Listovi':['calves'],'Trbuh':['abs'],'Podlaktice':['forearms'],'Cijelo tijelo':['quads','glutes','lats','delts']};
 /* id | hr | en | group | equipment | type | primary | secondary */
 const EX_RAW=`bench|Bench press (šipka)|Bench Press (Barbell)|Prsa|Šipka|w|chest|delts,triceps
@@ -320,6 +323,19 @@ pec_deck|Pec deck (razvlačenje za prsa)|Pectoral Fly / Pec Deck (Machine)|Prsa|
 machine_fly|Razvlačenje na spravi|Chest Fly (Machine)|Prsa|Sprava|w|chest|delts
 pushup|Sklekovi|Push-Up|Prsa|Tijelo|bw|chest|delts,triceps,abs
 dips|Propadanja (dips)|Chest Dip|Prsa|Tijelo|bw|chest,triceps|delts
+decline_bench|Kosi potisak prema dolje (šipka)|Decline Bench Press (Barbell)|Prsa|Šipka|w|chest|triceps,delts
+guillotine|Giljotina potisak|Guillotine Press (Barbell)|Prsa|Šipka|w|chest|delts,triceps
+db_decline|Kosi potisak bučicama prema dolje|Decline Bench Press (Dumbbell)|Prsa|Bučice|w|chest|triceps,delts
+db_incline_fly|Kosi razvlačenje bučicama|Incline Chest Fly (Dumbbell)|Prsa|Bučice|w|chest,delts|
+db_pullover|Pullover s bučicom|Dumbbell Pullover|Prsa|Bučice|w|chest,lats|triceps
+hex_press|Potisak spojenim bučicama|Hex / Squeeze Press (Dumbbell)|Prsa|Bučice|w|chest|triceps,delts
+incline_press_m|Kosi chest press (sprava)|Incline Chest Press (Machine)|Prsa|Sprava|w|chest,delts|triceps
+decline_press_m|Chest press prema dolje (sprava)|Decline Chest Press (Machine)|Prsa|Sprava|w|chest|triceps
+iso_chest|Jednoručni potisak za prsa (Hammer Strength)|Iso-Lateral Chest Press (Hammer Strength)|Prsa|Sprava|w|chest|delts,triceps
+cable_fly_seat|Razvlačenje na sajlama (sjedeći)|Seated Cable Fly (Machine)|Prsa|Sajla|w|chest|delts
+low_high_fly|Razvlačenje s donjih sajli|Low-to-High Cable Fly|Prsa|Sajla|w|chest|delts
+smith_bench|Potisak na Smith spravi|Bench Press (Smith Machine)|Prsa|Smith|w|chest|delts,triceps
+assisted_dip|Propadanja s protuutegom (sprava)|Assisted Dip (Machine)|Prsa|Sprava|w|chest,triceps|delts
 deadlift|Mrtvo dizanje (šipka)|Deadlift (Barbell)|Leđa|Šipka|w|lowback,hams,glutes|quads,traps,forearms,lats
 pullup|Zgibovi|Pull-Up|Leđa|Tijelo|bw|lats|biceps,rdelt,forearms
 chinup|Zgibovi pothvatom|Chin-Up|Leđa|Tijelo|bw|lats,biceps|forearms
@@ -331,6 +347,24 @@ tbar_row|T-bar veslanje|T-Bar Row|Leđa|Šipka|w|lats,traps|rdelt,biceps,lowback
 pullover|Pullover na sajli|Straight Arm Pulldown (Cable)|Leđa|Sajla|w|lats|chest,triceps
 hyperext|Hiperekstenzija|Back Extension|Leđa|Tijelo|bw|lowback|glutes,hams
 shrug|Slijeganje ramenima (bučice)|Shrug (Dumbbell)|Leđa|Bučice|w|traps|forearms
+pendlay|Pendlay veslanje|Pendlay Row (Barbell)|Leđa|Šipka|w|lats,traps|rdelt,biceps,lowback
+rack_pull|Rack pull|Rack Pull (Barbell)|Leđa|Šipka|w|traps,lowback|lats,glutes,forearms
+meadows|Meadows veslanje (landmine)|Meadows Row (Landmine)|Leđa|Šipka|w|lats|rdelt,biceps,traps
+chest_sup_row|Veslanje s osloncem prsa (bučice)|Chest-Supported Row (Dumbbell)|Leđa|Bučice|w|lats,rhomboids,traps|rdelt,biceps
+db_deadlift|Mrtvo dizanje bučicama|Deadlift (Dumbbell)|Leđa|Bučice|w|lowback,hams,glutes|traps,forearms
+rev_pulldown|Lat pulldown pothvatom|Reverse-Grip Lat Pulldown|Leđa|Sajla|w|lats,biceps|rdelt
+sa_pulldown|Jednoručni lat pulldown|Single-Arm Lat Pulldown (Cable)|Leđa|Sajla|w|lats|biceps,rdelt
+pullover_m|Pullover sprava (Nautilus)|Pullover (Machine)|Leđa|Sprava|w|lats|triceps,chest
+assisted_pullup|Zgibovi s protuutegom (sprava)|Assisted Pull-Up (Machine)|Leđa|Sprava|w|lats|biceps,rdelt
+iso_row|Jednoručno veslanje (Hammer Strength)|Iso-Lateral Row (Hammer Strength)|Leđa|Sprava|w|lats,traps|rdelt,biceps
+high_row|Visoko veslanje (sprava)|High Row (Machine)|Leđa|Sprava|w|lats,traps|rdelt,biceps
+iso_front_pd|Jednoručno povlačenje sprijeda (Hammer Strength)|Iso-Lateral Front Lat Pulldown|Leđa|Sprava|w|lats|biceps,rdelt
+tbar_row_m|T-bar veslanje s osloncem (sprava)|Chest-Supported T-Bar Row (Machine)|Leđa|Sprava|w|lats,rhomboids,traps|rdelt,biceps
+hyperext_m|Hiperekstenzija na spravi|Back Extension (Machine)|Leđa|Sprava|w|lowback|glutes,hams
+bb_shrug|Slijeganje ramenima (šipka)|Shrug (Barbell)|Leđa|Šipka|w|traps|forearms
+smith_shrug|Slijeganje na Smith spravi|Shrug (Smith Machine)|Leđa|Smith|w|traps|forearms
+cable_shrug|Slijeganje na sajli|Shrug (Cable)|Leđa|Sajla|w|traps|forearms
+shrug_m|Slijeganje na spravi|Shrug (Machine)|Leđa|Sprava|w|traps|forearms
 ohp|Vojnički potisak (šipka)|Overhead Press (Barbell)|Ramena|Šipka|w|delts|triceps,traps
 db_press|Potisak bučicama iznad glave|Shoulder Press (Dumbbell)|Ramena|Bučice|w|delts|triceps
 machine_sp|Potisak za ramena (sprava)|Shoulder Press (Machine)|Ramena|Sprava|w|delts|triceps,traps
@@ -341,6 +375,15 @@ cable_lat|Odručenje na sajli|Lateral Raise (Cable)|Ramena|Sajla|w|delt_lat|delt
 front_raise|Prednje podizanje bučica|Front Raise (Dumbbell)|Ramena|Bučice|w|delts|chest
 face_pull|Face pull|Face Pull (Cable)|Ramena|Sajla|w|rdelt,traps|biceps
 rear_delt|Stražnje rame (sprava)|Rear Delt Machine (Reverse Fly)|Ramena|Sprava|w|rdelt|traps
+seated_bb_press|Sjedeći potisak šipkom|Seated Barbell Shoulder Press|Ramena|Šipka|w|delts|triceps,traps
+push_press|Push press|Push Press (Barbell)|Ramena|Šipka|w|delts|triceps,quads,traps
+upright_row|Vučenje šipke uz tijelo|Upright Row (Barbell)|Ramena|Šipka|w|delt_lat,traps|delts,biceps
+bb_front_raise|Prednje podizanje šipkom|Front Raise (Barbell)|Ramena|Šipka|w|delts|chest
+rev_fly_db|Odručenje u pretklonu (bučice)|Bent-Over Reverse Fly (Dumbbell)|Ramena|Bučice|w|rdelt|traps,rhomboids
+lat_raise_m|Odručenje na spravi|Lateral Raise (Machine)|Ramena|Sprava|w|delt_lat|delts,traps
+cable_rear_fly|Razvlačenje za stražnje rame (sajle)|Cable Rear Delt Fly|Ramena|Sajla|w|rdelt|traps,rhomboids
+cable_upright|Vučenje uz tijelo na sajli|Upright Row (Cable)|Ramena|Sajla|w|delt_lat,traps|delts,biceps
+smith_sp|Potisak za ramena na Smith spravi|Shoulder Press (Smith Machine)|Ramena|Smith|w|delts|triceps,traps
 rear_delt_row|Veslanje za stražnje rame (sprava)|Rear Delt Row (Machine)|Leđa|Sprava|w|rdelt,traps,rhomboids|lats,biceps
 bb_curl|Pregib s ravnom šipkom|Bicep Curl (Straight Barbell)|Biceps|Šipka|w|biceps|forearms
 db_curl|Pregib s bučicama|Bicep Curl (Dumbbell)|Biceps|Bučice|w|biceps|forearms
@@ -349,11 +392,29 @@ ez_reverse|Obrnuti pregib sa Z šipkom|Z Bar Reverse Biceps Curl|Biceps|Šipka|w
 preacher|Pregib na Scott klupi|Preacher Curl (Barbell)|Biceps|Šipka|w|biceps|forearms
 cable_curl|Pregib na sajli|Bicep Curl (Cable)|Biceps|Sajla|w|biceps|forearms
 conc_curl|Koncentrirani pregib|Concentration Curl|Biceps|Bučice|w|biceps|forearms
+ez_curl|Pregib sa Z šipkom|Bicep Curl (EZ-Bar)|Biceps|Šipka|w|biceps|forearms
+drag_curl|Drag curl|Drag Curl (Barbell)|Biceps|Šipka|w|biceps|forearms
+zottman|Zottman pregib|Zottman Curl (Dumbbell)|Biceps|Bučice|w|biceps,forearms|
+incline_curl|Pregib na kosoj klupi|Incline Curl (Dumbbell)|Biceps|Bučice|w|biceps|forearms
+spider_curl|Spider pregib|Spider Curl (Dumbbell)|Biceps|Bučice|w|biceps|forearms
+curl_m|Pregib bicepsa na spravi|Bicep Curl (Machine)|Biceps|Sprava|w|biceps|forearms
+rope_hammer|Hammer pregib s užetom|Rope Hammer Curl (Cable)|Biceps|Sajla|w|biceps,forearms|
+high_cable_curl|Pregib s gornjih sajli|High Cable Curl (Hercules)|Biceps|Sajla|w|biceps|forearms
+bayesian|Bayesian pregib|Bayesian Curl (Cable)|Biceps|Sajla|w|biceps|forearms
 cgbp|Bench press uskim hvatom|Close Grip Bench Press|Triceps|Šipka|w|triceps,chest|delts
 skull|Francuski potisak|Skullcrusher (Barbell)|Triceps|Šipka|w|triceps|
 pushdown|Ekstenzija na sajli (pushdown)|Triceps Pushdown (Cable)|Triceps|Sajla|w|triceps|
 oh_ext|Ekstenzija iznad glave (sajla)|Overhead Triceps Extension (Cable)|Triceps|Sajla|w|triceps|
 bench_dip|Propadanja na klupi|Bench Dip|Triceps|Tijelo|bw|triceps|chest,delts
+jm_press|JM potisak|JM Press (Barbell)|Triceps|Šipka|w|triceps|chest,delts
+db_oh_ext|Ekstenzija bučicom iza glave|Overhead Triceps Extension (Dumbbell)|Triceps|Bučice|w|triceps|
+db_skull|Francuski potisak bučicama|Skullcrusher (Dumbbell)|Triceps|Bučice|w|triceps|
+tate_press|Tate potisak|Tate Press (Dumbbell)|Triceps|Bučice|w|triceps|
+tri_kickback|Zanoženje podlaktice (bučica)|Triceps Kickback (Dumbbell)|Triceps|Bučice|w|triceps|rdelt
+cable_kickback|Zanoženje podlaktice na sajli|Triceps Kickback (Cable)|Triceps|Sajla|w|triceps|rdelt
+rev_pushdown|Pushdown pothvatom|Reverse-Grip Pushdown (Cable)|Triceps|Sajla|w|triceps|forearms
+tri_dip_m|Propadanja za triceps (sprava)|Triceps Dip (Machine)|Triceps|Sprava|w|triceps|chest,delts
+tri_ext_m|Ekstenzija tricepsa na spravi|Triceps Extension (Machine)|Triceps|Sprava|w|triceps|
 squat|Čučanj (šipka)|Squat (Barbell)|Noge|Šipka|w|quads,glutes|hams,lowback
 front_squat|Prednji čučanj|Front Squat (Barbell)|Noge|Šipka|w|quads|glutes,abs
 leg_press|Nožni potisak|Leg Press (Machine)|Noge|Sprava|w|quads,glutes|hams
@@ -367,20 +428,48 @@ seat_curl|Pregib nogu sjedeći|Seated Leg Curl (Machine)|Noge|Sprava|w|hams|calv
 rdl|Rumunjsko mrtvo dizanje|Romanian Deadlift (Barbell)|Noge|Šipka|w|hams,glutes|lowback
 sumo|Sumo mrtvo dizanje|Sumo Deadlift (Barbell)|Noge|Šipka|w|glutes,quads,hams|lowback,traps
 smith_squat|Čučanj na Smith spravi|Squat (Smith Machine)|Noge|Smith|w|quads,glutes|hams
+good_morning|Good morning|Good Morning (Barbell)|Noge|Šipka|w|hams,lowback|glutes
+bb_lunge|Iskoraci sa šipkom|Lunge (Barbell)|Noge|Šipka|w|quads,glutes|hams
+bb_bulgarian|Bugarski čučanj sa šipkom|Bulgarian Split Squat (Barbell)|Noge|Šipka|w|quads,glutes|hams
+db_rdl|Rumunjsko mrtvo dizanje bučicama|Romanian Deadlift (Dumbbell)|Noge|Bučice|w|hams,glutes|lowback
+step_up|Penjanje na klupu (bučice)|Step-Up (Dumbbell)|Noge|Bučice|w|quads,glutes|hams,calves
+sl_leg_press|Jednonožni potisak|Single-Leg Press (Machine)|Noge|Sprava|w|quads,glutes|hams
+rev_hack|Obrnuti hack čučanj|Reverse Hack Squat (Machine)|Noge|Sprava|w|glutes,quads|hams
+pendulum|Pendulum / V-čučanj (sprava)|Pendulum / V-Squat (Machine)|Noge|Sprava|w|quads,glutes|hams
+belt_squat|Čučanj s pojasom (sprava)|Belt Squat (Machine)|Noge|Sprava|w|quads,glutes|hams
+sl_leg_ext|Jednonožna ekstenzija|Single-Leg Extension (Machine)|Noge|Sprava|w|quads|
+stand_leg_curl|Pregib noge stojeći|Standing Leg Curl (Machine)|Noge|Sprava|w|hams|calves
+adductor|Primicanje nogu (sprava)|Hip Adduction (Machine)|Noge|Sprava|w|adductors|quads,glutes
+smith_bulgarian|Bugarski čučanj na Smith spravi|Bulgarian Split Squat (Smith Machine)|Noge|Smith|w|quads,glutes|hams
 hip_thrust|Hip thrust (šipka)|Hip Thrust (Barbell)|Gluteus|Šipka|w|glutes|hams
 abductor|Abdukcija (sprava)|Hip Abduction (Machine)|Gluteus|Sprava|w|glutes|
 kickback|Kickback na sajli|Glute Kickback (Cable)|Gluteus|Sajla|w|glutes|hams
+hip_thrust_m|Hip thrust (sprava)|Hip Thrust (Machine)|Gluteus|Sprava|w|glutes|hams,quads
+glute_kick_m|Zanoženje na spravi|Glute Kickback (Machine)|Gluteus|Sprava|w|glutes|hams
+pull_through|Provlačenje užeta (pull-through)|Cable Pull-Through|Gluteus|Sajla|w|glutes,hams|lowback
+ghr|Nordijski pregib (GHD)|Glute-Ham Raise (GHD)|Gluteus|Tijelo|bw|hams,glutes|lowback,calves
 calf_stand|Podizanje na prste (stojeći)|Standing Calf Raise|Listovi|Sprava|w|calves|
 calf_seat|Podizanje na prste (sjedeći)|Seated Calf Raise|Listovi|Sprava|w|calves|
+donkey_calf|Magareće podizanje na prste|Donkey Calf Raise|Listovi|Sprava|w|calves|
+leg_press_calf|Podizanje na prste na leg pressu|Leg Press Calf Raise|Listovi|Sprava|w|calves|
+smith_calf|Podizanje na prste na Smith spravi|Calf Raise (Smith Machine)|Listovi|Smith|w|calves|
 plank|Plank|Plank|Trbuh|Tijelo|t|abs|obliques,delts
 crunch|Trbušnjaci|Crunch|Trbuh|Tijelo|bw|abs|
 hang_raise|Podizanje nogu u visu|Hanging Leg Raise|Trbuh|Tijelo|bw|abs|obliques,forearms
 ab_wheel|Ab wheel|Ab Wheel Rollout|Trbuh|Tijelo|bw|abs|lats
 cable_crunch|Trbušnjaci na sajli|Cable Crunch|Trbuh|Sajla|w|abs|obliques
 russian|Ruski twist|Russian Twist|Trbuh|Tijelo|bw|obliques|abs
+ab_m|Trbušnjaci na spravi|Ab Crunch (Machine)|Trbuh|Sprava|w|abs|obliques
+rotary_torso|Rotacija trupa (sprava)|Rotary Torso (Machine)|Trbuh|Sprava|w|obliques|abs
+captains|Podizanje nogu na spravi|Captain's Chair Leg Raise|Trbuh|Sprava|bw|abs|obliques
+pallof|Pallof potisak|Pallof Press (Cable)|Trbuh|Sajla|w|obliques,abs|glutes
+woodchopper|Sječa drva na sajli|Cable Woodchopper|Trbuh|Sajla|w|obliques|abs
+decline_situp|Trbušnjaci na kosoj klupi|Decline Sit-Up|Trbuh|Tijelo|bw|abs|obliques
 wrist_curl|Pregib zapešća|Wrist Curl (Barbell)|Podlaktice|Šipka|w|forearms|
+rev_wrist_curl|Ekstenzija zapešća|Reverse Wrist Curl (Barbell)|Podlaktice|Šipka|w|forearms|
 kb_swing|Kettlebell swing|Kettlebell Swing|Cijelo tijelo|Kettlebell|w|glutes,hams|lowback,delts
-clean|Nabačaj (power clean)|Power Clean|Cijelo tijelo|Šipka|w|quads,glutes,traps|hams,delts,lowback`;
+clean|Nabačaj (power clean)|Power Clean|Cijelo tijelo|Šipka|w|quads,glutes,traps|hams,delts,lowback
+farmers|Farmerski hod|Farmer's Walk|Cijelo tijelo|Bučice|t|forearms,traps|abs,quads`;
 const sp=x=>x?x.split(',').filter(Boolean):[];
 const BASE_EX=EX_RAW.split('\n').map(l=>{const [id,name,en,muscle,equip,type,p,s]=l.split('|');return {id,name,en,muscle,equip,type,p:sp(p),s:sp(s)};});
 
@@ -522,6 +611,19 @@ pec_deck|pect|delt_ant
 machine_fly|pect|delt_ant
 pushup|pect,delt_ant|triceps,rectus_abd,transversus,serratus
 dips|pect,triceps|delt_ant
+decline_bench|pect,delt_ant|triceps
+guillotine|pect,delt_ant|triceps
+db_decline|pect|triceps,delt_ant
+db_incline_fly|pect,delt_ant|serratus
+db_pullover|pect,lats|triceps,serratus,teres
+hex_press|pect|triceps,delt_ant
+incline_press_m|pect,delt_ant|triceps
+decline_press_m|pect|triceps,delt_ant
+iso_chest|pect,delt_ant|triceps,serratus
+cable_fly_seat|pect|delt_ant,serratus
+low_high_fly|pect,delt_ant|serratus
+smith_bench|pect,delt_ant|triceps
+assisted_dip|pect,triceps|delt_ant
 deadlift|erector,glutmax,hams|quads_vast,traps_up,lats,forearm_flex,multifidus,ql,adductors
 pullup|lats|biceps,brachialis,teres,delt_post,traps_mid,rhomboids,forearm_flex
 chinup|lats,biceps|brachialis,teres,forearm_flex
@@ -533,6 +635,24 @@ tbar_row|lats,traps_mid|rhomboids,delt_post,biceps,erector
 pullover|lats|teres,triceps,pect
 hyperext|erector|glutmax,hams,multifidus
 shrug|traps_up|traps_mid,forearm_flex
+pendlay|lats,traps_mid|rhomboids,delt_post,biceps,erector
+rack_pull|traps_up,erector|lats,glutmax,forearm_flex,ql
+meadows|lats|teres,delt_post,biceps,traps_mid
+chest_sup_row|lats,rhomboids,traps_mid|delt_post,biceps
+db_deadlift|erector,glutmax,hams|quads_vast,traps_up,forearm_flex
+rev_pulldown|lats,biceps|teres,traps_mid,rhomboids
+sa_pulldown|lats|teres,biceps,delt_post
+pullover_m|lats|teres,triceps,pect
+assisted_pullup|lats|biceps,teres,traps_mid,rhomboids
+iso_row|lats,traps_mid|rhomboids,delt_post,biceps
+high_row|lats,traps_mid|rhomboids,delt_post,biceps
+iso_front_pd|lats|teres,biceps,delt_post
+tbar_row_m|lats,rhomboids,traps_mid|delt_post,biceps
+hyperext_m|erector|glutmax,hams,multifidus
+bb_shrug|traps_up|traps_mid,forearm_flex
+smith_shrug|traps_up|traps_mid,forearm_flex
+cable_shrug|traps_up|traps_mid,forearm_flex
+shrug_m|traps_up|traps_mid,forearm_flex
 ohp|delt_ant,delt_lat|triceps,traps_up,rectus_abd
 db_press|delt_ant,delt_lat|triceps,traps_up
 machine_sp|delt_ant,delt_lat|triceps,traps_up
@@ -543,6 +663,15 @@ cable_lat|delt_lat|delt_ant,traps_up
 front_raise|delt_ant|pect,delt_lat
 face_pull|delt_post,rotator|traps_mid,rhomboids
 rear_delt|delt_post|rotator,traps_mid,rhomboids
+seated_bb_press|delt_ant,delt_lat|triceps,traps_up
+push_press|delt_ant,delt_lat|triceps,traps_up,quads_vast,glutmax
+upright_row|delt_lat,traps_up|delt_ant,biceps,rotator
+bb_front_raise|delt_ant|pect,delt_lat
+rev_fly_db|delt_post|rotator,traps_mid,rhomboids
+lat_raise_m|delt_lat|delt_ant,traps_up
+cable_rear_fly|delt_post|rotator,traps_mid,rhomboids
+cable_upright|delt_lat,traps_up|delt_ant,biceps
+smith_sp|delt_ant,delt_lat|triceps,traps_up
 rear_delt_row|delt_post,traps_mid,rhomboids|lats,biceps,rotator
 bb_curl|biceps|brachialis,forearm_flex
 db_curl|biceps|brachialis,forearm_flex
@@ -551,11 +680,29 @@ ez_reverse|forearm_ext,brachialis|biceps
 preacher|biceps|brachialis,forearm_flex
 cable_curl|biceps|brachialis,forearm_flex
 conc_curl|biceps|brachialis
+ez_curl|biceps|brachialis,forearm_flex
+drag_curl|biceps|brachialis,delt_post
+zottman|biceps,forearm_ext|brachialis,forearm_flex
+incline_curl|biceps|brachialis
+spider_curl|biceps|brachialis
+curl_m|biceps|brachialis
+rope_hammer|brachialis,biceps|forearm_flex,forearm_ext
+high_cable_curl|biceps|brachialis
+bayesian|biceps|brachialis
 cgbp|triceps,pect|delt_ant
 skull|triceps|
 pushdown|triceps|forearm_ext
 oh_ext|triceps|
 bench_dip|triceps|pect,delt_ant
+jm_press|triceps|pect,delt_ant
+db_oh_ext|triceps|
+db_skull|triceps|
+tate_press|triceps|pect
+tri_kickback|triceps|delt_post
+cable_kickback|triceps|delt_post
+rev_pushdown|triceps|forearm_ext
+tri_dip_m|triceps|pect,delt_ant
+tri_ext_m|triceps|
 squat|quads_vast,quads_rf,glutmax|hams,adductors,erector,multifidus,rectus_abd
 front_squat|quads_vast,quads_rf|glutmax,rectus_abd,erector,adductors
 leg_press|quads_vast,glutmax|hams,adductors
@@ -569,20 +716,48 @@ seat_curl|hams|gastro
 rdl|hams,glutmax|erector,ql,lats,forearm_flex
 sumo|glutmax,quads_vast,hams,adductors|erector,ql,traps_up
 smith_squat|quads_vast,glutmax|hams,adductors,erector
+good_morning|hams,erector|glutmax,ql,multifidus
+bb_lunge|quads_vast,glutmax|hams,glutmed,adductors
+bb_bulgarian|quads_vast,glutmax|hams,glutmed,adductors
+db_rdl|hams,glutmax|erector,ql,forearm_flex
+step_up|quads_vast,glutmax|hams,glutmed,gastro
+sl_leg_press|quads_vast,glutmax|hams,adductors,glutmed
+rev_hack|glutmax,quads_vast|hams,adductors
+pendulum|quads_vast,glutmax|hams,adductors
+belt_squat|quads_vast,glutmax|hams,adductors
+sl_leg_ext|quads_rf,quads_vast|
+stand_leg_curl|hams|gastro
+adductor|adductors|glutmed,quads_vast
+smith_bulgarian|quads_vast,glutmax|hams,glutmed,adductors
 hip_thrust|glutmax|hams,quads_vast,glutmed
 abductor|glutmed,glutmax|piri
 kickback|glutmax|hams,glutmed,erector
+hip_thrust_m|glutmax|hams,quads_vast,glutmed
+glute_kick_m|glutmax|hams,glutmed
+pull_through|glutmax,hams|erector,adductors
+ghr|hams,glutmax|erector,gastro,multifidus
 calf_stand|gastro,soleus|tibialis
 calf_seat|soleus|gastro
+donkey_calf|gastro,soleus|tibialis
+leg_press_calf|gastro,soleus|tibialis
+smith_calf|gastro,soleus|tibialis
 plank|rectus_abd,transversus|obliques,delt_ant,erector
 crunch|rectus_abd|obliques
 hang_raise|rectus_abd,psoas|obliques,forearm_flex
 ab_wheel|rectus_abd,transversus|lats,obliques,erector
 cable_crunch|rectus_abd|obliques,transversus
 russian|obliques|rectus_abd,transversus
+ab_m|rectus_abd|obliques,transversus
+rotary_torso|obliques|rectus_abd,transversus
+captains|rectus_abd,psoas|obliques,forearm_flex
+pallof|obliques,transversus|rectus_abd,glutmed
+woodchopper|obliques|rectus_abd,transversus,delt_ant
+decline_situp|rectus_abd,psoas|obliques
 wrist_curl|forearm_flex|
+rev_wrist_curl|forearm_ext|
 kb_swing|glutmax,hams|erector,ql,delt_ant,rectus_abd
-clean|quads_vast,glutmax,traps_up|hams,delt_ant,erector,forearm_flex,gastro`;
+clean|quads_vast,glutmax,traps_up|hams,delt_ant,erector,forearm_flex,gastro
+farmers|forearm_flex,traps_up|quads_vast,glutmax,erector,transversus`;
 const EX3D=Object.fromEntries(EX3D_RAW.split('\n').map(l=>{const [id,p,s]=l.split('|');return [id,{p:sp(p),s:sp(s)}];}));
 /* za vlastite vježbe, koje nemaju upisane mišiće: tipični mišići skupine */
 const GRP3D={
@@ -632,6 +807,7 @@ const BODY=[
   ['abs','r',19.7,30.6,8.6,17],
   ['obliques','e',16.5,39,2.2,6.6],['obliques','e',31.5,39,2.2,6.6],
   ['quads','e',19.6,62.5,4.3,11.2],['quads','e',28.4,62.5,4.3,11.2],
+  ['adductors','e',22.1,59,2,8.4],['adductors','e',25.9,59,2,8.4],
   ['calves','e',19.6,86.5,2.9,8],['calves','e',28.4,86.5,2.9,8],
   [null,'e',76,7.5,5.2,5.6],
   ['traps','e',76,18.6,8,4.2],
@@ -657,7 +833,78 @@ function bodySvg(ex,w){
     s+=t==='e'?`<ellipse class="${cls}" cx="${a}" cy="${b}" rx="${c}" ry="${d}"/>`:`<rect class="${cls}" x="${a}" y="${b}" width="${c}" height="${d}" rx="2.2"/>`;});
   return s+'</svg>';
 }
-const bodyIcon=ex=>`<span class="bdbox">${bodySvg(ex,40)}</span>`;
+
+/* Ikona pokreta uz naziv vježbe: shema sprave i smjer pokreta, 24x24, jedna boja. */
+const EXI={
+pressH:'<path d="M4 15.5h14M8 15.5v4.5M16 15.5v4.5"/><path d="M3 7h18M6 4v6M8.5 5.5v3M18 4v6M15.5 5.5v3"/><path d="M12 13.5V10m-1.8 1.8L12 10l1.8 1.8"/>',
+pressInc:'<path d="M4.5 18.5 18 11.5M7 18.2v3.3M16.5 13v2.4"/><path d="M3 6h18M6 3v6M8.5 4.5v3M18 3v6M15.5 4.5v3"/><path d="M12 14V9.8m-1.8 1.8L12 9.8l1.8 1.8"/>',
+pressDec:'<path d="M4.5 11.5 18 18.5M16 18.2v3.3M7 13v2.4"/><path d="M3 6h18M6 3v6M8.5 4.5v3M18 3v6M15.5 4.5v3"/><path d="M12 14V9.8m-1.8 1.8L12 9.8l1.8 1.8"/>',
+fly:'<path d="M12 5v14"/><path d="M4 6.5a10 10 0 0 0 7 10.5"/><path d="M20 6.5a10 10 0 0 1-7 10.5"/><path d="M9.2 16.2 11 17l-.8 1.8"/><path d="M14.8 16.2 13 17l.8 1.8"/>',
+crossover:'<path d="M2 4h3.5M18.5 4H22"/><path d="M4 4 13 16.5M20 4 11 16.5"/><path d="M10.5 16.5h3"/>',
+pressV:'<path d="M3 6h18M6 3v6M8.5 4.5v3M18 3v6M15.5 4.5v3"/><path d="M12 16.5V10m-1.8 1.8L12 10l1.8 1.8"/><path d="M5 20h14"/>',
+row:'<path d="M4 3v18"/><path d="M20 8.5v7M17.5 10v4"/><path d="M15.5 12H8.5m1.6-1.6L8.5 12l1.6 1.6"/>',
+pulldown:'<path d="M4 3v3M20 3v3"/><path d="M3 6h18"/><path d="M9 6v3.5M15 6v3.5"/><path d="M12 10.5V18m-1.8-1.8L12 18l1.8-1.8"/>',
+pullup:'<path d="M3 5h18M4 3v2M20 3v2"/><path d="M9 5v4M15 5v4"/><path d="M12 19.5V13m-1.8 1.8L12 13l1.8 1.8"/>',
+dip:'<path d="M3 7h7M14 7h7"/><path d="M6 7v12M18 7v12"/><path d="M12 8.5v6.5m-1.8-1.8L12 15l1.8-1.8"/>',
+pushup:'<path d="M2 21h20"/><path d="M5 17h14M8 17v4M16 17v4"/><path d="M12 8.5V14m-1.8-1.8L12 14l1.8-1.8"/>',
+pullover:'<path d="M3 17h13M6 17v4M14 17v4"/><path d="M19.5 15.5A9.5 9.5 0 0 0 10 6"/><path d="M17.5 15.6l2 .2.2-2"/>',
+hinge:'<path d="M3 21h18"/><path d="M3 14h18M6 11v6M8.5 12.5v3M18 11v6M15.5 12.5v3"/><path d="M12 10V4m-1.8 1.8L12 4l1.8 1.8"/>',
+squat:'<path d="M3 6h18M6 3v6M8.5 4.5v3M18 3v6M15.5 4.5v3"/><path d="M12 10v7.5m-1.8-1.8L12 17.5l1.8-1.8"/><path d="M4 21h16"/>',
+legpress:'<path d="M2 21h7v-4.5"/><path d="M9 16.5 13.5 12"/><path d="M14.5 5.5 20.5 11.5"/><path d="M12.5 14 16 10.5m-2.3.1 2.3-.1-.1 2.3"/>',
+legext:'<path d="M4 4.5v9.5h8"/><path d="M12 14 17.5 8.5"/><path d="M17.5 8.5h-3.2M17.5 8.5v3.2"/>',
+legcurl:'<path d="M3 8h9v3"/><path d="M12 11 17.5 16.5"/><path d="M17.5 16.5h-3.2M17.5 16.5v-3.2"/>',
+lunge:'<path d="M2 21h20"/><path d="M4 21v-5h4.5"/><path d="M20 21v-9.5h-4.5"/><path d="M12 7.5V14m-1.8-1.8L12 14l1.8-1.8"/>',
+hipthrust:'<path d="M2 21h20"/><path d="M3 21v-6h5"/><path d="M6 13h12M8.5 11v4M15.5 11v4"/><path d="M12 9V5m-1.8 1.8L12 5l1.8 1.8"/>',
+abduct:'<path d="M12 4v16"/><path d="M9.5 16H5.5m1.6-1.6L5.5 16l1.6 1.6"/><path d="M14.5 16h4m-1.6-1.6L18.5 16l-1.6 1.6"/>',
+adduct:'<path d="M5 5v14M19 5v14"/><path d="M8.5 16H12m-1.6-1.6L12 16l-1.6 1.6"/><path d="M15.5 16H12m1.6-1.6L12 16l1.6 1.6"/>',
+calf:'<path d="M4 21h16"/><path d="M7 21v-3.5h5l3 3.5"/><path d="M12 13.5V7m-1.8 1.8L12 7l1.8 1.8"/>',
+curl:'<path d="M6 3v11"/><path d="M6 14h6"/><path d="M12 14a8 8 0 0 0 5.4-7.6"/><path d="M15.4 8.2 17.4 6.2l2 2"/>',
+wrist:'<path d="M3 14h8"/><path d="M11 14a6.5 6.5 0 0 0 5.5-5.5"/><path d="M14.6 9.1 16.6 8.5l.6 2"/>',
+pushdown:'<path d="M3 4h18"/><path d="M12 4v7"/><path d="M8.5 11h7"/><path d="M12 13.5V19m-1.8-1.8L12 19l1.8-1.8"/>',
+triext:'<path d="M6 21h12"/><path d="M12 21v-7"/><path d="M8.5 14h7"/><path d="M12 12V5m-1.8 1.8L12 5l1.8 1.8"/>',
+kickback:'<path d="M5 3.5v7.5"/><path d="M5 11l5 2.6"/><path d="M10 13.6 18 10m0 0-2.5.1M18 10l.1 2.5"/>',
+lateral:'<path d="M12 4v16"/><path d="M9.8 14.2 5.8 10.2m0 0h2M5.8 10.2v2"/><path d="M14.2 14.2l4-4m0 0h-2M18.2 10.2v2"/>',
+frontraise:'<path d="M4 3v18"/><path d="M8 17.5 17 9m0 0h-2.5M17 9v2.5"/>',
+revfly:'<path d="M12 4v16"/><path d="M9.5 10.5H5m1.6-1.6L5 10.5l1.6 1.6"/><path d="M14.5 10.5H19m-1.6-1.6L19 10.5l-1.6 1.6"/>',
+cablepull:'<path d="M21 5h-3"/><path d="M18 5 11.5 10.5"/><path d="M11.5 10.5H7.5m1.6-1.6-1.6 1.6 1.6 1.6"/><path d="M4 4v16"/>',
+upright:'<path d="M3 4h18"/><path d="M4 16.5h16M7.5 13.5v6M16.5 13.5v6"/><path d="M12 11.5V6.5m-1.8 1.8L12 6.5l1.8 1.8"/>',
+shrug:'<path d="M3 13.5h18M6 10.5v6M18 10.5v6"/><path d="M12 8.5V3m-1.8 1.8L12 3l1.8 1.8"/>',
+crunch:'<path d="M3 19.5h18"/><path d="M6 19.5V9"/><path d="M6 9a9.5 9.5 0 0 0 9.5 9.5"/><path d="M13.6 17.9l1.9.6-.6 1.9"/>',
+twist:'<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M17.5 3v4.2h-4.2"/>',
+plank:'<path d="M2 21h20"/><path d="M3.5 20 17 13"/><path d="M6.5 18.5V21M15 14.8V21"/><circle cx="19.5" cy="5.5" r="3"/><path d="M19.5 3.7v1.8l1.3.8"/>',
+hang:'<path d="M3 4h18M9 4v3M15 4v3"/><path d="M12 7v7"/><path d="M12 14l6.5-2m0 0-2-1.2M18.5 12l-1.1 2"/>',
+abwheel:'<circle cx="6.5" cy="17" r="3"/><path d="M2 21h20"/><path d="M10 14.5 18 8m0 0h-2.5M18 8v2.5"/>',
+antirot:'<path d="M20 3v18"/><path d="M20 12h-2.5"/><path d="M15 12H6.5m1.6-1.6L6.5 12l1.6 1.6"/><path d="M16 9v6"/>',
+carry:'<path d="M3 21h18"/><path d="M7 5v12M5 7.5v7M17 5v12M19 7.5v7"/>',
+swing:'<path d="M3 21h18"/><path d="M6 17.5A10 10 0 0 1 17.5 7.5"/><path d="M15.8 6l1.9 1.5-1.4 1.9"/><circle cx="6" cy="17.5" r="1.8"/>',
+hyper:'<path d="M3 21h18"/><path d="M6 21v-6h4.5"/><path d="M10.5 15 18.5 9.5m0 0h-2.6M18.5 9.5v2.6"/>',
+smith:'<path d="M5 3v18M19 3v18"/><path d="M5 10h14M8.5 8v4M15.5 8v4"/><path d="M12 14.5v4m-1.8-1.8L12 18.5l1.8-1.8"/>',
+machine:'<path d="M4 3v18M8.5 3v18"/><path d="M4 7.5h4.5M4 11.5h4.5M4 15.5h4.5"/><path d="M12.5 21v-3h8v3"/><path d="M16.5 18v-5a4.5 4.5 0 0 0-4.5-4.5"/>'
+};
+/* vježba -> ikona; ako vježbe nema u popisu, uzima se ikona skupine */
+const EXI_MAP={
+bench:'pressH',incline_bench:'pressInc',db_bench:'pressH',db_incline:'pressInc',db_fly:'fly',cable_cross:'crossover',chest_press:'pressH',pec_deck:'fly',machine_fly:'fly',pushup:'pushup',dips:'dip',
+decline_bench:'pressDec',guillotine:'pressH',db_decline:'pressDec',db_incline_fly:'fly',db_pullover:'pullover',hex_press:'pressH',incline_press_m:'pressInc',decline_press_m:'pressDec',iso_chest:'pressH',cable_fly_seat:'fly',low_high_fly:'crossover',smith_bench:'smith',assisted_dip:'dip',
+deadlift:'hinge',pullup:'pullup',chinup:'pullup',lat_pd:'pulldown',bb_row:'row',db_row:'row',cable_row:'row',tbar_row:'row',pullover:'pullover',hyperext:'hyper',shrug:'shrug',
+pendlay:'row',rack_pull:'hinge',meadows:'row',chest_sup_row:'row',db_deadlift:'hinge',rev_pulldown:'pulldown',sa_pulldown:'pulldown',pullover_m:'pullover',assisted_pullup:'pullup',iso_row:'row',high_row:'row',iso_front_pd:'pulldown',tbar_row_m:'row',hyperext_m:'hyper',bb_shrug:'shrug',smith_shrug:'smith',cable_shrug:'shrug',shrug_m:'shrug',
+ohp:'pressV',db_press:'pressV',machine_sp:'pressV',iso_sp:'pressV',arnold:'pressV',lat_raise:'lateral',cable_lat:'lateral',front_raise:'frontraise',face_pull:'cablepull',rear_delt:'revfly',rear_delt_row:'row',
+seated_bb_press:'pressV',push_press:'pressV',upright_row:'upright',bb_front_raise:'frontraise',rev_fly_db:'revfly',lat_raise_m:'lateral',cable_rear_fly:'revfly',cable_upright:'upright',smith_sp:'smith',
+bb_curl:'curl',db_curl:'curl',hammer:'curl',ez_reverse:'curl',preacher:'curl',cable_curl:'curl',conc_curl:'curl',
+ez_curl:'curl',drag_curl:'curl',zottman:'curl',incline_curl:'curl',spider_curl:'curl',curl_m:'curl',rope_hammer:'curl',high_cable_curl:'curl',bayesian:'curl',
+cgbp:'pressH',skull:'triext',pushdown:'pushdown',oh_ext:'triext',bench_dip:'dip',
+jm_press:'pressH',db_oh_ext:'triext',db_skull:'triext',tate_press:'triext',tri_kickback:'kickback',cable_kickback:'kickback',rev_pushdown:'pushdown',tri_dip_m:'dip',tri_ext_m:'triext',
+squat:'squat',front_squat:'squat',leg_press:'legpress',hack:'legpress',goblet:'squat',bulgarian:'lunge',lunge:'lunge',leg_ext:'legext',leg_curl:'legcurl',seat_curl:'legcurl',rdl:'hinge',sumo:'hinge',smith_squat:'smith',
+good_morning:'hinge',bb_lunge:'lunge',bb_bulgarian:'lunge',db_rdl:'hinge',step_up:'lunge',sl_leg_press:'legpress',rev_hack:'legpress',pendulum:'squat',belt_squat:'squat',sl_leg_ext:'legext',stand_leg_curl:'legcurl',adductor:'adduct',smith_bulgarian:'smith',
+hip_thrust:'hipthrust',abductor:'abduct',kickback:'kickback',hip_thrust_m:'hipthrust',glute_kick_m:'kickback',pull_through:'hinge',ghr:'legcurl',
+calf_stand:'calf',calf_seat:'calf',donkey_calf:'calf',leg_press_calf:'calf',smith_calf:'calf',
+plank:'plank',crunch:'crunch',hang_raise:'hang',ab_wheel:'abwheel',cable_crunch:'crunch',russian:'twist',
+ab_m:'crunch',rotary_torso:'twist',captains:'hang',pallof:'antirot',woodchopper:'twist',decline_situp:'crunch',
+wrist_curl:'wrist',rev_wrist_curl:'wrist',kb_swing:'swing',clean:'hinge',farmers:'carry'
+};
+const EXI_GRP={'Prsa':'pressH','Leđa':'row','Ramena':'pressV','Biceps':'curl','Triceps':'pushdown','Noge':'squat','Gluteus':'hipthrust','Listovi':'calf','Trbuh':'crunch','Podlaktice':'wrist','Cijelo tijelo':'hinge'};
+function exIcoSvg(ex){const k=EXI_MAP[ex&&ex.id]||EXI_GRP[ex&&ex.muscle]||'machine';
+  return `<svg class="exi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EXI[k]}</svg>`;}
+const exIcon=ex=>`<span class="exico">${exIcoSvg(ex)}</span>`;
 
 const I={
   dumbbell:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
@@ -788,7 +1035,7 @@ function vActive(){
 }
 function exBlock(e,i){
   const ex=exById(e.exId),t=ex.type;const prev=lastSets(e.exId)||[];const prior=bests(e.exId,allData(e.exId));const tm=t==='t';
-  let h=`<section class="ex"><div class="ex-h"><button class="bdbox" data-a="exInfo" data-i="${i}" aria-label="${L('Mišići','Muscles')}" style="padding:2px">${bodySvg(ex,40)}</button><button class="nm" data-a="exMenu" data-i="${i}">${esc(exName(ex))}</button><button class="iconbtn" data-a="exMenu" data-i="${i}" aria-label="${L('Opcije vježbe','Exercise options')}">${I.dots}</button></div>`;
+  let h=`<section class="ex"><div class="ex-h"><button class="exico" data-a="exInfo" data-i="${i}" aria-label="${L('Mišići','Muscles')}">${exIcoSvg(ex)}</button><button class="nm" data-a="exMenu" data-i="${i}">${esc(exName(ex))}</button><button class="iconbtn" data-a="exMenu" data-i="${i}" aria-label="${L('Opcije vježbe','Exercise options')}">${I.dots}</button></div>`;
   h+=`<input class="note" data-f="exnote" data-i="${i}" value="${esc(e.notes||'')}" placeholder="${L('Dodaj bilješku…','Add a note…')}" autocomplete="off">`;
   h+=`<div class="ex-meta"><button class="chip" data-a="restPick" data-i="${i}">${I.timer} ${L('Odmor','Rest')}: ${restLbl(e.rest)}</button></div>`;
   h+=`<div class="sets"><div class="srow hdr${tm?' t-mode':''}"><span>Set</span><span>${L('Prethodno','Previous')}</span>${tm?'':`<span>${t==='bw'?'+kg':'kg'}</span>`}<span>${tm?L('sek','sec'):L('pon','reps')}</span><span>✓</span></div>`;
@@ -839,7 +1086,7 @@ function vWorkout(id){
   h+=`<div class="stats"><div class="stat"><div class="k">${L('Trajanje','Duration')}</div><div class="v">${dur(w.end-w.start)}</div></div><div class="stat"><div class="k">${L('Volumen','Volume')}</div><div class="v">${fmtInt(wVolume(w))} kg</div></div><div class="stat"><div class="k">${L('Setovi','Sets')}</div><div class="v">${wSets(w)}</div></div></div>`;
   if(w.prs&&w.prs.length)h+=`<div class="card"><div class="trophy" style="margin-bottom:6px">${L('Novi rekordi','New records')}</div>${w.prs.map(p=>`<div class="kv"><span>${esc(exName(exById(p.exId)))}</span><b>${esc(prLabel(p))}</b></div>`).join('')}</div>`;
   w.exercises.forEach(e=>{const ex=exById(e.exId);let n=0;
-    h+=`<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${bodyIcon(ex)}<button class="linkbtn" style="font:600 20px/1.15 var(--display);padding:0;text-align:left" data-a="openEx" data-id="${e.exId}">${esc(exName(ex))}</button></div>${e.notes?`<div class="sync" style="margin-bottom:6px">${esc(e.notes)}</div>`:''}`;
+    h+=`<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${exIcon(ex)}<button class="linkbtn" style="font:600 20px/1.15 var(--display);padding:0;text-align:left" data-a="openEx" data-id="${e.exId}">${esc(exName(ex))}</button></div>${e.notes?`<div class="sync" style="margin-bottom:6px">${esc(e.notes)}</div>`:''}`;
     e.sets.forEach(s=>{if(s.t!=='wu')n++;const l=s.t==='wu'?'W':s.t==='d'?'D':n;
       h+=`<div class="detail-set"><span class="muted">${l}</span><span>${esc(setStr(s,ex.type))}</span><span class="muted">${ex.type==='w'&&s.t!=='wu'&&num(s.reps)>1?'1RM ≈ '+fmt(Math.round(e1rm(num(s.kg),num(s.reps))*2)/2):''}</span></div>`;});
     h+='</div>';});
@@ -867,7 +1114,7 @@ function vExercises(){
   return h;
 }
 function exRow(e,u,act,extra){
-  return `<button class="row" data-a="${act}" data-id="${e.id}"${extra||''}>${bodyIcon(e)}<span class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(mus(e.muscle))} · ${esc(eq(e.equip))}${u&&u[e.id]?` · ${u[e.id]}×`:''}</div></span>`;
+  return `<button class="row" data-a="${act}" data-id="${e.id}"${extra||''}>${exIcon(e)}<span class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(mus(e.muscle))} · ${esc(eq(e.equip))}${u&&u[e.id]?` · ${u[e.id]}×`:''}</div></span>`;
 }
 function exListRows(){
   const {list,u}=filterEx(ui.exq,ui.exMuscle);
@@ -951,7 +1198,7 @@ function vRoutineEdit(v){
     h+=`<div class="card" style="display:flex;gap:14px;align-items:center"><span class="bdbox" style="padding:6px">${bodySvg({p:cov.p,s:cov.s,mixed:true},110)}</span><div class="legend" style="flex:1;min-width:0"><b>${L('Rutina pogađa','This routine hits')}</b><span class="muted">${esc(musNames(cov.p))||'–'}</span>${cov.s.length?`<span class="muted" style="font-size:13px">${L('Pomoćno','Also')}: ${esc(musNames(cov.s))}</span>`:''}</div></div>`;}
   if(!r.ex.length)h+=`<div class="card empty"><b>${L('Prazna rutina','Empty routine')}</b>${L('Dodaj sve vježbe koje inače radiš. Na dan treninga biraš koje ćeš odraditi.','Add every exercise you usually do. On the day you choose which ones to do.')}</div>`;
   else{h+=`<div class="list">`;r.ex.forEach((e,i)=>{const ex=exById(e.exId);
-    h+=`<div class="row" style="flex-wrap:wrap">${bodyIcon(ex)}<span class="grow"><div class="t">${esc(exName(ex))}</div><div class="s">${esc(mus(ex.muscle))}</div></span>
+    h+=`<div class="row" style="flex-wrap:wrap">${exIcon(ex)}<span class="grow"><div class="t">${esc(exName(ex))}</div><div class="s">${esc(mus(ex.muscle))}</div></span>
       <span style="display:flex;align-items:center;gap:2px;margin-left:auto"><span class="stepper"><button data-a="rSets" data-i="${i}" data-d="-1" aria-label="${L('Manje setova','Fewer sets')}">−</button><span class="num">${e.sets} ${L(plHr(e.sets,'set','seta','setova'),e.sets===1?'set':'sets')}</span><button data-a="rSets" data-i="${i}" data-d="1" aria-label="${L('Više setova','More sets')}">+</button></span>
       ${i?`<button class="iconbtn" data-a="rUp" data-i="${i}" aria-label="${L('Pomakni gore','Move up')}">${I.up}</button>`:''}<button class="iconbtn" data-a="rDel" data-i="${i}" aria-label="${L('Ukloni','Remove')}">${I.x}</button></span></div>`;});h+=`</div>`;}
   h+=`<button class="btn primary block" data-a="addExRoutine">+ ${L('Dodaj vježbe','Add exercises')}</button>`;
@@ -1111,11 +1358,11 @@ function renderSheet(){
       <div class="legend" style="flex:1;min-width:0"><b>${s.sel.length} / ${pd} ${L('odabrano','picked')}</b><span class="muted" style="font-size:13px">${s.sel.length?esc(musNames(cov.p)):L('Odaberi vježbe za danas','Choose today’s exercises')}</span></div></div>
       <div class="sync">${L('Predložene su vježbe koje najduže nisi radio. Mijenjaj po volji.','Suggested are the ones you haven’t done longest. Change as you like.')}</div>
       <div class="list">${r.ex.map(e=>{const ex=exById(e.exId);const ls=lastSets(e.exId);const top=ls?ls.filter(x=>x.t!=='wu').slice(-1)[0]:null;
-        return `<button class="row" data-a="todayToggle" data-id="${e.exId}" aria-pressed="${s.sel.includes(e.exId)}">${bodyIcon(ex)}<span class="grow"><div class="t">${esc(exName(ex))}</div><div class="s">${esc(ago(lastDone(e.exId)))}${top?' · '+esc(setStr(top,ex.type,true)):''}</div></span><span class="tick">${I.check}</span></button>`;}).join('')}</div></div>
+        return `<button class="row" data-a="todayToggle" data-id="${e.exId}" aria-pressed="${s.sel.includes(e.exId)}">${exIcon(ex)}<span class="grow"><div class="t">${esc(exName(ex))}</div><div class="s">${esc(ago(lastDone(e.exId)))}${top?' · '+esc(setStr(top,ex.type,true)):''}</div></span><span class="tick">${I.check}</span></button>`;}).join('')}</div></div>
       <div class="sh-foot"><button class="btn primary block" data-a="todayStart" ${s.sel.length?'':'disabled'}>${I.play} ${L('Počni trening','Start workout')}${s.sel.length?' ('+s.sel.length+')':''}</button></div>`;
   }else if(s.type==='max'){
     const ex=exById(s.exId);const t=ex.type;const b=bestSet(s.exId);const rec=s.editId?S.maxes.find(x=>x.id===s.editId):null;
-    h+=`<div class="sh-h">${bodyIcon(ex)}<h3>${esc(exName(ex))}</h3></div><form class="sh-body" data-form="max">
+    h+=`<div class="sh-h">${exIcon(ex)}<h3>${esc(exName(ex))}</h3></div><form class="sh-body" data-form="max">
       <div class="card"><div class="kv"><span>${L('Trenutni maksimum','Current max')}</span><b>${b?esc(setStr(b,t)):'–'}</b></div>${b&&t==='w'&&num(b.reps)>1?`<div class="kv"><span>${L('Procijenjeni 1RM','Estimated 1RM')}</span><b>${fmt(Math.round(e1rm(num(b.kg),num(b.reps))*2)/2)} kg</b></div>`:''}${b&&t!=='t'?(()=>{const bb=bests(s.exId,allData(s.exId));return bb.maxKg>(num(b.kg)||0)?`<div class="kv"><span>${L('Najveća kilaža','Heaviest weight')}</span><b>${fmt(bb.maxKg)} kg</b></div>`:'';})():''}${b?`<div class="kv"><span>${L('Postignuto','Set on')}</span><b>${esc(F.dy.format(b.d))}</b></div>${noteHtml(b)}`:''}</div>
       <div style="display:flex;gap:8px">${t==='t'?'':`<div class="field" style="flex:1"><label for="mxKg">${t==='bw'?L('Dodatni kg','Added kg'):'kg'}</label><input class="inp" id="mxKg" inputmode="decimal" value="${rec?esc(rec.kg??''):''}" placeholder="${b?esc(b.kg??''):''}" autocomplete="off"></div>`}
       <div class="field" style="flex:1"><label for="mxR">${t==='t'?L('Sekunde','Seconds'):L('Ponavljanja','Reps')}</label><input class="inp" id="mxR" inputmode="numeric" value="${rec?esc(rec.reps??''):''}" placeholder="${b?esc(b.reps??''):''}" autocomplete="off"></div></div>

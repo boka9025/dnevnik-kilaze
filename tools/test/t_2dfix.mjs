@@ -27,12 +27,15 @@ const by = id => {
 };
 
 const tests = {
-  'id-evi vježbi su nepromijenjeni'() {
-    assert.deepEqual(ex.map(e => e.id), base.map(e => e.id));
+  'nijedan stari id vježbe nije nestao'() {
+    const ids = new Set(ex.map(e => e.id));
+    const missing = base.map(e => e.id).filter(id => !ids.has(id));
+    assert.deepEqual(missing, [], 'id se nikad ne mijenja: treninzi i maksimumi ga referenciraju');
   },
-  'broj vježbi je nepromijenjen'() {
-    assert.equal(ex.length, base.length);
-    assert.equal(ex.length, 72);
+  'id-evi vježbi su jedinstveni'() {
+    const ids = ex.map(e => e.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ex.length >= base.length);
   },
   'MK ima ključ delt_lat'() {
     const m = html.match(/const MK=\{([\s\S]*?)\};/);

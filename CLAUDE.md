@@ -73,7 +73,7 @@ id|hrvatski naziv|engleski naziv|skupina|oprema|vrsta|primarni mišići|sekundar
 - **skupina** (filter i statistika): `Prsa, Leđa, Ramena, Biceps, Triceps, Noge, Gluteus, Listovi, Trbuh, Podlaktice, Cijelo tijelo`
 - **oprema**: `Šipka, Bučice, Sajla, Sprava, Tijelo, Kettlebell, Smith, Ostalo`
 - **vrsta**: `w` kilaža × ponavljanja, `bw` vlastita težina (+ dodatni kg), `t` vrijeme u sekundama
-- **mišići** (ključevi za lik tijela, odvojeni zarezom): `chest, delts, rdelt, biceps, triceps, forearms, abs, obliques, quads, hams, glutes, calves, traps, rhomboids, lats, lowback`. Primarni se boje crveno, a sekundarni svjetlije.
+- **mišići** (ključevi za lik tijela, odvojeni zarezom): `chest, delts, delt_lat, rdelt, biceps, triceps, forearms, abs, obliques, quads, adductors, hams, glutes, calves, traps, rhomboids, lats, lowback`. Primarni se boje crveno, a sekundarni svjetlije.
 - Novi mišić traži ključ u `MK` (HR/EN naziv) i oblik u `BODY` (elipsa ili pravokutnik; prednji lik oko x=24, stražnji oko x=76).
 
 ### Pravila za dodavanje vježbe
@@ -91,6 +91,17 @@ iso_sp|Jednoručni potisak za ramena (Hammer Strength)|Iso-Lateral Shoulder Pres
 ```
 
 Vježbe dodane na korisnikov zahtjev: `machine_fly`, `rear_delt_row` (uveden mišić `rhomboids`), `machine_sp`, `iso_sp`, `ez_reverse`. Preimenovane: `rear_delt` → Rear Delt Machine (Reverse Fly), `pec_deck` → Pectoral Fly / Pec Deck (Machine), `bb_curl` → Bicep Curl (Straight Barbell).
+
+**10.12.2026.** Popis je proširen s 72 na 158 vježbi po korisnikovom katalogu teretane (šipka, bučice, sajle, Smith, Hammer Strength i ostale sprave). Tada je uveden i mišić `adductors` (primicači), s oblicima na prednjem liku i ključem `adductors` u `M3K`.
+
+## Ikona uz naziv vježbe
+
+Uz naziv vježbe stoji **ikona pokreta**: shema sprave i smjer pokreta strelicom, bez figure čovjeka. Prije je ondje bio mali lik tijela s obojanim mišićima; lik je ostao samo ondje gdje je velik i čitljiv (detalj vježbe, pokrivenost rutine).
+
+- `EXI` u `index.html`: 44 ikone, svaka je sadržaj `<svg viewBox="0 0 24 24">`, `stroke="currentColor"`, debljina 1.6, bez ispune.
+- `EXI_MAP`: `idVježbe: 'ikona'`. **Svaka nova vježba treba redak i ovdje.**
+- `EXI_GRP`: rezerva po skupini, za vlastite vježbe i za svaku koja nije u `EXI_MAP`.
+- `exIcon(ex)` vraća ikonu u kutijici `.exico`, `exIcoSvg(ex)` samo SVG.
 
 ## Značajke
 
@@ -120,6 +131,7 @@ Dodan 10.12.2026. Gumb **Pogledaj mišiće u 3D** stoji u detalju vježbe, a **3
 3. Provjeri:
    - sintaksu skripte: izvuci sadržaj `<script>` i pokreni `node --check`
    - po mogućnosti klik-test u Playwrightu na širini 390 px (uvoz backupa, trening, unos maksimuma, offline)
+   - testovi u `tools/` pokreću se **iz korijena repozitorija**: `node tools/test/t_*.mjs`
 4. Commit i push na granu `main`. GitHub Pages objavi za 1–2 minute.
 5. Korisniku reci da u **Profil → Aplikacija** pritisne **Ažuriraj aplikaciju**. Gumb provjeri ima li nova verzija i sam ponovno učita aplikaciju. Alternativa je zatvoriti i dvaput otvoriti aplikaciju.
 
