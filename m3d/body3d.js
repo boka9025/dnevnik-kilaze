@@ -26,6 +26,21 @@ const SRC = '3D model: Z-Anatomy (CC BY-SA 4.0), temeljen na BodyParts3D ' +
 let model = null;        // {header, parts:[{pos,idx,group,side,name}]}
 let modelPromise = null;
 let S = null;            // stanje otvorenog prikaza
+let lastInfo = null;     // stanje memorije nakon zadnjeg zatvaranja
+
+/* Modul sam donosi svoje stilove, da ga index.html ne mora znati. */
+function ensureCss() {
+  if (document.getElementById('b3d-css')) return Promise.resolve();
+  return new Promise(resolve => {
+    const link = document.createElement('link');
+    link.id = 'b3d-css';
+    link.rel = 'stylesheet';
+    link.href = BASE + 'body3d.css';
+    link.addEventListener('load', resolve, { once: true });
+    link.addEventListener('error', resolve, { once: true });
+    document.head.appendChild(link);
+  });
+}
 
 const el = (tag, cls, txt) => {
   const e = document.createElement(tag);
@@ -177,6 +192,161 @@ function moveCamera(toPos, toTarget, ms) {
   };
 }
 
+/* Sidro mišića: točka mreže najbliža težištu, jedna strana tijela. */
+function anchorsFor(groups) {
+  const out = new Map();
+  for (const g of groups) {
+    const ms = S.meshes.filter(m => m.userData.group === g);
+    if (!ms.length) continue;
+    const left = ms.filter(m => m.userData.side === 'l');
+    const pick = (left.length ? left : ms);
+    let best = null, bestD = Infinity, size = 0;
+    const c = new THREE.Vector3();
+    let n = 0;
+    for (const m of pick) {
+      const a = m.geometry.attributes.position.array;
+      for (let i = 0; i < a.length; i += 3) { c.x += a[i]; c.y += a[i + 1]; c.z += a[i + 2]; n++; }
+    }
+    if (!n) continue;
+    c.divideScalar(n);
+    for (const m of pick) {
+      const a = m.geometry.attributes.position.array;
+      for (let i = 0; i < a.length; i += 3) {
+        const dx = a[i] - c.x, dy = a[i + 1] - c.y, dz = a[i + 2] - c.z;
+        const d = dx * dx + dy * dy + dz * dz;
+        if (d > size) size = d;
+        if (d < bestD) { bestD = d; best = [a[i], a[i + 1], a[i + 2]]; }
+      }
+    }
+    if (!best) continue;
+    const v = new THREE.Vector3(best[0], best[1], best[2]).add(S.root.position);
+    out.set(g, { point: v, size: Math.sqrt(size), side: pick[0].userData.side, name: pick[0].userData.name });
+  }
+  return out;
+}
+
+function focusMuscle(group) {
+  const a = S.anchors.get(group);
+  if (!a) return;
+  const dist = Math.max(S.radius * 0.5, a.size * 4.2);
+  const dir = new THREE.Vector3(a.point.z >= 0 ? 0.25 : -0.25, 0.1, a.point.z >= 0 ? 1 : -1).normalize();
+  moveCamera(a.point.clone().add(dir.multiplyScalar(dist)), a.point.clone(), 650);
+  S.view = 'muscle';
+  for (const b of S.ui.viewBtns) b.setAttribute('aria-pressed', 'false');
+}
+
+/* ---------- strelice s nazivima ---------- */
+
+function buildLabels() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'b3-svg');
+  S.stage.appendChild(svg);
+  S.svg = svg;
+  S.labels = [];
+  const all = [...S.primary.map(k => [k, true]), ...S.secondary.map(k => [k, false])];
+  for (const [g, main] of all) {
+    if (!S.anchors.has(g)) continue;
+    const d = el('div', 'b3-lbl' + (main ? ' main' : ''), S.label(g));
+    d.dataset.group = g;
+    d.addEventListener('click', () => focusMuscle(g));
+    S.stage.appendChild(d);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('stroke', main ? '#8f1014' : '#f28c82');
+    line.setAttribute('stroke-width', main ? '1.6' : '1.2');
+    if (!main) line.setAttribute('stroke-dasharray', '4 3');
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('r', '3');
+    dot.setAttribute('fill', main ? '#8f1014' : '#f28c82');
+    svg.append(line, dot);
+    S.labels.push({ group: g, main, div: d, line, dot });
+  }
+}
+
+function layoutLabels() {
+  if (!S.labels || !S.labels.length) return;
+  const w = S.stage.clientWidth, h = S.stage.clientHeight;
+  if (!w || !h) return;
+  const items = S.labels.map(l => {
+    const a = S.anchors.get(l.group).point.clone().project(S.camera);
+    return { l, ax: (a.x * 0.5 + 0.5) * w, ay: (-a.y * 0.5 + 0.5) * h, behind: a.z > 1 };
+  }).sort((p, q) => p.ay - q.ay);
+
+  const sides = { l: [], r: [] };
+  items.forEach((it, i) => sides[i % 2 === 0 ? 'l' : 'r'].push(it));
+
+  const GAP = 4, EDGE = 6;
+  for (const side of ['l', 'r']) {
+    let prevBottom = EDGE;
+    for (const it of sides[side]) {
+      const d = it.l.div;
+      d.dataset.side = side;
+      const bw = d.offsetWidth, bh = d.offsetHeight;
+      let y = Math.min(Math.max(it.ay - bh / 2, prevBottom), h - bh - EDGE);
+      if (y < prevBottom) y = prevBottom;
+      prevBottom = y + bh + GAP;
+      const x = side === 'l' ? EDGE : Math.max(EDGE, w - bw - EDGE);
+      d.style.left = x + 'px';
+      d.style.top = y + 'px';
+      d.style.display = it.behind ? 'none' : '';
+      const lx = side === 'l' ? x + bw : x;
+      const ly = y + bh / 2;
+      it.l.line.setAttribute('x1', lx); it.l.line.setAttribute('y1', ly);
+      it.l.line.setAttribute('x2', it.ax); it.l.line.setAttribute('y2', it.ay);
+      it.l.dot.setAttribute('cx', it.ax); it.l.dot.setAttribute('cy', it.ay);
+      const vis = it.behind ? 'hidden' : 'visible';
+      it.l.line.setAttribute('visibility', vis);
+      it.l.dot.setAttribute('visibility', vis);
+    }
+  }
+}
+
+/* ---------- dodir na mišić ---------- */
+
+function setupPick() {
+  const dom = S.renderer.domElement;
+  const ray = new THREE.Raycaster();
+  let start = null;
+  dom.addEventListener('pointerdown', e => { start = [e.clientX, e.clientY]; });
+  dom.addEventListener('pointerup', e => {
+    if (!start) return;
+    const moved = Math.hypot(e.clientX - start[0], e.clientY - start[1]);
+    start = null;
+    if (moved > 6) return;
+    const r = dom.getBoundingClientRect();
+    const nd = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(nd, S.camera);
+    const hit = ray.intersectObjects(S.meshes.filter(m => m.visible), false)[0];
+    if (!hit) { clearPick(); return; }
+    const u = hit.object.userData;
+    const side = u.side === 'l' ? S.L('lijevo', 'left') : u.side === 'r' ? S.L('desno', 'right') : S.L('sredina', 'midline');
+    showPick(u.name + ' \u2014 ' + side);
+  });
+}
+
+function showPick(text) {
+  clearPick();
+  const d = el('div', 'b3-pick', text);
+  S.stage.appendChild(d);
+  S.pick = d;
+}
+
+function clearPick() {
+  if (S && S.pick) { S.pick.remove(); S.pick = null; }
+}
+
+function setGhost(on) {
+  S.ghost = on;
+  for (const m of S.meshes) {
+    if (m.userData.kind === 'other') m.material = on ? S.mats.otherGhost : S.mats.other;
+  }
+  if (S.ui.ghostBtn) S.ui.ghostBtn.setAttribute('aria-pressed', String(on));
+}
+
+function setBones(on) {
+  for (const b of S.bones) b.visible = on;
+  if (S.ui.bonesBtn) S.ui.bonesBtn.setAttribute('aria-pressed', String(on));
+}
+
 /* ---------- javno ---------- */
 
 export async function open(opts = {}) {
@@ -187,6 +357,8 @@ export async function open(opts = {}) {
   const primary = (opts.primary || []).slice();
   const secondary = (opts.secondary || []).slice();
   const label = k => (names[k] ? (lang === 'en' ? names[k][1] : names[k][0]) : k);
+
+  await ensureCss();
 
   const wrap = el('div');
   wrap.id = 'b3d';
@@ -239,8 +411,41 @@ export async function open(opts = {}) {
     S.ui.viewBtns.push(b);
   }
 
+  S.anchors = anchorsFor([...primary, ...secondary]);
+
+  /* gumbi mišića ispod modela */
+  for (const [g, main] of [...primary.map(k => [k, true]), ...secondary.map(k => [k, false])]) {
+    if (!S.anchors.has(g)) continue;
+    const b = el('button', main ? 'main' : null, label(g));
+    b.dataset.group = g;
+    b.addEventListener('click', () => focusMuscle(g));
+    mus.appendChild(b);
+  }
+  if (opts.approx) {
+    const n = el('div', 'b3-note', L('pribli\u017eno, po skupini', 'approximate, by group'));
+    mus.after(n);
+  }
+
+  buildLabels();
+  setupPick();
+
   const startBack = primary.some(k => BACK.has(k)) || (!primary.length && secondary.some(k => BACK.has(k)));
   setView(startBack ? 'back' : 'front', false);
+
+  const gb = el('button', null, L('Prozirni ostali', 'Ghost others'));
+  gb.dataset.act = 'ghost';
+  gb.addEventListener('click', () => setGhost(!S.ghost));
+  bar.appendChild(gb);
+  S.ui.ghostBtn = gb;
+
+  const bb = el('button', null, L('Kostur', 'Skeleton'));
+  bb.dataset.act = 'bones';
+  bb.addEventListener('click', () => setBones(!S.bones[0]?.visible));
+  bar.appendChild(bb);
+  S.ui.bonesBtn = bb;
+
+  setGhost([...primary, ...secondary].some(k => DEEP.has(k)));
+  setBones(false);
 
   const onKey = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
@@ -258,6 +463,7 @@ export async function open(opts = {}) {
     if (S.tween) S.tween(now);
     S.controls.update();
     S.renderer.render(S.scene, S.camera);
+    layoutLabels();
     S.frames++;
   });
 
@@ -273,6 +479,8 @@ export function close() {
     for (const m of S.meshes || []) m.geometry.dispose();
     for (const k of Object.keys(S.mats || {})) S.mats[k].dispose();
     S.renderer.dispose();
+    const mem = S.renderer.info.memory;
+    lastInfo = { geometries: mem.geometries, textures: mem.textures };
     S.renderer.forceContextLoss?.();
   }
   S.wrap.remove();
@@ -281,6 +489,25 @@ export function close() {
 
 export const __test = {
   meshCount: () => (S && S.meshes ? S.meshes.length : 0),
+  anchor: g => { const a = S && S.anchors && S.anchors.get(g); return a ? [a.point.x, a.point.y, a.point.z] : null; },
+  screenOf: g => {
+    if (!S || !S.anchors || !S.anchors.has(g)) return null;
+    const r = S.renderer.domElement.getBoundingClientRect();
+    const v = S.anchors.get(g).point.clone().project(S.camera);
+    return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
+  },
+  camera: () => ({
+    pos: [S.camera.position.x, S.camera.position.y, S.camera.position.z],
+    target: [S.controls.target.x, S.controls.target.y, S.controls.target.z],
+  }),
+  ghost: () => !!(S && S.ghost),
+  rendererInfo: () => {
+    const i = S && S.renderer ? S.renderer.info.memory : { geometries: 0, textures: 0 };
+    return { geometries: i.geometries, textures: i.textures };
+  },
+  /* stanje memorije prikaza NAKON zatvaranja: mora pasti na nulu */
+  lastInfo: () => lastInfo,
+  clearPick: () => clearPick(),
   frames: () => (S ? S.frames : 0),
   view: () => (S ? S.view : null),
   bonesVisible: () => !!(S && S.bones && S.bones.length && S.bones[0].visible),
