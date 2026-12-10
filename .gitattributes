@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Binarne datoteke 3D modela: nikad ne diraj prijelome redaka
+*.bin binary
+*.png binary
