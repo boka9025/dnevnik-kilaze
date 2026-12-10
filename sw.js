@@ -1,5 +1,5 @@
 /* Dnevnik kilaže: offline cache. The app opens from cache instantly and refreshes itself in the background. */
-const CACHE = 'dk-2026.12.14';
+const CACHE = 'dk-2026.12.15';
 /* 3D model je nepromjenjiv i velik: ima svoj cache koji preživi nove
    verzije aplikacije, pa se nakon ažuriranja ne preuzima ponovno. */
 const M3D = 'dk-m3d-v1';

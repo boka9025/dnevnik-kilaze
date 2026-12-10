@@ -128,7 +128,8 @@ Uz naziv vježbe stoji **ikona pokreta**: shema sprave i smjer pokreta strelicom
 - **Rutine**: vlastite rutine kao bazen vježbi s brojem vježbi po treningu. „Odaberi današnje vježbe” predlaže one koje najduže nisu rađene. Lik tijela pokazuje koje mišiće rutina pokriva.
 - **Povijest**: treninzi po mjesecima, detalj treninga, ponovi trening, spremi kao rutinu.
 - **Nova vježba**: naziv, skupina, oprema, način bilježenja i **birač mišića s anatomskog 3D lika** — svih 33 mišića iz `M3K`, složenih po dijelovima tijela (`M3GRP`). Dodir redom: glavni → pomoćni → makni. Odabrano se upisuje u `p3`/`s3`, a `to2D()` iz toga složi `p`/`s` za 2D lik i legendu. Za takvu vježbu nema unaprijed izrenderane slike, pa se crta 2D lik (`bodySvg`), koji prikazuje točno te mišiće.
-- **Vježbe**: pretraga HR/EN, filteri po skupini i „Moje”, uz svaku trenutni maksimum. Dodir otvara brzi unos maksimuma bez pokretanja treninga. Detalj vježbe ima rekorde, graf (1RM, max kg, volumen, ponavljanja) i **Preimenuj vježbu**.
+- **Uredi vlastitu vježbu**: u detalju vlastite vježbe stoji **Uredi skupinu, opremu i mišiće** (obrazac `edEx`), s istim biračem mišića, koji pokaže već odabrane. „Vrati tipične mišiće skupine” briše `p3`/`s3`/`p`/`s`, pa vježba opet uzima mišiće svoje skupine. `id` i naziv ostaju netaknuti (naziv ide preko „Preimenuj vježbu”), a način bilježenja se namjerno ne mijenja, da upisani setovi ostanu čitljivi. Ugrađene vježbe se ne uređuju, samo preimenuju.
+- **Vježbe**: pretraga HR/EN, filteri po skupini i „Moje”, uz svaku trenutni maksimum. Dodir otvara brzi unos maksimuma bez pokretanja treninga. Detalj vježbe ima rekorde, graf (1RM, max kg, volumen, ponavljanja), **Preimenuj vježbu** i, za vlastite, **Uredi skupinu, opremu i mišiće**.
 - **Mjere**: težina, struk, prsa, biceps (zadano), plus po izboru postotak masti, vrat, ramena, bokovi, bedro, list, podlaktica (jedna strana ili L/D). Uz svaku mjeru je uputa kako mjeriti. Prikazuje promjenu za tjedan, 4 tjedna i od početka, omjer struk/prsa te graf snage za skupinu.
 - **Profil**: statistika, tjedni niz, setovi po mišićima u 30 dana, kalkulator pločica i 1RM, jezik, zadani odmor, zvuk, izvoz i uvoz backupa (iOS izbornik za dijeljenje u Datoteke).
 - Na iPhoneu postoji podsjetnik „Tjedne mjere” svake nedjelje u 7:30 (aplikacija Podsjetnici), a nedjeljom i ponedjeljkom aplikacija prikazuje traku za unos mjera.
@@ -146,7 +147,7 @@ Dodan 10.12.2026. Gumb **Pogledaj mišiće u 3D** stoji u detalju vježbe, a **3
   - **10.12.2026.** `tools/m3d/figkeys.mjs` je ključeve iz `M3K` čitao regexom `^\s{2}(\w+):`, koji hvata samo prvi ključ u retku. Ispadalo je 14 mišića, među njima bočno rame, stražnja loža, vastusi i kosi trbušni: pregib nogu i odručenje ostajali su bez ijednog istaknutog mišića, a pregib nogu je zbog toga pokazivao i prednju stranu tijela umjesto stražnje. Sad se čitaju svi (`(\w+):\s*\[`), slika je 98 umjesto 82, a `t_2dfix.mjs` to čuva.
   - Service worker ih pri instalaciji spremi u cache modela, pa rade offline i ne preuzimaju se opet pri novoj verziji. **Kad se slike promijene, podigni `FIGREV` u `sw.js`**: tada se dohvate ponovno, a veliki model ostaje u cacheu. Slika koje više nema u `m3d/fig/index.json` se izbaci.
   - 2D lik (`bodySvg`) ostaje za prikaz pokrivenosti rutine, jer je to proizvoljna unija mišića koja se ne da unaprijed izrenderati.
-- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (16 datoteka, oko 160 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
+- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (17 datoteka, oko 170 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
 - Priprema modela (`tools/m3d/`) traži portable Blender i sirovi Z-Anatomy `.blend`; ništa od toga nije u repozitoriju.
 
 ## Objava nove verzije
@@ -168,7 +169,7 @@ U Profilu je kartica **Aplikacija**: verzija, datum i sat kad je uređaj dobio t
 - **27.10.** Dodani HR/EN, lik tijela s mišićima, vlastite rutine kao bazen, tjelesne mjere i nedjeljni podsjetnik.
 - **7.11.** Dodan brzi unos maksimuma iz popisa vježbi.
 - **11.11.** Prečac se odjavljivao iz Claudea, pa je sinkronizacija bila nepouzdana.
-- **10.12.** Provjera mišića po nazivu vježbe (ExRx), preimenovanje vježbe iz aplikacije, birač mišića pri dodavanju vlastite vježbe i popravak `figkeys.mjs` koji je ispuštao 14 mišića iz slika.
+- **10.12.** Provjera mišića po nazivu vježbe (ExRx), preimenovanje vježbe iz aplikacije, birač mišića pri dodavanju i uređivanju vlastite vježbe i popravak `figkeys.mjs` koji je ispuštao 14 mišića iz slika.
 - **28.11.** Korisniku je artifact bio prespor. Odbačena je native iOS aplikacija (besplatni potpis istječe za 7 dana, a plaćeni Apple račun stoji 99 USD godišnje). Prijelaz na PWA na GitHub Pages. Svi podaci su preneseni backupom (3 treninga, 1 rutina, 27 maksimuma, 3 vlastite vježbe).
 
 ## Ideje za kasnije
