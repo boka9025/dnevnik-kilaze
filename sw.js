@@ -1,5 +1,5 @@
 /* Dnevnik kilaže: offline cache. The app opens from cache instantly and refreshes itself in the background. */
-const CACHE = 'dk-2026.12.13';
+const CACHE = 'dk-2026.12.14';
 /* 3D model je nepromjenjiv i velik: ima svoj cache koji preživi nove
    verzije aplikacije, pa se nakon ažuriranja ne preuzima ponovno. */
 const M3D = 'dk-m3d-v1';
@@ -9,7 +9,7 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192
    pa ih nova verzija aplikacije ne baca. FIGREV se podigne kad se slike
    promijene (npr. ispravljeni mišići vježbe): tada se iste slike dohvate
    ponovno, a veliki model ostaje u cacheu. */
-const FIGREV = '2026.12.13';
+const FIGREV = '2026.12.14';
 const REVKEY = 'm3d/fig/rev';
 async function cacheFigures() {
   const cache = await caches.open(M3D);

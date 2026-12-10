@@ -13,7 +13,8 @@ const sp = v => (v || '').split(',').map(x => x.trim()).filter(Boolean);
 export function figKeys() {
   const src = readFileSync(join(ROOT, 'index.html'), 'utf8');
   const raw = src.match(/const EX3D_RAW=`([^`]*)`/)[1].trim().split('\n');
-  const m3k = new Set([...src.match(/const M3K=\{[^]*?\n\};/)[0].matchAll(/^\s{2}(\w+):/gm)].map(m => m[1]));
+  // Svi ključevi iz M3K, i kad ih je više u istom retku.
+  const m3k = new Set([...src.match(/const M3K=\{[^]*?\n\};/)[0].matchAll(/(\w+):\s*\[/g)].map(m => m[1]));
   const grpSrc = src.match(/const GRP3D=\{[^]*?\n\};/)[0];
 
   // EX3D_RAW pokriva i vježbe kojih u aplikaciji nema; slike treba samo

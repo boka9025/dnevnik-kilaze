@@ -169,6 +169,15 @@ textarea.inp{padding:10px 12px;min-height:120px;font-size:13px;font-family:ui-mo
 .chips::-webkit-scrollbar{display:none}
 .fchip{flex:none;min-height:34px;padding:0 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:500}
 .fchip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.mpick{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}
+.mpick-l{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);margin:4px 0 8px}
+.mpick-l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.mpick-g+.mpick-g{margin-top:10px}
+.mpick-h{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.mpick-w{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{min-height:34px;padding:0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--fg)}
+.mchip[data-st="p"]{background:var(--mus-p);border-color:var(--mus-p);color:#fff}
+.mchip[data-st="s"]{background:var(--mus-s);border-color:var(--mus-s);color:var(--fg)}
 .pick .row{cursor:pointer}
 .tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex:none;color:transparent}
 .row[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -267,7 +276,7 @@ textarea.inp.note{min-height:64px;font-size:16px;font-family:inherit;resize:vert
 <div id="toast" role="status" hidden></div>
 
 <script>
-const APP_VERSION="2026.12.13";
+const APP_VERSION="2026.12.14";
 (function(){
 "use strict";
 
@@ -613,6 +622,26 @@ const M3K={
   gastro:['Dvoglavi listni','Gastrocnemius'],soleus:['Listni (soleus)','Soleus'],
   tibialis:['Prednji goljenični','Tibialis anterior']
 };
+/* Mišići 3D modela po dijelovima tijela — redoslijed kojim se nude pri dodavanju vježbe. */
+const M3GRP=[
+  ['Prsa','Chest',['pect','serratus']],
+  ['Ramena','Shoulders',['delt_ant','delt_lat','delt_post','rotator']],
+  ['Ruke','Arms',['biceps','brachialis','triceps','forearm_flex','forearm_ext']],
+  ['Leđa','Back',['lats','teres','traps_up','traps_mid','rhomboids','erector','multifidus','ql']],
+  ['Trbuh','Core',['rectus_abd','obliques','transversus','psoas']],
+  ['Kukovi i noge','Hips and legs',['glutmax','glutmed','piri','adductors','quads_rf','quads_vast','hams','gastro','soleus','tibialis']],
+];
+/* Mišić 3D modela -> mišić 2D lika i statistike. Što lik nema, tiho otpada. */
+const M2D={
+  pect:'chest',delt_ant:'delts',delt_lat:'delt_lat',delt_post:'rdelt',rotator:'rdelt',
+  biceps:'biceps',brachialis:'forearms',triceps:'triceps',forearm_flex:'forearms',forearm_ext:'forearms',
+  lats:'lats',teres:'lats',traps_up:'traps',traps_mid:'traps',rhomboids:'rhomboids',
+  erector:'lowback',multifidus:'lowback',ql:'lowback',
+  rectus_abd:'abs',transversus:'abs',psoas:'abs',obliques:'obliques',
+  glutmax:'glutes',glutmed:'glutes',piri:'glutes',adductors:'adductors',
+  quads_rf:'quads',quads_vast:'quads',hams:'hams',gastro:'calves',soleus:'calves',
+};
+const to2D=keys=>[...new Set((keys||[]).map(k=>M2D[k]).filter(Boolean))];
 /* vježba | glavni mišići | pomoćni mišići */
 const EX3D_RAW=`bench|pect,delt_ant|triceps,serratus
 incline_bench|pect,delt_ant|triceps
@@ -802,13 +831,16 @@ async function open3d(ex){
 }
 /* Lik vježbe: slika izrenderana iz 3D modela (mišići istaknuti, kostur
    i prozirni ostali). Ako je za vježbu nema, vrati se na 2D lik. */
+/* Vlastita vježba s odabranim mišićima: slike za tu kombinaciju nema unaprijed
+   izrenderane, pa se crta 2D lik, koji prikaže točno te mišiće. */
+const ownMus=ex=>!!(ex.p3&&ex.p3.length)||!!(ex.p&&ex.p.length&&!EX3D[ex.id]);
 function figSrc(ex){
-  const f=FIG[ex.id]||FIGG[ex.muscle];
+  const f=FIG[ex.id]||(ownMus(ex)?null:FIGG[ex.muscle]);
   return f?'m3d/fig/'+f+'.webp':null;
 }
 /* Koja se strana tijela vidi na slici vježbe. */
 function figSide(ex){
-  const f=FIG[ex.id]||FIGG[ex.muscle];
+  const f=FIG[ex.id]||(ownMus(ex)?null:FIGG[ex.muscle]);
   if(!f)return null;
   return FIGB.has(f)?L('Pogled straga','Back view'):L('Pogled sprijeda','Front view');
 }
@@ -819,13 +851,14 @@ function bodyFig(ex,w){
 }
 
 /* FIG:start — generira tools/m3d/write_figmap.mjs, ne diraj rukom */
-const FIG={"bench":"bench","incline_bench":"bench","db_bench":"bench","db_incline":"bench","db_fly":"db_fly","cable_cross":"db_fly","chest_press":"bench","pec_deck":"db_fly","machine_fly":"db_fly","pushup":"pushup","dips":"dips","decline_bench":"bench","guillotine":"bench","db_decline":"db_decline","db_incline_fly":"db_incline_fly","db_pullover":"db_pullover","hex_press":"db_decline","incline_press_m":"bench","decline_press_m":"db_decline","iso_chest":"bench","cable_fly_seat":"db_fly","low_high_fly":"db_fly","smith_bench":"bench","assisted_dip":"dips","deadlift":"deadlift","pullup":"pullup","chinup":"chinup","lat_pd":"pullup","bb_row":"bb_row","db_row":"db_row","cable_row":"cable_row","tbar_row":"bb_row","pullover":"pullover","hyperext":"hyperext","shrug":"shrug","pendlay":"bb_row","rack_pull":"rack_pull","meadows":"meadows","chest_sup_row":"chest_sup_row","db_deadlift":"db_deadlift","rev_pulldown":"chinup","sa_pulldown":"sa_pulldown","pullover_m":"pullover","assisted_pullup":"assisted_pullup","iso_row":"iso_row","high_row":"iso_row","iso_front_pd":"sa_pulldown","tbar_row_m":"chest_sup_row","hyperext_m":"hyperext","bb_shrug":"shrug","smith_shrug":"shrug","cable_shrug":"shrug","shrug_m":"shrug","ohp":"ohp","db_press":"db_press","machine_sp":"db_press","iso_sp":"db_press","arnold":"arnold","lat_raise":"lat_raise","cable_lat":"lat_raise","front_raise":"front_raise","face_pull":"face_pull","rear_delt":"rear_delt","seated_bb_press":"db_press","push_press":"push_press","upright_row":"upright_row","bb_front_raise":"front_raise","rev_fly_db":"rear_delt","lat_raise_m":"lat_raise","cable_rear_fly":"rear_delt","cable_upright":"upright_row","smith_sp":"db_press","rear_delt_row":"rear_delt_row","bb_curl":"bb_curl","db_curl":"bb_curl","hammer":"hammer","ez_reverse":"ez_reverse","preacher":"bb_curl","cable_curl":"bb_curl","conc_curl":"bb_curl","ez_curl":"bb_curl","drag_curl":"drag_curl","zottman":"zottman","incline_curl":"bb_curl","spider_curl":"bb_curl","curl_m":"bb_curl","rope_hammer":"hammer","high_cable_curl":"bb_curl","bayesian":"bb_curl","cgbp":"cgbp","skull":"skull","pushdown":"pushdown","oh_ext":"skull","bench_dip":"bench_dip","jm_press":"bench_dip","db_oh_ext":"skull","db_skull":"skull","tate_press":"tate_press","tri_kickback":"tri_kickback","cable_kickback":"tri_kickback","rev_pushdown":"pushdown","tri_dip_m":"bench_dip","tri_ext_m":"skull","squat":"squat","front_squat":"front_squat","leg_press":"leg_press","hack":"hack","goblet":"goblet","bulgarian":"leg_press","lunge":"leg_press","leg_ext":"leg_ext","leg_curl":"leg_curl","seat_curl":"leg_curl","rdl":"rdl","sumo":"sumo","smith_squat":"smith_squat","good_morning":"good_morning","bb_lunge":"leg_press","bb_bulgarian":"leg_press","db_rdl":"db_rdl","step_up":"step_up","sl_leg_press":"leg_press","rev_hack":"leg_press","pendulum":"leg_press","belt_squat":"leg_press","sl_leg_ext":"leg_ext","stand_leg_curl":"leg_curl","adductor":"adductor","smith_bulgarian":"leg_press","hip_thrust":"hip_thrust","abductor":"abductor","kickback":"kickback","hip_thrust_m":"hip_thrust","glute_kick_m":"hip_thrust","pull_through":"pull_through","ghr":"ghr","calf_stand":"calf_stand","calf_seat":"leg_curl","donkey_calf":"calf_stand","leg_press_calf":"calf_stand","smith_calf":"calf_stand","plank":"plank","crunch":"crunch","hang_raise":"crunch","ab_wheel":"ab_wheel","cable_crunch":"cable_crunch","russian":"russian","ab_m":"cable_crunch","rotary_torso":"russian","captains":"crunch","pallof":"pallof","woodchopper":"woodchopper","decline_situp":"crunch","wrist_curl":"wrist_curl","rev_wrist_curl":"rev_wrist_curl","kb_swing":"kb_swing","clean":"clean","farmers":"farmers"};
-const FIGG={"Prsa":"g_Prsa","Leđa":"g_Lea","Ramena":"g_Ramena","Biceps":"bb_curl","Triceps":"g_Triceps","Noge":"g_Noge","Gluteus":"hip_thrust","Listovi":"calf_stand","Trbuh":"cable_crunch","Podlaktice":"rev_wrist_curl","Cijelo tijelo":"g_Cijelotijelo"};
-const FIGB=new Set(["deadlift","pullup","chinup","bb_row","db_row","cable_row","pullover","hyperext","shrug","rack_pull","meadows","chest_sup_row","db_deadlift","sa_pulldown","assisted_pullup","iso_row","face_pull","rear_delt","upright_row","rear_delt_row","cgbp","skull","pushdown","bench_dip","tate_press","tri_kickback","leg_press","hack","goblet","rdl","sumo","smith_squat","good_morning","db_rdl","step_up","hip_thrust","abductor","kickback","pull_through","ghr","kb_swing","clean","farmers","g_Lea","g_Triceps","g_Cijelotijelo"]);
+const FIG={"bench":"bench","incline_bench":"incline_bench","db_bench":"bench","db_incline":"incline_bench","db_fly":"db_fly","cable_cross":"cable_cross","chest_press":"incline_bench","pec_deck":"db_fly","machine_fly":"db_fly","pushup":"pushup","dips":"dips","decline_bench":"incline_bench","guillotine":"incline_bench","db_decline":"db_decline","db_incline_fly":"db_incline_fly","db_pullover":"db_pullover","hex_press":"db_decline","incline_press_m":"incline_bench","decline_press_m":"db_decline","iso_chest":"bench","cable_fly_seat":"cable_cross","low_high_fly":"cable_cross","smith_bench":"incline_bench","assisted_dip":"dips","deadlift":"deadlift","pullup":"pullup","chinup":"chinup","lat_pd":"lat_pd","bb_row":"bb_row","db_row":"db_row","cable_row":"cable_row","tbar_row":"bb_row","pullover":"pullover","hyperext":"hyperext","shrug":"shrug","pendlay":"bb_row","rack_pull":"rack_pull","meadows":"meadows","chest_sup_row":"chest_sup_row","db_deadlift":"db_deadlift","rev_pulldown":"rev_pulldown","sa_pulldown":"sa_pulldown","pullover_m":"pullover","assisted_pullup":"assisted_pullup","iso_row":"iso_row","high_row":"iso_row","iso_front_pd":"sa_pulldown","tbar_row_m":"chest_sup_row","hyperext_m":"hyperext","bb_shrug":"shrug","smith_shrug":"shrug","cable_shrug":"shrug","shrug_m":"shrug","ohp":"ohp","db_press":"db_press","machine_sp":"db_press","iso_sp":"db_press","arnold":"arnold","lat_raise":"lat_raise","cable_lat":"cable_lat","front_raise":"front_raise","face_pull":"face_pull","rear_delt":"rear_delt","seated_bb_press":"db_press","push_press":"push_press","upright_row":"upright_row","bb_front_raise":"front_raise","rev_fly_db":"rear_delt","lat_raise_m":"cable_lat","cable_rear_fly":"rear_delt","cable_upright":"cable_upright","smith_sp":"db_press","rear_delt_row":"rear_delt_row","bb_curl":"bb_curl","db_curl":"bb_curl","hammer":"hammer","ez_reverse":"ez_reverse","preacher":"bb_curl","cable_curl":"bb_curl","conc_curl":"conc_curl","ez_curl":"bb_curl","drag_curl":"drag_curl","zottman":"zottman","incline_curl":"conc_curl","spider_curl":"conc_curl","curl_m":"conc_curl","rope_hammer":"hammer","high_cable_curl":"conc_curl","bayesian":"conc_curl","cgbp":"cgbp","skull":"skull","pushdown":"pushdown","oh_ext":"skull","bench_dip":"bench_dip","jm_press":"bench_dip","db_oh_ext":"skull","db_skull":"skull","tate_press":"tate_press","tri_kickback":"tri_kickback","cable_kickback":"tri_kickback","rev_pushdown":"pushdown","tri_dip_m":"bench_dip","tri_ext_m":"skull","squat":"squat","front_squat":"front_squat","leg_press":"leg_press","hack":"hack","goblet":"goblet","bulgarian":"bulgarian","lunge":"bulgarian","leg_ext":"leg_ext","leg_curl":"leg_curl","seat_curl":"leg_curl","rdl":"rdl","sumo":"sumo","smith_squat":"smith_squat","good_morning":"good_morning","bb_lunge":"bulgarian","bb_bulgarian":"bulgarian","db_rdl":"db_rdl","step_up":"step_up","sl_leg_press":"sl_leg_press","rev_hack":"rev_hack","pendulum":"leg_press","belt_squat":"leg_press","sl_leg_ext":"leg_ext","stand_leg_curl":"leg_curl","adductor":"adductor","smith_bulgarian":"bulgarian","hip_thrust":"hip_thrust","abductor":"abductor","kickback":"kickback","hip_thrust_m":"hip_thrust","glute_kick_m":"glute_kick_m","pull_through":"pull_through","ghr":"ghr","calf_stand":"calf_stand","calf_seat":"calf_seat","donkey_calf":"calf_stand","leg_press_calf":"calf_stand","smith_calf":"calf_stand","plank":"plank","crunch":"crunch","hang_raise":"hang_raise","ab_wheel":"ab_wheel","cable_crunch":"cable_crunch","russian":"russian","ab_m":"cable_crunch","rotary_torso":"russian","captains":"hang_raise","pallof":"pallof","woodchopper":"woodchopper","decline_situp":"decline_situp","wrist_curl":"wrist_curl","rev_wrist_curl":"rev_wrist_curl","kb_swing":"kb_swing","clean":"clean","farmers":"farmers"};
+const FIGG={"Prsa":"g_Prsa","Leđa":"g_Lea","Ramena":"g_Ramena","Biceps":"bb_curl","Triceps":"g_Triceps","Noge":"g_Noge","Gluteus":"g_Gluteus","Listovi":"calf_stand","Trbuh":"cable_crunch","Podlaktice":"g_Podlaktice","Cijelo tijelo":"g_Cijelotijelo"};
+const FIGB=new Set(["deadlift","pullup","chinup","lat_pd","bb_row","db_row","cable_row","pullover","hyperext","shrug","rack_pull","meadows","chest_sup_row","db_deadlift","rev_pulldown","sa_pulldown","assisted_pullup","iso_row","face_pull","rear_delt","rear_delt_row","cgbp","skull","pushdown","bench_dip","tate_press","tri_kickback","leg_curl","rdl","sumo","good_morning","db_rdl","rev_hack","hip_thrust","abductor","kickback","glute_kick_m","pull_through","ghr","kb_swing","g_Lea","g_Triceps","g_Gluteus"]);
 /* FIG:end */
 
 function mus3d(ex){
   const ok=k=>!!M3K[k];
+  if(ex.p3&&ex.p3.length)return {p:ex.p3.filter(ok),s:(ex.s3||[]).filter(ok),approx:false};
   const m=EX3D[ex.id];
   if(m)return {p:m.p.filter(ok),s:m.s.filter(ok),approx:false};
   const g=GRP3D[ex.muscle];
@@ -1376,6 +1409,24 @@ function tick(){
 setInterval(tick,500);
 
 /* ---------- sheets ---------- */
+/* Birač mišića s anatomskog 3D lika: svaki dodir mijenja stanje
+   nije uključen -> glavni -> pomoćni -> nije uključen. */
+function musPick(s){
+  const P=s.p3||(s.p3=[]),Sd=s.s3||(s.s3=[]);
+  const st=k=>P.includes(k)?'p':Sd.includes(k)?'s':'';
+  const rows=M3GRP.map(([hr,en,keys])=>`<div class="mpick-g"><div class="mpick-h">${L(hr,en)}</div><div class="mpick-w">${
+    keys.filter(k=>M3K[k]).map(k=>`<button type="button" class="mchip" data-a="nxMus" data-k="${k}" data-st="${st(k)}" aria-pressed="${st(k)?'true':'false'}">${esc(L(M3K[k][0],M3K[k][1]))}</button>`).join('')
+  }</div></div>`).join('');
+  return `<div class="field"><label>${L('Koje mišiće radi','Muscles worked')}</label>
+    <div class="sync" id="nxMusSum">${musPickSum(s)}</div>
+    <div class="mpick-l"><span><i style="background:var(--mus-p)"></i>${L('1. dodir: glavni','1st tap: primary')}</span><span><i style="background:var(--mus-s)"></i>${L('2. dodir: pomoćni','2nd tap: secondary')}</span><span>${L('3. dodir: makni','3rd tap: remove')}</span></div>
+    <div class="mpick">${rows}</div></div>`;
+}
+function musPickSum(s){
+  const n=(s.p3||[]).length,m=(s.s3||[]).length;
+  if(!n)return L('Ako ne odabereš ništa, vježba uzima tipične mišiće svoje skupine.','If you pick none, the exercise uses the typical muscles of its group.');
+  return L(`Glavni: ${n}`,`Primary: ${n}`)+(m?' · '+L(`pomoćni: ${m}`,`secondary: ${m}`):'');
+}
 function openSheet(s){ui.sheet=s;renderSheet();}
 function closeSheet(){ui.sheet=null;$('#sheetWrap').hidden=true;$('#sheet').innerHTML='';$('#sheet').className='sheet';}
 function renderSheet(){
@@ -1430,6 +1481,7 @@ function renderSheet(){
       <div class="field"><label for="nxMuscle">${L('Mišićna skupina','Muscle group')}</label><select class="inp" id="nxMuscle">${MUSCLES.map(m=>`<option value="${m}">${esc(mus(m))}</option>`).join('')}</select></div>
       <div class="field"><label for="nxEquip">${L('Oprema','Equipment')}</label><select class="inp" id="nxEquip">${EQUIP.map(m=>`<option value="${m}">${esc(eq(m))}</option>`).join('')}</select></div>
       <div class="field"><label for="nxType">${L('Kako se bilježi','How it’s logged')}</label><select class="inp" id="nxType">${Object.keys(TYPES).map(k=>`<option value="${k}">${esc(typeLbl(k))}</option>`).join('')}</select></div>
+      ${musPick(s)}
       <button class="btn primary block" type="submit">${L('Spremi vježbu','Save exercise')}</button><button class="btn block" type="button" data-a="${s.back?'backToPicker':'closeSheet'}">${cancel}</button></form>`;
   }else if(s.type==='ren'){
     const ex=exById(s.exId);const o=S.names[s.exId]||{};
@@ -1636,6 +1688,16 @@ const A={
   newExFromPicker(){ui.sheet={type:'newEx',back:ui.sheet};renderSheet();setTimeout(()=>{const n=$('#nxName');n&&n.focus();},50);},
   backToPicker(){ui.sheet=ui.sheet.back;renderSheet();},
   newEx(){openSheet({type:'newEx'});},
+  /* Dodir na mišić: glavni -> pomoćni -> makni. Mijenja se samo taj gumb,
+     da upisani naziv vježbe ostane u obrascu. */
+  nxMus(el){const s=ui.sheet;if(!s)return;const k=el.dataset.k;
+    s.p3=s.p3||[];s.s3=s.s3||[];
+    const cur=el.dataset.st;
+    s.p3=s.p3.filter(x=>x!==k);s.s3=s.s3.filter(x=>x!==k);
+    const next=cur===''?'p':cur==='p'?'s':'';
+    if(next==='p')s.p3.push(k);else if(next==='s')s.s3.push(k);
+    el.dataset.st=next;el.setAttribute('aria-pressed',next?'true':'false');
+    const sum=$('#nxMusSum');if(sum)sum.textContent=musPickSum(s);},
   delCustom(el){const id=el.dataset.id;confirmSheet(L('Obrisati vježbu?','Delete exercise?'),L('Stari treninzi s njom ostaju, ali će je prikazivati kao nepoznatu.','Past workouts keep it, but it will show as unknown.'),[{label:L('Obriši','Delete'),danger:true,fn:()=>{S.custom=S.custom.filter(c=>c.id!==id);touchMeta();closeSheet();ui.view=null;render();}}]);},
   openEx(el){ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
   async updateApp(el){
@@ -1774,7 +1836,10 @@ document.addEventListener('submit',ev=>{const form=ev.target;ev.preventDefault()
       if(o.hr||o.en)S.names[id]=o;else delete S.names[id];}
     touchMeta();closeSheet();render();toast(L('Naziv spremljen.','Name saved.'));}
   else if(form.dataset.form==='newEx'){const name=$('#nxName').value.trim();if(!name){toast(L('Upiši naziv vježbe.','Enter a name.'));return;}
-    const ex={id:'c'+uid(),name,muscle:$('#nxMuscle').value,equip:$('#nxEquip').value,type:$('#nxType').value};S.custom.push(ex);touchMeta();
+    const ex={id:'c'+uid(),name,muscle:$('#nxMuscle').value,equip:$('#nxEquip').value,type:$('#nxType').value};
+    const p3=(ui.sheet.p3||[]).filter(k=>M3K[k]),s3=(ui.sheet.s3||[]).filter(k=>M3K[k]&&!p3.includes(k));
+    if(p3.length){ex.p3=p3;ex.s3=s3;ex.p=to2D(p3);ex.s=to2D(s3).filter(k=>!ex.p.includes(k));}
+    S.custom.push(ex);touchMeta();
     const back=ui.sheet.back;if(back){back.sel.push(ex.id);back.q='';ui.sheet=back;renderSheet();}else{closeSheet();renderMain();}toast(L('Vježba dodana.','Exercise added.'));}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&ui.sheet)closeSheet();

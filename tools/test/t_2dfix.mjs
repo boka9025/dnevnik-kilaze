@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { figKeys } from '../m3d/figkeys.mjs';
 
 const BASELINE = '20d41d2'; // zadnji objavljeni commit prije ovog rada
 
@@ -135,6 +136,26 @@ const tests = {
       for (const k of [...r.p, ...r.s]) assert.ok(keys.has(k), `${e.id}: nepoznat 3D ključ "${k}"`);
       assert.deepEqual(r.s.filter(k => r.p.includes(k)), [], `${e.id}: 3D mišić je i glavni i pomoćni`);
     }
+  },
+  'slike likova ne ispuštaju nijedan mišić modela'() {
+    // Regex koji je hvatao samo prvi ključ u retku ispuštao je 14 mišića,
+    // pa su npr. pregib nogu i odručenje ostajali bez istaknutog mišića.
+    const { figs, map } = figKeys();
+    const m3k = [...html.match(/const M3K=\{[^]*?\n\};/)[0].matchAll(/(\w+):\s*\[/g)].map(m => m[1]);
+    const used = new Set();
+    for (const f of figs) {
+      assert.ok(f.primary.length, `slika ${f.file} nema nijedan glavni mišić`);
+      for (const k of [...f.primary, ...f.secondary]) used.add(k);
+    }
+    for (const id of ex.map(e => e.id)) assert.ok(map[id], `${id} nema sliku`);
+    const lost = m3k.filter(k => !used.has(k));
+    assert.deepEqual(lost, [], 'mišići koji nigdje ne dolaze do slike');
+  },
+  'strana lika prati prvi glavni mišić'() {
+    const { figs, map } = figKeys();
+    const back = f => figs.find(x => x.file === f);
+    assert.equal(back(map['leg_curl']).view, 'back', 'pregib nogu se vidi straga');
+    assert.equal(back(map['lat_raise']).primary[0], 'delt_lat', 'odručenje ističe bočno rame');
   },
   'svaki mišićni ključ u EX_RAW postoji u MK'() {
     const m = html.match(/const MK=\{([\s\S]*?)\};/)[1];
