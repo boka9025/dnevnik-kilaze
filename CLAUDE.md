@@ -121,7 +121,11 @@ Dodan 10.12.2026. Gumb **Pogledaj mišiće u 3D** stoji u detalju vježbe, a **3
 - Učitava se tek na pritisak gumba (`import('./m3d/body3d.js')`), ima **vlastiti cache** `dk-m3d-v1` u `sw.js` koji preživi nove verzije aplikacije. Kad se model promijeni, podigni taj broj.
 - Mišići po vježbi su u `EX3D_RAW` u `index.html` (`id|glavni|pomoćni`), nazivi skupina u `M3K`, rezerva po skupini u `GRP3D`. Vlastita vježba bez upisanih mišića dobije mišiće svoje skupine uz napomenu „približno”.
 - **Kad dodaješ vježbu, dodaj joj i redak u `EX3D_RAW`.** Ključ koji ne postoji u `M3K` se tiho izostavi.
-- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (12 datoteka, 212 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
+- **Lik vježbe nije više 2D SVG nego slika izrenderana iz 3D modela** (`m3d/fig/*.webp`, 82 slike, 2 MB): mišići istaknuti, kostur vidljiv, ostali mišići prozirni — ista zadana postavka kao u 3D prikazu. Stranu odlučuje prvi, glavni mišić vježbe.
+  - Priprema: `node tools/m3d/render_figs.mjs` izrenderira slike, pa `node tools/m3d/write_figmap.mjs` upiše popis u `index.html` između `FIG:start` i `FIG:end`. **Oba pokreni kad promijeniš `EX3D_RAW`, `GRP3D` ili izgled modela.**
+  - Service worker ih pri instalaciji spremi u cache modela, pa rade offline i ne preuzimaju se opet pri novoj verziji.
+  - 2D lik (`bodySvg`) ostaje za prikaz pokrivenosti rutine, jer je to proizvoljna unija mišića koja se ne da unaprijed izrenderati.
+- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (12 datoteka, oko 230 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
 - Priprema modela (`tools/m3d/`) traži portable Blender i sirovi Z-Anatomy `.blend`; ništa od toga nije u repozitoriju.
 
 ## Objava nove verzije

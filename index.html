@@ -14,7 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}.bdfig{display:block;max-width:100%;height:auto;border-radius:10px}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
@@ -786,6 +787,30 @@ async function open3d(ex){
     toast(L('3D prikaz se nije učitao. Provjeri vezu.','The 3D view failed to load. Check your connection.'));
   }finally{b3dBusy=false;}
 }
+/* Lik vježbe: slika izrenderana iz 3D modela (mišići istaknuti, kostur
+   i prozirni ostali). Ako je za vježbu nema, vrati se na 2D lik. */
+function figSrc(ex){
+  const f=FIG[ex.id]||FIGG[ex.muscle];
+  return f?'m3d/fig/'+f+'.webp':null;
+}
+/* Koja se strana tijela vidi na slici vježbe. */
+function figSide(ex){
+  const f=FIG[ex.id]||FIGG[ex.muscle];
+  if(!f)return null;
+  return FIGB.has(f)?L('Pogled straga','Back view'):L('Pogled sprijeda','Front view');
+}
+function bodyFig(ex,w){
+  const src=figSrc(ex);
+  if(!src)return bodySvg(ex,w);
+  return `<img class="bdfig" src="${src}" width="${w}" height="${Math.round(w*4/3)}" alt="" loading="lazy" decoding="async">`;
+}
+
+/* FIG:start — generira tools/m3d/write_figmap.mjs, ne diraj rukom */
+const FIG={"bench":"bench","incline_bench":"bench","db_bench":"bench","db_incline":"bench","db_fly":"db_fly","cable_cross":"db_fly","chest_press":"bench","pec_deck":"db_fly","machine_fly":"db_fly","pushup":"pushup","dips":"dips","decline_bench":"bench","guillotine":"bench","db_decline":"db_decline","db_incline_fly":"db_incline_fly","db_pullover":"db_pullover","hex_press":"db_decline","incline_press_m":"bench","decline_press_m":"db_decline","iso_chest":"bench","cable_fly_seat":"db_fly","low_high_fly":"db_incline_fly","smith_bench":"bench","assisted_dip":"dips","deadlift":"deadlift","pullup":"pullup","chinup":"chinup","lat_pd":"pullup","bb_row":"bb_row","db_row":"db_row","cable_row":"cable_row","tbar_row":"bb_row","pullover":"pullover","hyperext":"hyperext","shrug":"shrug","pendlay":"bb_row","rack_pull":"rack_pull","meadows":"meadows","chest_sup_row":"chest_sup_row","db_deadlift":"db_deadlift","rev_pulldown":"rev_pulldown","sa_pulldown":"sa_pulldown","pullover_m":"pullover","assisted_pullup":"assisted_pullup","iso_row":"iso_row","high_row":"iso_row","iso_front_pd":"sa_pulldown","tbar_row_m":"chest_sup_row","hyperext_m":"hyperext","bb_shrug":"shrug","smith_shrug":"shrug","cable_shrug":"shrug","shrug_m":"shrug","ohp":"ohp","db_press":"db_press","machine_sp":"db_press","iso_sp":"db_press","arnold":"arnold","lat_raise":"lat_raise","cable_lat":"lat_raise","front_raise":"front_raise","face_pull":"face_pull","rear_delt":"face_pull","seated_bb_press":"db_press","push_press":"push_press","upright_row":"upright_row","bb_front_raise":"front_raise","rev_fly_db":"face_pull","lat_raise_m":"lat_raise","cable_rear_fly":"face_pull","cable_upright":"upright_row","smith_sp":"db_press","rear_delt_row":"rear_delt_row","bb_curl":"bb_curl","db_curl":"bb_curl","hammer":"hammer","ez_reverse":"ez_reverse","preacher":"bb_curl","cable_curl":"bb_curl","conc_curl":"bb_curl","ez_curl":"bb_curl","drag_curl":"drag_curl","zottman":"zottman","incline_curl":"bb_curl","spider_curl":"bb_curl","curl_m":"bb_curl","rope_hammer":"hammer","high_cable_curl":"bb_curl","bayesian":"bb_curl","cgbp":"cgbp","skull":"skull","pushdown":"pushdown","oh_ext":"skull","bench_dip":"bench_dip","jm_press":"bench_dip","db_oh_ext":"skull","db_skull":"skull","tate_press":"tate_press","tri_kickback":"tri_kickback","cable_kickback":"tri_kickback","rev_pushdown":"pushdown","tri_dip_m":"bench_dip","tri_ext_m":"skull","squat":"squat","front_squat":"front_squat","leg_press":"leg_press","hack":"hack","goblet":"goblet","bulgarian":"leg_press","lunge":"leg_press","leg_ext":"leg_ext","leg_curl":"leg_curl","seat_curl":"leg_curl","rdl":"rdl","sumo":"sumo","smith_squat":"smith_squat","good_morning":"good_morning","bb_lunge":"leg_press","bb_bulgarian":"leg_press","db_rdl":"db_rdl","step_up":"step_up","sl_leg_press":"leg_press","rev_hack":"leg_press","pendulum":"leg_press","belt_squat":"leg_press","sl_leg_ext":"leg_ext","stand_leg_curl":"leg_curl","adductor":"adductor","smith_bulgarian":"leg_press","hip_thrust":"hip_thrust","abductor":"abductor","kickback":"kickback","hip_thrust_m":"hip_thrust","glute_kick_m":"hip_thrust","pull_through":"pull_through","ghr":"ghr","calf_stand":"calf_stand","calf_seat":"leg_curl","donkey_calf":"calf_stand","leg_press_calf":"calf_stand","smith_calf":"calf_stand","plank":"plank","crunch":"crunch","hang_raise":"crunch","ab_wheel":"ab_wheel","cable_crunch":"cable_crunch","russian":"russian","ab_m":"cable_crunch","rotary_torso":"russian","captains":"crunch","pallof":"pallof","woodchopper":"woodchopper","decline_situp":"crunch","wrist_curl":"wrist_curl","rev_wrist_curl":"rev_wrist_curl","kb_swing":"kb_swing","clean":"clean","farmers":"farmers"};
+const FIGG={"Prsa":"g_Prsa","Leđa":"g_Lea","Ramena":"g_Ramena","Biceps":"bb_curl","Triceps":"g_Triceps","Noge":"g_Noge","Gluteus":"hip_thrust","Listovi":"calf_stand","Trbuh":"cable_crunch","Podlaktice":"rev_wrist_curl","Cijelo tijelo":"g_Cijelotijelo"};
+const FIGB=new Set(["deadlift","pullup","chinup","bb_row","db_row","cable_row","pullover","hyperext","shrug","rack_pull","meadows","chest_sup_row","db_deadlift","rev_pulldown","sa_pulldown","assisted_pullup","iso_row","face_pull","upright_row","rear_delt_row","cgbp","skull","pushdown","bench_dip","tate_press","tri_kickback","leg_press","hack","goblet","rdl","sumo","smith_squat","good_morning","db_rdl","step_up","hip_thrust","abductor","kickback","pull_through","ghr","kb_swing","clean","farmers","g_Lea","g_Triceps","g_Cijelotijelo"]);
+/* FIG:end */
+
 function mus3d(ex){
   const ok=k=>!!M3K[k];
   const m=EX3D[ex.id];
@@ -1134,10 +1159,10 @@ function vExercise(id){
   const last=b.last?L('zadnji ','last ')+dd(b.last):'';
   let h=`<header class="top g"><button class="iconbtn" data-a="back" aria-label="${L('Natrag','Back')}">${I.back}</button><h1>${esc(exName(ex))}</h1></header><div class="content g">`;
   h+=`<div class="sync">${EN()&&ex.en?'':(ex.en?esc(ex.en)+' · ':'')}${esc(mus(ex.muscle))} · ${esc(eq(ex.equip))} · ${esc(typeLbl(t))}</div>`;
-  h+=`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="bdbox" style="padding:8px">${bodySvg(ex,150)}</span>
+  h+=`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="bdbox" style="padding:8px">${bodyFig(ex,150)}</span>
     <div class="legend" style="flex:1;min-width:130px"><div><i style="background:var(--mus-p)"></i><b>${L('Primarni','Primary')}</b><br><span class="muted">${esc(m.p.map(k=>L(MK[k][0],MK[k][1])).join(', ')||'–')}</span></div>
     ${m.s.length?`<div><i style="background:var(--mus-s)"></i><b>${L('Sekundarni','Secondary')}</b><br><span class="muted">${esc(m.s.map(k=>L(MK[k][0],MK[k][1])).join(', '))}</span></div>`:''}
-    <div class="muted" style="font-size:12px">${L('Lijevo sprijeda, desno straga','Left: front, right: back')}</div></div></div>`;
+    <div class="muted" style="font-size:12px">${esc(figSide(ex)||L('Lijevo sprijeda, desno straga','Left: front, right: back'))}</div></div></div>`;
   h+=`<button class="btn block" type="button" data-a="open3d" data-id="${id}" style="display:flex;align-items:center;justify-content:center;gap:8px">${I.cube||''}${L('Pogledaj mišiće u 3D','See the muscles in 3D')}</button>`;
   h+=`<button class="btn primary block" data-a="quickMax" data-id="${id}">+ ${L('Upiši trenutni maksimum','Log current max')}</button>`;
   h+=`<div class="tiles">`;
@@ -1347,7 +1372,7 @@ function renderSheet(){
     h+=`<div class="sh-h"><h3>${esc(s.title)}</h3></div><div class="sh-body">${s.body?`<div class="sync" style="font-size:15px">${s.body}</div>`:''}<div class="menu">${s.actions.map((a,i)=>`<button data-a="sheetAct" data-i="${i}" class="${a.danger?'danger':''}" style="${a.primary?'color:var(--accent);font-weight:600':''}">${esc(a.label)}</button>`).join('')}</div><button class="btn block" data-a="closeSheet">${cancel}</button></div>`;
   }else if(s.type==='info'){
     const ex=exById(s.exId);const m=exMus(ex);
-    h+=`<div class="sh-h"><h3>${esc(exName(ex))}</h3></div><div class="sh-body"><div class="card" style="display:flex;justify-content:center"><span>${bodySvg(ex,220)}</span></div>
+    h+=`<div class="sh-h"><h3>${esc(exName(ex))}</h3></div><div class="sh-body"><div class="card" style="display:flex;justify-content:center"><span>${bodyFig(ex,220)}</span></div>
       <div class="legend"><div><i style="background:var(--mus-p)"></i><b>${L('Primarni','Primary')}:</b> ${esc(m.p.map(k=>L(MK[k][0],MK[k][1])).join(', ')||'–')}</div>${m.s.length?`<div><i style="background:var(--mus-s)"></i><b>${L('Sekundarni','Secondary')}:</b> ${esc(m.s.map(k=>L(MK[k][0],MK[k][1])).join(', '))}</div>`:''}</div>
       <button class="btn block" data-a="closeSheet">${L('Zatvori','Close')}</button></div>`;
   }else if(s.type==='today'){

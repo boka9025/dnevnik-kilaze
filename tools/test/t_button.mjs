@@ -38,6 +38,31 @@ test('detalj vježbe ima gumb 3D', async () => {
   assert.equal(await page.locator('[data-a="open3d"]').count(), 1);
 });
 
+test('umjesto 2D lika stoji slika iz 3D prikaza', async () => {
+  const img = page.locator('img.bdfig').first();
+  assert.equal(await img.count(), 1, 'nema slike lika u detalju vježbe');
+  const src = await img.getAttribute('src');
+  assert.match(src, /^m3d\/fig\/[\w-]+\.webp$/, `src: ${src}`);
+  const ok = await img.evaluate(e => e.complete && e.naturalWidth > 0);
+  assert.equal(ok, true, 'slika se nije učitala');
+  assert.equal(await page.locator('svg.bd').count(), 0, '2D lik je i dalje tu');
+});
+
+test('vježba za leđa ima sliku straga, i tako piše', async () => {
+  await openEx('Pull-Up');
+  const src = await page.locator('img.bdfig').first().getAttribute('src');
+  assert.ok(src.includes('pullup'), `src: ${src}`);
+  const card = await page.locator('img.bdfig').first().locator('xpath=ancestor::div[contains(@class,"card")][1]').textContent();
+  assert.match(card, /Pogled straga/, `u kartici piše: ${card}`);
+  assert.doesNotMatch(card, /Lijevo sprijeda/, 'stari natpis za 2D lik je ostao');
+});
+
+test('vježba za prsa piše da je pogled sprijeda', async () => {
+  await openEx('Bench Press (Barbell)');
+  const card = await page.locator('img.bdfig').first().locator('xpath=ancestor::div[contains(@class,"card")][1]').textContent();
+  assert.match(card, /Pogled sprijeda/, `u kartici piše: ${card}`);
+});
+
 test('gumb izgleda kao gumb, preko cijele širine', async () => {
   const b = page.locator('[data-a="open3d"]');
   const r = await b.boundingBox();
@@ -47,9 +72,10 @@ test('gumb izgleda kao gumb, preko cijele širine', async () => {
   assert.notEqual(bg, 'rgba(0, 0, 0, 0)', 'gumb nema podlogu, izgleda kao tekst');
 });
 
-test('prije pritiska gumba model nije dohvaćen', () => {
-  const n = srv.hits.filter(u => u.startsWith('/m3d/')).length;
-  assert.equal(n, 0, `dohvaćeno iz m3d/: ${srv.hits.filter(u => u.startsWith('/m3d/')).join(', ')}`);
+test('prije pritiska gumba teški model nije dohvaćen', () => {
+  // Slike likova smiju se dohvatiti, one su sitne; 3D model i three.js ne.
+  const teski = srv.hits.filter(u => u.startsWith('/m3d/') && !u.startsWith('/m3d/fig/'));
+  assert.deepEqual(teski, [], `dohvaćeno: ${teski.join(', ')}`);
 });
 
 test('pritisak na 3D otvori prikaz s nazivom vježbe', async () => {
@@ -89,6 +115,14 @@ test('vježba za leđa počinje pogledom straga', async () => {
   await page.waitForSelector('#b3d canvas');
   const v = await page.evaluate(() => window.Body3D.__test.view());
   assert.equal(v, 'back');
+  await page.locator('#b3d .b3-close').click();
+});
+
+test('čučanj počinje sprijeda, jer su kvadricepsi glavni mišić', async () => {
+  await openEx('Squat (Barbell)');
+  await page.locator('[data-a="open3d"]').click();
+  await page.waitForSelector('#b3d canvas');
+  assert.equal(await page.evaluate(() => window.Body3D.__test.view()), 'front');
   await page.locator('#b3d .b3-close').click();
 });
 

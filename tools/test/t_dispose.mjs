@@ -5,10 +5,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve, browser, runner, ROOT } from './server.mjs';
 
-// Na grafičku karticu odlaze samo vidljive mreže; kosti su na početku skrivene.
+// Prikaz od početka pokazuje i mišiće i kostur, pa su sve mreže na kartici.
 const header = JSON.parse(readFileSync(join(ROOT, 'm3d/body.json'), 'utf8'));
-const boneIdx = header.groups.indexOf('bone');
-const visibleParts = header.parts.filter(p => p.g !== boneIdx).length;
+const visibleParts = header.parts.length;
 
 const { test, run } = runner();
 const srv = await serve(ROOT);

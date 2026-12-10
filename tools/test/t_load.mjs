@@ -46,8 +46,8 @@ test('glavni mišić je tamnocrven, pomoćni svjetlocrven, ostali blijedi', asyn
   assert.equal(c.bone, '#e9e1cf');
 });
 
-test('kosti su na početku skrivene', async () => {
-  assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), false);
+test('kosti su na početku vidljive', async () => {
+  assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), true);
 });
 
 test('vježba za prsa počinje pogledom sprijeda', async () => {

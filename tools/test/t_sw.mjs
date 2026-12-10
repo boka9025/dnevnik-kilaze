@@ -86,6 +86,35 @@ test('nova verzija aplikacije ne baca model iz cachea', async () => {
     'brisanje starih cacheva mora poštedjeti cache modela');
 });
 
+test('slike likova su spremljene offline čim se aplikacija instalira', async () => {
+  const n = await page.evaluate(async () => {
+    const list = await (await fetch('m3d/fig/index.json')).json();
+    let have = 0;
+    for (const name of list.files) {
+      for (const c of await caches.keys()) {
+        if (await (await caches.open(c)).match(new URL('m3d/fig/' + name + '.webp', location.href).href)) { have++; break; }
+      }
+    }
+    return { have, total: list.files.length };
+  });
+  assert.equal(n.have, n.total, `spremljeno ${n.have} od ${n.total} slika`);
+});
+
+test('bez mreže se lik vježbe i dalje vidi', async () => {
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.locator('[data-a="tab"][data-k="exercises"]').click();
+  const search = page.locator('.search input').first();
+  await search.waitFor();
+  await search.fill('Squat (Barbell)');
+  await page.locator('[data-a="quickMax"]').first().click();
+  await page.locator('[data-a="openExFromSheet"]').click();
+  const img = page.locator('img.bdfig').first();
+  await img.waitFor();
+  assert.equal(await img.evaluate(e => e.complete && e.naturalWidth > 0), true, 'slika se nije učitala');
+  await ctx.setOffline(false);
+});
+
 test('nema neuhvaćenih iznimaka', () => {
   assert.deepEqual(errors, []);
 });

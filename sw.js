@@ -5,8 +5,26 @@ const CACHE = 'dk-2026.12.12';
 const M3D = 'dk-m3d-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
+/* Slike likova vježbi: male, nepromjenjive, a trebaju i offline.
+   Spremaju se u cache modela, pa ih nova verzija aplikacije ne baca. */
+async function cacheFigures() {
+  const cache = await caches.open(M3D);
+  const res = await fetch('m3d/fig/index.json');
+  if (!res.ok) return;
+  await cache.put('m3d/fig/index.json', res.clone());
+  const list = await res.json();
+  await Promise.all(list.files.map(async name => {
+    const url = 'm3d/fig/' + name + '.webp';
+    if (await cache.match(url)) return;
+    try { const r = await fetch(url); if (r.ok) await cache.put(url, r); } catch (e) {}
+  }));
+}
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(SHELL))
+    .then(() => cacheFigures().catch(() => {}))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

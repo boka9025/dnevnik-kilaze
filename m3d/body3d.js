@@ -164,6 +164,13 @@ function buildScene(stage, primary, secondary) {
   return { scene, renderer, camera, controls, root, meshes, bones, mats, radius, w, h };
 }
 
+/* Stranu odlučuje prvi, glavni mišić vježbe: kod čučnja su kvadricepsi
+   važniji od gluteusa, pa prikaz počinje sprijeda. */
+function startView(primary, secondary) {
+  const k = (primary.length ? primary : secondary)[0];
+  return k && BACK.has(k) ? 'back' : 'front';
+}
+
 function viewDir(view) {
   if (view === 'back') return new THREE.Vector3(0, 0, -1);
   if (view === 'side') return new THREE.Vector3(1, 0, 0);
@@ -432,8 +439,7 @@ export async function open(opts = {}) {
   buildLabels();
   setupPick();
 
-  const startBack = primary.some(k => BACK.has(k)) || (!primary.length && secondary.some(k => BACK.has(k)));
-  setView(startBack ? 'back' : 'front', false);
+  setView(startView(primary, secondary), false);
 
   const gb = el('button', null, L('Prozirni ostali', 'Ghost others'));
   gb.dataset.act = 'ghost';
@@ -447,8 +453,10 @@ export async function open(opts = {}) {
   bar.appendChild(bb);
   S.ui.bonesBtn = bb;
 
-  setGhost([...primary, ...secondary].some(k => DEEP.has(k)));
-  setBones(false);
+  /* Zadano: ostali mišići prozirni i kostur vidljiv, kao na slikama
+     koje zamjenjuju 2D lik. Korisnik oboje može isključiti. */
+  setGhost(true);
+  setBones(true);
 
   const onKey = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
@@ -471,6 +479,36 @@ export async function open(opts = {}) {
   });
 
   return S;
+}
+
+/* Snimka lika za popis vježbi: ista scena, bez sučelja.
+   Vraća data URL. Koristi je tools/m3d/render_figs.mjs pri pripremi slika. */
+export async function snapshot({ primary = [], secondary = [], view, w = 420, h = 560, type = 'image/webp', quality = 0.82 } = {}) {
+  await loadModel();
+  const box = document.createElement('div');
+  box.style.cssText = `position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px`;
+  document.body.appendChild(box);
+  const prev = S;
+  try {
+    const built = buildScene(box, primary, secondary);
+    if (!built) return null;
+    S = Object.assign({ ui: { viewBtns: [] }, frames: 0, tween: null }, built);
+    setGhost(true);
+    setBones(true);
+    const v = view || startView(primary, secondary);
+    setView(v, false);
+    S.renderer.render(S.scene, S.camera);
+    const url = S.renderer.domElement.toDataURL(type, quality);
+    S.controls.dispose();
+    for (const m of S.meshes) m.geometry.dispose();
+    for (const k of Object.keys(S.mats)) S.mats[k].dispose();
+    S.renderer.dispose();
+    S.renderer.forceContextLoss?.();
+    return url;
+  } finally {
+    box.remove();
+    S = prev;
+  }
 }
 
 export function close() {

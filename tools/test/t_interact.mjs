@@ -110,30 +110,32 @@ test('klik na oznaku fokusira taj mišić', async () => {
   assert.ok(Math.hypot(c.target[0], c.target[1], c.target[2]) > 0.02, 'cilj je ostao u središtu');
 });
 
-test('duboki mišić sam uključi prozirnost ostalih', async () => {
+test('prozirnost ostalih i kostur su uključeni čim se prikaz otvori', async () => {
+  await open({ title: 'Bench Press', primary: ['pect'], secondary: ['triceps'], lang: 'hr', names });
+  assert.equal(await page.evaluate(() => window.B3.__test.ghost()), true, 'prozirnost');
+  assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), true, 'kostur');
+  assert.equal(await page.locator('#b3d [data-act="ghost"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#b3d [data-act="bones"]').getAttribute('aria-pressed'), 'true');
+});
+
+test('isto vrijedi i za vježbu s dubokim mišićem', async () => {
   await open({ title: 'Hip Abduction', primary: ['glutmed', 'glutmax'], secondary: ['piri'], lang: 'hr', names });
   assert.equal(await page.evaluate(() => window.B3.__test.ghost()), true);
-  assert.equal(await page.locator('#b3d [data-act="ghost"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), true);
 });
 
-test('površinska vježba ne uključuje prozirnost', async () => {
-  await open({ title: 'Bench Press', primary: ['pect'], secondary: ['triceps'], lang: 'hr', names });
+test('gumb Prozirni ostali isključuje i vraća prozirnost', async () => {
+  await page.locator('#b3d [data-act="ghost"]').click();
   assert.equal(await page.evaluate(() => window.B3.__test.ghost()), false);
-});
-
-test('gumb Prozirni ostali uključuje i isključuje prozirnost', async () => {
   await page.locator('#b3d [data-act="ghost"]').click();
   assert.equal(await page.evaluate(() => window.B3.__test.ghost()), true);
-  await page.locator('#b3d [data-act="ghost"]').click();
-  assert.equal(await page.evaluate(() => window.B3.__test.ghost()), false);
 });
 
-test('gumb Kostur prikazuje i skriva kosti', async () => {
+test('gumb Kostur skriva i vraća kosti', async () => {
+  await page.locator('#b3d [data-act="bones"]').click();
   assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), false);
   await page.locator('#b3d [data-act="bones"]').click();
   assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), true);
-  await page.locator('#b3d [data-act="bones"]').click();
-  assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), false);
 });
 
 test('crte od oznaka do mišića nisu odrezane', async () => {
