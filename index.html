@@ -303,7 +303,7 @@ const mus=m=>EN()?(MUS_EN[m]||m):m;
 const eq=m=>EN()?(EQ_EN[m]||m):m;
 const TYPES={w:['Kilaža × ponavljanja','Weight × reps'],bw:['Vlastita težina (+ dodatni kg)','Bodyweight (+ added kg)'],t:['Vrijeme (sekunde)','Duration (seconds)']};
 const typeLbl=t=>L(TYPES[t][0],TYPES[t][1]);
-const MK={chest:['Prsa','Chest'],delts:['Prednje rame','Front delts'],rdelt:['Stražnje rame','Rear delts'],biceps:['Biceps','Biceps'],triceps:['Triceps','Triceps'],forearms:['Podlaktice','Forearms'],abs:['Trbušni','Abs'],obliques:['Kosi trbušni','Obliques'],quads:['Kvadricepsi','Quads'],hams:['Stražnja loža','Hamstrings'],glutes:['Gluteus','Glutes'],calves:['Listovi','Calves'],traps:['Trapezi','Traps'],rhomboids:['Romboidi','Rhomboids'],lats:['Latissimus','Lats'],lowback:['Donja leđa','Lower back']};
+const MK={chest:['Prsa','Chest'],delts:['Prednje rame','Front delts'],delt_lat:['Bočno rame','Side delts'],rdelt:['Stražnje rame','Rear delts'],biceps:['Biceps','Biceps'],triceps:['Triceps','Triceps'],forearms:['Podlaktice','Forearms'],abs:['Trbušni','Abs'],obliques:['Kosi trbušni','Obliques'],quads:['Kvadricepsi','Quads'],hams:['Stražnja loža','Hamstrings'],glutes:['Gluteus','Glutes'],calves:['Listovi','Calves'],traps:['Trapezi','Traps'],rhomboids:['Romboidi','Rhomboids'],lats:['Latissimus','Lats'],lowback:['Donja leđa','Lower back']};
 const GROUP_MK={'Prsa':['chest'],'Leđa':['lats','traps'],'Ramena':['delts'],'Biceps':['biceps'],'Triceps':['triceps'],'Noge':['quads','hams'],'Gluteus':['glutes'],'Listovi':['calves'],'Trbuh':['abs'],'Podlaktice':['forearms'],'Cijelo tijelo':['quads','glutes','lats','delts']};
 /* id | hr | en | group | equipment | type | primary | secondary */
 const EX_RAW=`bench|Bench press (šipka)|Bench Press (Barbell)|Prsa|Šipka|w|chest|delts,triceps
@@ -332,9 +332,9 @@ ohp|Vojnički potisak (šipka)|Overhead Press (Barbell)|Ramena|Šipka|w|delts|tr
 db_press|Potisak bučicama iznad glave|Shoulder Press (Dumbbell)|Ramena|Bučice|w|delts|triceps
 machine_sp|Potisak za ramena (sprava)|Shoulder Press (Machine)|Ramena|Sprava|w|delts|triceps,traps
 iso_sp|Jednoručni potisak za ramena (Hammer Strength)|Iso-Lateral Shoulder Press (Hammer Strength)|Ramena|Sprava|w|delts|triceps,traps
-arnold|Arnold potisak|Arnold Press (Dumbbell)|Ramena|Bučice|w|delts|triceps
-lat_raise|Odručenje bučicama|Lateral Raise (Dumbbell)|Ramena|Bučice|w|delts|traps
-cable_lat|Odručenje na sajli|Lateral Raise (Cable)|Ramena|Sajla|w|delts|traps
+arnold|Arnold potisak|Arnold Press (Dumbbell)|Ramena|Bučice|w|delts,delt_lat|triceps
+lat_raise|Odručenje bučicama|Lateral Raise (Dumbbell)|Ramena|Bučice|w|delt_lat|delts,traps
+cable_lat|Odručenje na sajli|Lateral Raise (Cable)|Ramena|Sajla|w|delt_lat|delts,traps
 front_raise|Prednje podizanje bučica|Front Raise (Dumbbell)|Ramena|Bučice|w|delts|chest
 face_pull|Face pull|Face Pull (Cable)|Ramena|Sajla|w|rdelt,traps|biceps
 rear_delt|Stražnje rame (sprava)|Rear Delt Machine (Reverse Fly)|Ramena|Sprava|w|rdelt|traps
@@ -490,6 +490,7 @@ function filterEx(q,muscle,pri){
 const BODY=[
   [null,'e',24,7.5,5.2,5.6],[null,'r',21.6,12,4.8,4],[null,'r',17,48,14,4.5],
   ['delts','e',13.6,21.5,4.9,4.5],['delts','e',34.4,21.5,4.9,4.5],
+  ['delt_lat','e',11.2,22.4,2.6,3.4],['delt_lat','e',36.8,22.4,2.6,3.4],
   ['chest','e',19.3,24.8,5.4,4.5],['chest','e',28.7,24.8,5.4,4.5],
   ['biceps','e',10.6,31.6,2.9,6],['biceps','e',37.4,31.6,2.9,6],
   ['forearms','e',8.6,44,2.5,6.4],['forearms','e',39.4,44,2.5,6.4],
