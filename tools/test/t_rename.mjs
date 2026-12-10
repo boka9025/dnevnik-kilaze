@@ -1,4 +1,4 @@
-// Preimenovanje vježbe unutar aplikacije: naziv se mijenja, id i podaci ostaju.
+// Uređivanje naziva vježbe unutar aplikacije: naziv se mijenja, id i podaci ostaju.
 // Pokretanje: node tools/test/t_rename.mjs
 import assert from 'node:assert/strict';
 import { serve, browser, runner, ROOT } from './server.mjs';
@@ -33,24 +33,24 @@ async function openEx(name) {
   await search.fill(name);
   await page.locator('[data-a="quickMax"]').first().click();
   await page.locator('[data-a="openExFromSheet"]').click();
-  await page.waitForSelector('[data-a="renEx"]');
+  await page.waitForSelector('[data-a="edEx"]');
 }
 
 async function rename(hr, en) {
-  await page.locator('[data-a="renEx"]').click();
-  await page.waitForSelector('#rnHr');
-  await page.locator('#rnHr').fill(hr);
-  await page.locator('#rnEn').fill(en);
-  await page.locator('form[data-form="ren"] button[type="submit"]').click();
-  await page.waitForSelector('#rnHr', { state: 'detached' });
+  await page.locator('[data-a="edEx"]').click();
+  await page.waitForSelector('#edHr');
+  await page.locator('#edHr').fill(hr);
+  await page.locator('#edEn').fill(en);
+  await page.locator('form[data-form="edEx"] button[type="submit"]').click();
+  await page.waitForSelector('#edHr', { state: 'detached' });
 }
 
 const stateNames = () => page.evaluate(() =>
   JSON.parse(localStorage.getItem('dnevnik-kilaze-v1')).names || {});
 
-test('detalj vježbe ima gumb za preimenovanje', async () => {
+test('detalj vježbe ima gumb za uređivanje', async () => {
   await openEx('Pec deck');
-  assert.equal(await page.locator('[data-a="renEx"]').count(), 1);
+  assert.equal(await page.locator('[data-a="edEx"]').count(), 1);
 });
 
 test('novi naziv se vidi u naslovu vježbe', async () => {
@@ -111,10 +111,10 @@ test('engleski naziv se vidi kad je sučelje na engleskom', async () => {
 
 test('gumb vraća izvorni naziv', async () => {
   await openEx('Technogym');
-  await page.locator('[data-a="renEx"]').click();
-  await page.waitForSelector('[data-a="renReset"]');
-  await page.locator('[data-a="renReset"]').click();
-  await page.waitForSelector('#rnHr', { state: 'detached' });
+  await page.locator('[data-a="edEx"]').click();
+  await page.waitForSelector('[data-a="edReset"]');
+  await page.locator('[data-a="edReset"]').click();
+  await page.waitForSelector('#edHr', { state: 'detached' });
   assert.deepEqual(await stateNames(), {});
   await page.locator('[data-a="tab"][data-k="exercises"]').click();
   const search = page.locator('.search input').first();
@@ -135,14 +135,14 @@ test('vlastita vježba se preimenuje u samom zapisu', async () => {
 
 test('prazan naziv se ne sprema', async () => {
   await openEx('Veslanje za gornja leđa');
-  await page.locator('[data-a="renEx"]').click();
-  await page.waitForSelector('#rnHr');
-  await page.locator('#rnHr').fill('');
-  await page.locator('#rnEn').fill('');
-  await page.locator('form[data-form="ren"] button[type="submit"]').click();
+  await page.locator('[data-a="edEx"]').click();
+  await page.waitForSelector('#edHr');
+  await page.locator('#edHr').fill('');
+  await page.locator('#edEn').fill('');
+  await page.locator('form[data-form="edEx"] button[type="submit"]').click();
   await page.waitForTimeout(150);
-  assert.equal(await page.locator('#rnHr').count(), 1, 'obrazac ostaje otvoren');
-  await page.locator('form[data-form="ren"] [data-a="closeSheet"]').click();
+  assert.equal(await page.locator('#edHr').count(), 1, 'obrazac ostaje otvoren');
+  await page.locator('form[data-form="edEx"] [data-a="closeSheet"]').click();
 });
 
 test('nema neuhvaćenih iznimaka', () => {

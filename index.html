@@ -77,6 +77,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .list{background:var(--surface);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
 .row:first-child{border-top:0}
+.rowx{display:flex;align-items:center;border-top:1px solid var(--line)}
+.rowx:first-child{border-top:0}
+.rowx .row{width:auto;flex:1;min-width:0;padding-right:4px}
+.rowx .rowpen{width:46px;height:46px;flex:none;margin-right:2px}
 .row .grow{flex:1;min-width:0}
 .row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .s{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -276,7 +280,7 @@ textarea.inp.note{min-height:64px;font-size:16px;font-family:inherit;resize:vert
 <div id="toast" role="status" hidden></div>
 
 <script>
-const APP_VERSION="2026.12.15";
+const APP_VERSION="2026.12.16";
 (function(){
 "use strict";
 
@@ -292,6 +296,7 @@ if(!Array.isArray(S.meas))S.meas=[];
 if(!Array.isArray(S.maxes))S.maxes=[];
 /* vlastiti nazivi vježbi: exId -> {hr, en}; ne diraju id, pa treninzi i maksimumi ostaju vezani */
 if(!S.names||typeof S.names!=='object'||Array.isArray(S.names))S.names={};
+if(!S.musc||typeof S.musc!=='object'||Array.isArray(S.musc))S.musc={};
 function migrateBw(){if(Array.isArray(S.bw)&&S.bw.length){S.bw.forEach(b=>{if(b&&b.d&&typeof b.kg==='number'&&!S.meas.some(e=>e.d===b.d))S.meas.push({id:'m'+b.d.toString(36),d:b.d,v:{weight:b.kg}});});S.bw=[];return true;}return false;}
 if(migrateBw()){S.metaAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 /* Zapamti kad je uređaj dobio ovu verziju, da se u Profilu vidi
@@ -497,7 +502,7 @@ if(dropSamples())lsSave();
 /* ---------- cloud sync (db capability) ---------- */
 let col=null, metaT=null, actT=null;
 const clone=o=>JSON.parse(JSON.stringify(o));
-function metaDoc(){return clone({routines:S.routines,custom:S.custom,names:S.names,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes,deleted:S.deleted.slice(-400),seeded:S.seeded,metaAt:S.metaAt});}
+function metaDoc(){return clone({routines:S.routines,custom:S.custom,names:S.names,musc:S.musc,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes,deleted:S.deleted.slice(-400),seeded:S.seeded,metaAt:S.metaAt});}
 function onDbErr(){ui.sync='error';renderSyncLine();}
 function okSync(){if(ui.sync!=='cloud'){ui.sync='cloud';renderSyncLine();}}
 function touchMeta(){exInvalidate();S.metaAt=Date.now();lsSave();clearTimeout(metaT);metaT=setTimeout(()=>{if(col)col.doc('meta').set(metaDoc()).then(okSync,onDbErr);},700);}
@@ -549,9 +554,15 @@ function exInvalidate(){EXL=null;}
 function allEx(){
   if(EXL)return EXL;
   EXL=BASE_EX.concat(S.custom).map(e=>{
-    const o=S.names[e.id];if(!o)return e;
+    const o=S.names[e.id],mm=S.musc[e.id];
+    const own=mm&&Array.isArray(mm.p3)&&mm.p3.length;
+    if(!o&&!own)return e;
     const r=Object.assign({},e);
-    if(o.hr)r.name=o.hr;if(o.en)r.en=o.en;r.renamed=true;
+    if(o){if(o.hr)r.name=o.hr;if(o.en)r.en=o.en;r.renamed=true;}
+    /* Vlastiti mišići: rade za svaku vježbu, i ugrađenu. Lik se tada crta
+       kao 2D SVG, jer unaprijed izrenderana slika pokazuje izvorne mišiće. */
+    if(own){r.p3=mm.p3.slice();r.s3=(mm.s3||[]).slice();
+      r.p=to2D(r.p3);r.s=to2D(r.s3).filter(k=>!r.p.includes(k));r.mod=true;}
     return r;});
   return EXL;
 }
@@ -833,14 +844,17 @@ async function open3d(ex){
    i prozirni ostali). Ako je za vježbu nema, vrati se na 2D lik. */
 /* Vlastita vježba s odabranim mišićima: slike za tu kombinaciju nema unaprijed
    izrenderane, pa se crta 2D lik, koji prikaže točno te mišiće. */
-const ownMus=ex=>!!(ex.p3&&ex.p3.length)||!!(ex.p&&ex.p.length&&!EX3D[ex.id]);
+const ownMus=ex=>!!ex.mod||!!(ex.p3&&ex.p3.length)||!!(ex.p&&ex.p.length&&!EX3D[ex.id]);
+/* Slika iz 3D modela vrijedi samo dok su mišići izvorni; za vlastiti
+   odabir se crta 2D lik, koji prikazuje točno te mišiće. */
+const figKey=ex=>ownMus(ex)?null:(FIG[ex.id]||FIGG[ex.muscle]);
 function figSrc(ex){
-  const f=FIG[ex.id]||(ownMus(ex)?null:FIGG[ex.muscle]);
+  const f=figKey(ex);
   return f?'m3d/fig/'+f+'.webp':null;
 }
 /* Koja se strana tijela vidi na slici vježbe. */
 function figSide(ex){
-  const f=FIG[ex.id]||(ownMus(ex)?null:FIGG[ex.muscle]);
+  const f=figKey(ex);
   if(!f)return null;
   return FIGB.has(f)?L('Pogled straga','Back view'):L('Pogled sprijeda','Front view');
 }
@@ -992,7 +1006,8 @@ const I={
   up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
   cube:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5v10"/></svg>',
   tape:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="11" r="6.5"/><circle cx="9.5" cy="11" r="2"/><path d="M9.5 17.5H21v-4h-3M14 17.5v-2M17.5 17.5v-2"/></svg>',
-  play:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>'
+  play:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>',
+  pencil:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14.5 5.5 18.5 9.5"/></svg>'
 };
 
 /* ---------- toast / sound / wake lock ---------- */
@@ -1180,7 +1195,7 @@ function vExercises(){
   let h=`<header class="top g"><h1>${L('Vježbe','Exercises')}</h1><button class="linkbtn" data-a="newEx">+ ${L('Nova','New')}</button></header><div class="content g">`;
   h+=`<div class="search"><span>${I.search}</span><input class="inp" id="exq" data-f="exq" type="search" placeholder="${L('Traži vježbu (HR ili EN)','Search exercises')}" value="${esc(ui.exq)}" autocomplete="off"></div>`;
   h+=`<div class="chips">${['','__mine',...MUSCLES].map(m=>`<button class="fchip" data-a="exMuscle" data-m="${esc(m)}" aria-pressed="${ui.exMuscle===m}">${m==='__mine'?L('Moje','Mine'):m?esc(mus(m)):L('Sve','All')}</button>`).join('')}</div>
-  <div class="sync">${L('Dodirni vježbu da upišeš trenutni maksimum.','Tap an exercise to log your current max.')}</div>`;
+  <div class="sync">${L('Dodirni vježbu da upišeš trenutni maksimum, olovku da urediš naziv i mišiće.','Tap an exercise to log your current max, the pencil to edit its name and muscles.')}</div>`;
   h+=`<div class="list" id="exList">${exListRows()}</div></div>`;
   return h;
 }
@@ -1191,7 +1206,8 @@ function exListRows(){
   const {list,u}=filterEx(ui.exq,ui.exMuscle);
   if(!list.length)return `<div class="empty">${L('Nema vježbe s tim imenom. Dodaj je preko „+ Nova”.','No exercise with that name. Add it with “+ New”.')}</div>`;
   return list.map(e=>{const b=bestSet(e.id);
-    return exRow(e,u,'quickMax')+(b?`<span style="text-align:right;flex:none"><b class="num" style="font:600 18px/1.1 var(--display);white-space:nowrap">${esc(setStr(b,e.type,true))}</b><div class="sync" style="font-size:11px">${L('maks.','max')}</div></span>`:`<span class="muted" style="font-size:13px;flex:none">+ ${L('maks.','max')}</span>`)+'</button>';}).join('');
+    return `<div class="rowx">`+exRow(e,u,'quickMax')+(b?`<span style="text-align:right;flex:none"><b class="num" style="font:600 18px/1.1 var(--display);white-space:nowrap">${esc(setStr(b,e.type,true))}</b><div class="sync" style="font-size:11px">${L('maks.','max')}</div></span>`:`<span class="muted" style="font-size:13px;flex:none">+ ${L('maks.','max')}</span>`)
+      +`</button><button class="iconbtn rowpen" data-a="edEx" data-id="${e.id}" aria-label="${L('Uredi naziv i mišiće','Edit name and muscles')}" title="${L('Uredi naziv i mišiće','Edit name and muscles')}">${I.pencil}</button></div>`;}).join('');
 }
 function vExercise(id){
   const ex=exById(id);const b=bests(id,allData(id));const t=ex.type;const m=exMus(ex);
@@ -1211,8 +1227,7 @@ function vExercise(id){
     <div class="muted" style="font-size:12px">${esc(figSide(ex)||L('Lijevo sprijeda, desno straga','Left: front, right: back'))}</div></div></div>`;
   h+=`<button class="btn block" type="button" data-a="open3d" data-id="${id}" style="display:flex;align-items:center;justify-content:center;gap:8px">${I.cube||''}${L('Pogledaj mišiće u 3D','See the muscles in 3D')}</button>`;
   h+=`<button class="btn primary block" data-a="quickMax" data-id="${id}">+ ${L('Upiši trenutni maksimum','Log current max')}</button>`;
-  h+=`<button class="btn block" data-a="renEx" data-id="${id}">${L('Preimenuj vježbu','Rename exercise')}</button>`;
-  if(S.custom.some(c=>c.id===id))h+=`<button class="btn block" data-a="edEx" data-id="${id}">${L('Uredi skupinu, opremu i mišiće','Edit group, equipment and muscles')}</button>`;
+  h+=`<button class="btn block" data-a="edEx" data-id="${id}" style="display:flex;align-items:center;justify-content:center;gap:8px">${I.pencil}${L('Uredi naziv i mišiće','Edit name and muscles')}</button>`;
   h+=`<div class="tiles">`;
   if(t==='w')h+=tile(L('Procijenjeni 1RM','Estimated 1RM'),b.e1rm?fmt(Math.round(b.e1rm*2)/2)+' kg':'–',L('Epley formula','Epley formula'))+tile(L('Najveća kilaža','Heaviest weight'),b.maxKg?fmt(b.maxKg)+' kg':'–','')+tile(L('Najbolji set (volumen)','Best set volume'),b.vol?fmtInt(b.vol)+' kg':'–',L('kg × pon.','kg × reps'))+tile(L('Treninga','Workouts'),b.sessions,last);
   else if(t==='bw')h+=tile(L('Najviše ponavljanja','Most reps'),b.reps||'–','')+tile(L('Najveći dodatni teret','Most added weight'),b.maxKg?'+'+fmt(b.maxKg)+' kg':'–','')+tile(L('Setova ukupno','Total sets'),b.sets,'')+tile(L('Treninga','Workouts'),b.sessions,last);
@@ -1485,23 +1500,18 @@ function renderSheet(){
       ${musPick(s)}
       <button class="btn primary block" type="submit">${L('Spremi vježbu','Save exercise')}</button><button class="btn block" type="button" data-a="${s.back?'backToPicker':'closeSheet'}">${cancel}</button></form>`;
   }else if(s.type==='edEx'){
-    const cu=S.custom.find(c=>c.id===s.exId)||{};
+    /* Jedan obrazac za svaku vježbu: naziv, mišići, a za vlastite i skupina i oprema. */
+    const ex=exById(s.exId);const cu=S.custom.find(c=>c.id===s.exId);
+    const o=S.names[s.exId]||{};const mm=S.musc[s.exId];
     h+=`<div class="sh-h"><h3>${L('Uredi vježbu','Edit exercise')}</h3></div><form class="sh-body" data-form="edEx">
-      <div class="sync" style="margin-bottom:10px">${esc(exName(cu))} · ${L('naziv mijenjaš preko „Preimenuj vježbu”','change the name under “Rename exercise”')}</div>
-      <div class="field"><label for="edMuscle">${L('Mišićna skupina','Muscle group')}</label><select class="inp" id="edMuscle">${MUSCLES.map(m=>`<option value="${m}"${m===cu.muscle?' selected':''}>${esc(mus(m))}</option>`).join('')}</select></div>
-      <div class="field"><label for="edEquip">${L('Oprema','Equipment')}</label><select class="inp" id="edEquip">${EQUIP.map(m=>`<option value="${m}"${m===cu.equip?' selected':''}>${esc(eq(m))}</option>`).join('')}</select></div>
+      <div class="field"><label for="edHr">${L('Hrvatski naziv','Croatian name')}</label><input class="inp" id="edHr" value="${esc(ex.name||'')}" autocomplete="off"></div>
+      <div class="field"><label for="edEn">${L('Engleski naziv','English name')}</label><input class="inp" id="edEn" value="${esc(ex.en||'')}" autocomplete="off"></div>
+      ${cu?`<div class="field"><label for="edMuscle">${L('Mišićna skupina','Muscle group')}</label><select class="inp" id="edMuscle">${MUSCLES.map(m=>`<option value="${m}"${m===cu.muscle?' selected':''}>${esc(mus(m))}</option>`).join('')}</select></div>
+      <div class="field"><label for="edEquip">${L('Oprema','Equipment')}</label><select class="inp" id="edEquip">${EQUIP.map(m=>`<option value="${m}"${m===cu.equip?' selected':''}>${esc(eq(m))}</option>`).join('')}</select></div>`:''}
       ${musPick(s)}
+      <div class="sync" style="margin-bottom:10px">${L('Treninzi, maksimumi i rutine ostaju vezani na ovu vježbu.','Workouts, maxes and routines stay linked to this exercise.')}</div>
       <button class="btn primary block" type="submit">${L('Spremi','Save')}</button>
-      ${(s.p3||[]).length?`<button class="btn block" type="button" data-a="edMusClear">${L('Vrati tipične mišiće skupine','Use the group’s typical muscles')}</button>`:''}
-      <button class="btn block" type="button" data-a="closeSheet">${cancel}</button></form>`;
-  }else if(s.type==='ren'){
-    const ex=exById(s.exId);const o=S.names[s.exId]||{};
-    h+=`<div class="sh-h"><h3>${L('Preimenuj vježbu','Rename exercise')}</h3></div><form class="sh-body" data-form="ren">
-      <div class="field"><label for="rnHr">${L('Hrvatski naziv','Croatian name')}</label><input class="inp" id="rnHr" value="${esc(ex.name||'')}" autocomplete="off"></div>
-      <div class="field"><label for="rnEn">${L('Engleski naziv','English name')}</label><input class="inp" id="rnEn" value="${esc(ex.en||'')}" autocomplete="off"></div>
-      <div class="sync" style="margin-bottom:10px">${L('Mijenja se samo naziv. Treninzi, maksimumi i rutine ostaju vezani na ovu vježbu.','Only the name changes. Workouts, maxes and routines stay linked to this exercise.')}</div>
-      <button class="btn primary block" type="submit">${L('Spremi naziv','Save name')}</button>
-      ${(o.hr||o.en)?`<button class="btn block" type="button" data-a="renReset" data-id="${esc(s.exId)}">${L('Vrati izvorni naziv','Restore original name')}</button>`:''}
+      ${(o.hr||o.en||mm)?`<button class="btn block" type="button" data-a="edReset" data-id="${esc(s.exId)}">${L('Vrati izvorni naziv i mišiće','Restore original name and muscles')}</button>`:''}
       <button class="btn block" type="button" data-a="closeSheet">${cancel}</button></form>`;
   }else if(s.type==='rest'){
     const opts=[0,30,45,60,75,90,105,120,150,180,240,300];const cur=s.i==null?S.settings.rest:S.active.exercises[s.i].rest;
@@ -1627,7 +1637,7 @@ function checkSet(i,j){
 }
 function lastBackupTxt(){const t=S.settings.lastBackup;return t?' · '+L('zadnji backup ','last backup ')+F.dy.format(t):' · '+L('backup još nije napravljen','no backup yet');}
 function exportData(){
-  const data=JSON.stringify({app:'dnevnik-kilaze',version:1,exportedAt:new Date().toISOString(),routines:S.routines,workouts:S.workouts,custom:S.custom,names:S.names,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes},null,1);
+  const data=JSON.stringify({app:'dnevnik-kilaze',version:1,exportedAt:new Date().toISOString(),routines:S.routines,workouts:S.workouts,custom:S.custom,names:S.names,musc:S.musc,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes},null,1);
   const fname='dnevnik-kilaze-'+new Date().toISOString().slice(0,10)+'.json';
   const done=()=>{S.settings.lastBackup=Date.now();lsSave();renderMain();};
   (async()=>{
@@ -1647,6 +1657,7 @@ function importData(txt){
   S.workouts.sort((a,b)=>b.start-a.start);
   if(Array.isArray(d.custom))d.custom.forEach(c=>{if(c&&c.id&&!S.custom.some(x=>x.id===c.id))S.custom.push(c);});
   if(d.names&&typeof d.names==='object'&&!Array.isArray(d.names))Object.keys(d.names).forEach(k=>{const o=d.names[k];if(o&&!S.names[k])S.names[k]={hr:o.hr||'',en:o.en||''};});
+  if(d.musc&&typeof d.musc==='object'&&!Array.isArray(d.musc))Object.keys(d.musc).forEach(k=>{const o=d.musc[k];if(o&&Array.isArray(o.p3)&&o.p3.length&&!S.musc[k])S.musc[k]={p3:o.p3.filter(x=>M3K[x]),s3:(Array.isArray(o.s3)?o.s3:[]).filter(x=>M3K[x])};});
   if(Array.isArray(d.routines))d.routines.forEach(r=>{if(r&&r.id&&!S.routines.some(x=>x.id===r.id))S.routines.push(r);});
   if(Array.isArray(d.bw))d.bw.forEach(b=>{if(b&&b.d&&!S.bw.some(x=>x.d===b.d))S.bw.push(b);});migrateBw();
   if(Array.isArray(d.maxes))d.maxes.forEach(m=>{if(m&&m.id&&m.exId&&!S.maxes.some(x=>x.id===m.id))S.maxes.push(m);});
@@ -1801,13 +1812,15 @@ const A={
   quickMax(el){openSheet({type:'max',exId:el.dataset.id});setTimeout(()=>{const i=$('#mxKg')||$('#mxR');i&&i.focus();},60);},
   maxFeel(el){const on=el.getAttribute('aria-pressed')==='true';el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));if(!on)el.setAttribute('aria-pressed','true');},
   maxEdit(el){const m=S.maxes.find(x=>x.id===el.dataset.id);if(m)openSheet({type:'max',exId:m.exId,editId:m.id});},
-  /* Uređivanje vlastite vježbe: skupina, oprema i mišići. Naziv ide preko renEx,
-     a način bilježenja se ne mijenja, da upisani setovi ostanu čitljivi. */
-  edEx(el){const id=el.dataset.id,cu=S.custom.find(c=>c.id===id);if(!cu)return;
-    openSheet({type:'edEx',exId:id,p3:(cu.p3||[]).slice(),s3:(cu.s3||[]).slice()});},
-  edMusClear(){const s=ui.sheet;if(!s)return;s.p3=[];s.s3=[];renderSheet();},
-  renEx(el){openSheet({type:'ren',exId:el.dataset.id});setTimeout(()=>{const i=$('#rnHr');i&&i.focus();},60);},
-  renReset(el){const id=el.dataset.id;delete S.names[id];touchMeta();closeSheet();render();toast(L('Vraćen izvorni naziv.','Original name restored.'));},
+  /* Olovka: naziv i zahvaćeni mišići, za svaku vježbu. Birač se otvori s
+     mišićima koji za nju trenutno vrijede, pa ih samo dotjeraš. */
+  edEx(el){const id=el.dataset.id,ex=exById(id),m=mus3d(ex);
+    openSheet({type:'edEx',exId:id,p3:m.p.slice(),s3:m.s.slice()});
+    setTimeout(()=>{const i=$('#edHr');i&&i.focus();},60);},
+  edReset(el){const id=el.dataset.id;delete S.names[id];delete S.musc[id];
+    const cu=S.custom.find(c=>c.id===id);
+    if(cu){delete cu.p3;delete cu.s3;delete cu.p;delete cu.s;}
+    touchMeta();closeSheet();render();toast(L('Vraćeno izvorno.','Original restored.'));},
   maxDel(el){const id=el.dataset.id;S.maxes=S.maxes.filter(x=>x.id!==id);touchMeta();closeSheet();render();toast(L('Unos obrisan.','Entry deleted.'));},
   openExFromSheet(el){closeSheet();ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
   sheetAct(el){const a=ui.sheet&&ui.sheet.actions[+el.dataset.i];if(a&&a.fn)a.fn();}
@@ -1843,19 +1856,25 @@ document.addEventListener('submit',ev=>{const form=ev.target;ev.preventDefault()
     const i=S.maxes.findIndex(x=>x.id===rec.id);if(i>=0)S.maxes[i]=rec;else S.maxes.push(rec);touchMeta();closeSheet();render();
     const better=t==='w'?e1rm(kg,rp)>prior.e1rm+0.01||kg>prior.maxKg:rp>prior.reps;
     toast(prior.sets&&better?L('Novi rekord: ','New record: ')+setStr(rec,t):L('Maksimum spremljen: ','Max saved: ')+setStr(rec,t));}
-  else if(form.dataset.form==='ren'){const id=ui.sheet.exId;const org=exOrig(id)||{};
-    const hr=$('#rnHr').value.trim().slice(0,80),en=$('#rnEn').value.trim().slice(0,80);
-    if(!hr&&!en){toast(L('Upiši naziv vježbe.','Enter a name.'));return;}
+  else if(form.dataset.form==='edEx'){const id=ui.sheet.exId;const org=exOrig(id)||{};
     const cu=S.custom.find(c=>c.id===id);
-    if(cu){cu.name=hr||en;if(en)cu.en=en;else delete cu.en;delete S.names[id];}
-    else{const o={};if(hr&&hr!==org.name)o.hr=hr;if(en&&en!==org.en)o.en=en;
-      if(o.hr||o.en)S.names[id]=o;else delete S.names[id];}
-    touchMeta();closeSheet();render();toast(L('Naziv spremljen.','Name saved.'));}
-  else if(form.dataset.form==='edEx'){const cu=S.custom.find(c=>c.id===ui.sheet.exId);if(!cu){closeSheet();return;}
-    cu.muscle=$('#edMuscle').value;cu.equip=$('#edEquip').value;
+    const hr=$('#edHr').value.trim().slice(0,80),en=$('#edEn').value.trim().slice(0,80);
+    if(!hr&&!en){toast(L('Upiši naziv vježbe.','Enter a name.'));return;}
+    const grp=$('#edMuscle'),eqp=$('#edEquip');
+    /* Izvorni mišići za ovu vježbu, bez ikakvog vlastitog odabira. */
+    const plain=Object.assign({},cu||org);delete plain.p3;delete plain.s3;
+    if(cu&&grp)plain.muscle=grp.value;
+    const def=mus3d(plain);
     const p3=(ui.sheet.p3||[]).filter(k=>M3K[k]),s3=(ui.sheet.s3||[]).filter(k=>M3K[k]&&!p3.includes(k));
-    if(p3.length){cu.p3=p3;cu.s3=s3;cu.p=to2D(p3);cu.s=to2D(s3).filter(k=>!cu.p.includes(k));}
-    else{delete cu.p3;delete cu.s3;delete cu.p;delete cu.s;}
+    const sameL=(x,y)=>x.length===y.length&&x.slice().sort().join()===y.slice().sort().join();
+    const isDef=sameL(p3,def.p)&&sameL(s3,def.s);
+    if(cu){cu.name=hr||en;if(en)cu.en=en;else delete cu.en;delete S.names[id];
+      if(grp){cu.muscle=grp.value;cu.equip=eqp.value;}
+      delete cu.p3;delete cu.s3;delete cu.p;delete cu.s;delete S.musc[id];
+      if(p3.length&&!isDef){cu.p3=p3;cu.s3=s3;cu.p=to2D(p3);cu.s=to2D(s3).filter(k=>!cu.p.includes(k));}}
+    else{const o={};if(hr&&hr!==org.name)o.hr=hr;if(en&&en!==org.en)o.en=en;
+      if(o.hr||o.en)S.names[id]=o;else delete S.names[id];
+      if(p3.length&&!isDef)S.musc[id]={p3,s3};else delete S.musc[id];}
     touchMeta();closeSheet();render();toast(L('Vježba spremljena.','Exercise saved.'));}
   else if(form.dataset.form==='newEx'){const name=$('#nxName').value.trim();if(!name){toast(L('Upiši naziv vježbe.','Enter a name.'));return;}
     const ex={id:'c'+uid(),name,muscle:$('#nxMuscle').value,equip:$('#nxEquip').value,type:$('#nxType').value};

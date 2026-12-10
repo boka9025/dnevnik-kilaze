@@ -51,6 +51,7 @@ S = {
   meas:     [{ id, d, v: { weight, waist, chest, biceps, biceps_l, ... } }],
   custom:   [{ id, name, muscle, equip, type, p3?, s3?, p?, s? }], // vlastite vježbe, id počinje s "c"
   names:    { exId: { hr, en } },               // vlastiti nazivi vježbi (korisnik ih mijenja u aplikaciji)
+  musc:     { exId: { p3, s3 } },               // vlastiti mišići bilo koje vježbe, ključevi iz M3K
   settings: { lang, rest, sound, measOn, measSides, lastBackup },
   active:   null | trening u tijeku,
   deleted:  [id, ...], bw: [] (staro, prebačeno u meas), seeded, metaAt, activeAt
@@ -61,7 +62,7 @@ S = {
 - `d`, `start` i `end` su vrijeme u milisekundama.
 - Procijenjeni 1RM računa se Epley formulom: `kg × (1 + pon/30)`.
 - Trenutni maksimum vježbe je set s najvećim procijenjenim 1RM-om, kroz treninge i ručne unose zajedno (`allData()`, `bestSet()`).
-- Backup format (izvoz i uvoz): `{ app:'dnevnik-kilaze', version:1, exportedAt, routines, workouts, custom, names, settings, bw, meas, maxes }`. Uvoz spaja po `id` i ništa ne briše.
+- Backup format (izvoz i uvoz): `{ app:'dnevnik-kilaze', version:1, exportedAt, routines, workouts, custom, names, musc, settings, bw, meas, maxes }`. Uvoz spaja po `id` i ništa ne briše.
 - Vlastita vježba može imati odabrane mišiće: `p3`/`s3` su mišići 3D modela (ključevi iz `M3K`), a `p`/`s` isti ti mišići preslikani na 2D lik preko `M2D`. Bez njih vježba uzima tipične mišiće svoje skupine (`GROUP_MK`, `GRP3D`), uz napomenu „približno”.
 - `names` je sloj preko ugrađenog popisa: `id` ostaje isti, mijenja se samo prikazani naziv. Vlastite vježbe se preimenuju u samom zapisu u `custom`, bez `names`. `allEx()` spaja popis i nazive i pamti rezultat; `touchMeta()` poništi to pamćenje.
 
@@ -81,7 +82,7 @@ id|hrvatski naziv|engleski naziv|skupina|oprema|vrsta|primarni mišići|sekundar
 
 ### Nazive mijenja korisnik, ne Claude
 
-Naziv vježbe je korisnikov. Claude ga ne prepravlja sam, čak ni kad je netočan ili nespretan — samo ga spomene. Korisnik ga mijenja u aplikaciji: **detalj vježbe → Preimenuj vježbu** (hrvatski i engleski naziv, uz gumb „Vrati izvorni naziv”). Mišiće, skupinu i opremu Claude i dalje ispravlja.
+Naziv vježbe je korisnikov. Claude ga ne prepravlja sam, čak ni kad je netočan ili nespretan — samo ga spomene. Korisnik ga mijenja u aplikaciji: **olovka uz vježbu → Hrvatski/Engleski naziv**, uz gumb „Vrati izvorni naziv i mišiće”. Istim obrascem mijenja i zahvaćene mišiće svake vježbe; `S.musc` je sloj preko ugrađenog popisa i ima prednost pred `EX_RAW`/`EX3D_RAW`. Claude i dalje ispravlja mišiće u kodu, ali korisnikov odabir pobjeđuje.
 
 ### Pravila za dodavanje vježbe
 
@@ -128,8 +129,8 @@ Uz naziv vježbe stoji **ikona pokreta**: shema sprave i smjer pokreta strelicom
 - **Rutine**: vlastite rutine kao bazen vježbi s brojem vježbi po treningu. „Odaberi današnje vježbe” predlaže one koje najduže nisu rađene. Lik tijela pokazuje koje mišiće rutina pokriva.
 - **Povijest**: treninzi po mjesecima, detalj treninga, ponovi trening, spremi kao rutinu.
 - **Nova vježba**: naziv, skupina, oprema, način bilježenja i **birač mišića s anatomskog 3D lika** — svih 33 mišića iz `M3K`, složenih po dijelovima tijela (`M3GRP`). Dodir redom: glavni → pomoćni → makni. Odabrano se upisuje u `p3`/`s3`, a `to2D()` iz toga složi `p`/`s` za 2D lik i legendu. Za takvu vježbu nema unaprijed izrenderane slike, pa se crta 2D lik (`bodySvg`), koji prikazuje točno te mišiće.
-- **Uredi vlastitu vježbu**: u detalju vlastite vježbe stoji **Uredi skupinu, opremu i mišiće** (obrazac `edEx`), s istim biračem mišića, koji pokaže već odabrane. „Vrati tipične mišiće skupine” briše `p3`/`s3`/`p`/`s`, pa vježba opet uzima mišiće svoje skupine. `id` i naziv ostaju netaknuti (naziv ide preko „Preimenuj vježbu”), a način bilježenja se namjerno ne mijenja, da upisani setovi ostanu čitljivi. Ugrađene vježbe se ne uređuju, samo preimenuju.
-- **Vježbe**: pretraga HR/EN, filteri po skupini i „Moje”, uz svaku trenutni maksimum. Dodir otvara brzi unos maksimuma bez pokretanja treninga. Detalj vježbe ima rekorde, graf (1RM, max kg, volumen, ponavljanja), **Preimenuj vježbu** i, za vlastite, **Uredi skupinu, opremu i mišiće**.
+- **Uredi vježbu (olovka)**: uz svaki redak u popisu vježbi stoji tipka s olovkom, a isti gumb je i u detalju vježbe. Otvara jedan obrazac (`edEx`) za **svaku** vježbu, ugrađenu i vlastitu: hrvatski i engleski naziv, birač mišića s 3D lika i, samo za vlastite, mišićna skupina i oprema. Birač se otvori s mišićima koji za tu vježbu trenutno vrijede (`mus3d`), pa ih korisnik samo dotjera. „Vrati izvorni naziv i mišiće” briše oba sloja. Način bilježenja se namjerno ne mijenja, da upisani setovi ostanu čitljivi.
+- **Vježbe**: pretraga HR/EN, filteri po skupini i „Moje”, uz svaku trenutni maksimum. Dodir otvara brzi unos maksimuma bez pokretanja treninga. Detalj vježbe ima rekorde, graf (1RM, max kg, volumen, ponavljanja) i **Uredi naziv i mišiće**.
 - **Mjere**: težina, struk, prsa, biceps (zadano), plus po izboru postotak masti, vrat, ramena, bokovi, bedro, list, podlaktica (jedna strana ili L/D). Uz svaku mjeru je uputa kako mjeriti. Prikazuje promjenu za tjedan, 4 tjedna i od početka, omjer struk/prsa te graf snage za skupinu.
 - **Profil**: statistika, tjedni niz, setovi po mišićima u 30 dana, kalkulator pločica i 1RM, jezik, zadani odmor, zvuk, izvoz i uvoz backupa (iOS izbornik za dijeljenje u Datoteke).
 - Na iPhoneu postoji podsjetnik „Tjedne mjere” svake nedjelje u 7:30 (aplikacija Podsjetnici), a nedjeljom i ponedjeljkom aplikacija prikazuje traku za unos mjera.
@@ -147,7 +148,7 @@ Dodan 10.12.2026. Gumb **Pogledaj mišiće u 3D** stoji u detalju vježbe, a **3
   - **10.12.2026.** `tools/m3d/figkeys.mjs` je ključeve iz `M3K` čitao regexom `^\s{2}(\w+):`, koji hvata samo prvi ključ u retku. Ispadalo je 14 mišića, među njima bočno rame, stražnja loža, vastusi i kosi trbušni: pregib nogu i odručenje ostajali su bez ijednog istaknutog mišića, a pregib nogu je zbog toga pokazivao i prednju stranu tijela umjesto stražnje. Sad se čitaju svi (`(\w+):\s*\[`), slika je 98 umjesto 82, a `t_2dfix.mjs` to čuva.
   - Service worker ih pri instalaciji spremi u cache modela, pa rade offline i ne preuzimaju se opet pri novoj verziji. **Kad se slike promijene, podigni `FIGREV` u `sw.js`**: tada se dohvate ponovno, a veliki model ostaje u cacheu. Slika koje više nema u `m3d/fig/index.json` se izbaci.
   - 2D lik (`bodySvg`) ostaje za prikaz pokrivenosti rutine, jer je to proizvoljna unija mišića koja se ne da unaprijed izrenderati.
-- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (17 datoteka, oko 170 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
+- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (17 datoteka, oko 175 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
 - Priprema modela (`tools/m3d/`) traži portable Blender i sirovi Z-Anatomy `.blend`; ništa od toga nije u repozitoriju.
 
 ## Objava nove verzije
@@ -169,7 +170,7 @@ U Profilu je kartica **Aplikacija**: verzija, datum i sat kad je uređaj dobio t
 - **27.10.** Dodani HR/EN, lik tijela s mišićima, vlastite rutine kao bazen, tjelesne mjere i nedjeljni podsjetnik.
 - **7.11.** Dodan brzi unos maksimuma iz popisa vježbi.
 - **11.11.** Prečac se odjavljivao iz Claudea, pa je sinkronizacija bila nepouzdana.
-- **10.12.** Provjera mišića po nazivu vježbe (ExRx), preimenovanje vježbe iz aplikacije, birač mišića pri dodavanju i uređivanju vlastite vježbe i popravak `figkeys.mjs` koji je ispuštao 14 mišića iz slika.
+- **10.12.** Provjera mišića po nazivu vježbe (ExRx), preimenovanje vježbe iz aplikacije, birač mišića pri dodavanju vježbe, olovka uz svaku vježbu za naziv i mišiće (`S.musc`) i popravak `figkeys.mjs` koji je ispuštao 14 mišića iz slika.
 - **28.11.** Korisniku je artifact bio prespor. Odbačena je native iOS aplikacija (besplatni potpis istječe za 7 dana, a plaćeni Apple račun stoji 99 USD godišnje). Prijelaz na PWA na GitHub Pages. Svi podaci su preneseni backupom (3 treninga, 1 rutina, 27 maksimuma, 3 vlastite vježbe).
 
 ## Ideje za kasnije

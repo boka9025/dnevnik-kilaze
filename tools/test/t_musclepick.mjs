@@ -86,7 +86,7 @@ test('detalj vježbe pokaže te mišiće, bez napomene o skupini', async () => {
   await search.fill('Kosi potisak Guliver');
   await page.locator('[data-a="quickMax"]').first().click();
   await page.locator('[data-a="openExFromSheet"]').click();
-  await page.waitForSelector('[data-a="renEx"]');
+  await page.waitForSelector('[data-a="edEx"]');
   const txt = await page.locator('.legend').first().textContent();
   assert.match(txt, /Prsa/);
   assert.match(txt, /Prednje rame/);
