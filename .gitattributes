@@ -4,3 +4,5 @@
 # Binarne datoteke 3D modela: nikad ne diraj prijelome redaka
 *.bin binary
 *.png binary
+*.webp binary
+*.json -text
