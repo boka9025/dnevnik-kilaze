@@ -26,8 +26,9 @@ if (i === 0) { console.log('  FAIL nijedna ugrađena skripta nije pronađena'); 
 check('sw.js', readFileSync('sw.js', 'utf8'));
 
 if (existsSync('m3d')) {
-  for (const f of readdirSync('m3d').filter(f => f.endsWith('.js') && f !== 'three.min.js')) {
-    check(`m3d/${f}`, readFileSync(join('m3d', f), 'utf8'));
+  // Datoteke u m3d/ su ES moduli. three.* se ne provjerava: tuđi kod.
+  for (const f of readdirSync('m3d').filter(f => f.endsWith('.js') && !f.startsWith('three.'))) {
+    check(`m3d/${f}`, readFileSync(join('m3d', f), 'utf8'), true);
   }
 }
 
