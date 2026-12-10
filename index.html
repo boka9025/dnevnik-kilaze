@@ -485,6 +485,129 @@ function filterEx(q,muscle,pri){
   return {list,u};
 }
 
+/* ---------- 3D: mišićne grupe i tablica po vježbi ---------- */
+const M3K={
+  pect:['Veliki prsni','Pectoralis major'],serratus:['Nazubljeni','Serratus anterior'],
+  delt_ant:['Prednje rame','Anterior deltoid'],delt_lat:['Bočno rame','Lateral deltoid'],
+  delt_post:['Stražnje rame','Posterior deltoid'],rotator:['Rotatorna manžeta','Rotator cuff'],
+  biceps:['Biceps','Biceps brachii'],brachialis:['Nadlaktični mišić','Brachialis & brachioradialis'],
+  triceps:['Triceps','Triceps brachii'],forearm_flex:['Pregibači podlaktice','Forearm flexors'],
+  forearm_ext:['Ispružači podlaktice','Forearm extensors'],
+  lats:['Latissimus','Latissimus dorsi'],teres:['Veliki obli','Teres major'],
+  traps_up:['Gornji trapez','Upper trapezius'],traps_mid:['Srednji i donji trapez','Mid & lower trapezius'],
+  rhomboids:['Romboidi','Rhomboids'],
+  erector:['Ispravljači kralježnice','Erector spinae'],multifidus:['Multifidus','Multifidus'],
+  ql:['Kvadratni slabinski','Quadratus lumborum'],
+  rectus_abd:['Ravni trbušni','Rectus abdominis'],obliques:['Kosi trbušni','Obliques'],
+  transversus:['Poprečni trbušni','Transversus abdominis'],psoas:['Slabinsko-bočni','Iliopsoas'],
+  glutmax:['Veliki gluteus','Gluteus maximus'],glutmed:['Srednji i mali gluteus','Gluteus medius & minimus'],
+  piri:['Duboki rotatori kuka','Deep hip rotators'],hams:['Stražnja loža','Hamstrings'],
+  quads_rf:['Ravni bedreni','Rectus femoris'],quads_vast:['Vastusi','Vastus muscles'],
+  adductors:['Primicači','Adductors'],
+  gastro:['Dvoglavi listni','Gastrocnemius'],soleus:['Listni (soleus)','Soleus'],
+  tibialis:['Prednji goljenični','Tibialis anterior']
+};
+/* vježba | glavni mišići | pomoćni mišići */
+const EX3D_RAW=`bench|pect,delt_ant|triceps,serratus
+incline_bench|pect,delt_ant|triceps
+db_bench|pect,delt_ant|triceps,serratus
+db_incline|pect,delt_ant|triceps
+db_fly|pect|delt_ant
+cable_cross|pect|delt_ant,serratus
+chest_press|pect,delt_ant|triceps
+pec_deck|pect|delt_ant
+machine_fly|pect|delt_ant
+pushup|pect,delt_ant|triceps,rectus_abd,transversus,serratus
+dips|pect,triceps|delt_ant
+deadlift|erector,glutmax,hams|quads_vast,traps_up,lats,forearm_flex,multifidus,ql,adductors
+pullup|lats|biceps,brachialis,teres,delt_post,traps_mid,rhomboids,forearm_flex
+chinup|lats,biceps|brachialis,teres,forearm_flex
+lat_pd|lats|biceps,teres,delt_post,traps_mid,rhomboids
+bb_row|lats,traps_mid|rhomboids,delt_post,biceps,erector
+db_row|lats|teres,delt_post,biceps,traps_mid,rhomboids
+cable_row|lats,traps_mid,rhomboids|delt_post,biceps,erector
+tbar_row|lats,traps_mid|rhomboids,delt_post,biceps,erector
+pullover|lats|teres,triceps,pect
+hyperext|erector|glutmax,hams,multifidus
+shrug|traps_up|traps_mid,forearm_flex
+ohp|delt_ant,delt_lat|triceps,traps_up,rectus_abd
+db_press|delt_ant,delt_lat|triceps,traps_up
+machine_sp|delt_ant,delt_lat|triceps,traps_up
+iso_sp|delt_ant,delt_lat|triceps,traps_up
+arnold|delt_ant,delt_lat|triceps,rotator
+lat_raise|delt_lat|delt_ant,traps_up,rotator
+cable_lat|delt_lat|delt_ant,traps_up
+front_raise|delt_ant|pect,delt_lat
+face_pull|delt_post,rotator|traps_mid,rhomboids
+rear_delt|delt_post|rotator,traps_mid,rhomboids
+rear_delt_row|delt_post,traps_mid,rhomboids|lats,biceps,rotator
+bb_curl|biceps|brachialis,forearm_flex
+db_curl|biceps|brachialis,forearm_flex
+hammer|brachialis,biceps|forearm_flex,forearm_ext
+ez_reverse|forearm_ext,brachialis|biceps
+preacher|biceps|brachialis,forearm_flex
+cable_curl|biceps|brachialis,forearm_flex
+conc_curl|biceps|brachialis
+cgbp|triceps,pect|delt_ant
+skull|triceps|
+pushdown|triceps|forearm_ext
+oh_ext|triceps|
+bench_dip|triceps|pect,delt_ant
+squat|quads_vast,quads_rf,glutmax|hams,adductors,erector,multifidus,rectus_abd
+front_squat|quads_vast,quads_rf|glutmax,rectus_abd,erector,adductors
+leg_press|quads_vast,glutmax|hams,adductors
+hack|quads_vast|glutmax,adductors
+goblet|quads_vast,glutmax|adductors,rectus_abd,erector
+bulgarian|quads_vast,glutmax|hams,glutmed,adductors
+lunge|quads_vast,glutmax|hams,glutmed,adductors
+leg_ext|quads_rf,quads_vast|
+leg_curl|hams|gastro
+seat_curl|hams|gastro
+rdl|hams,glutmax|erector,ql,lats,forearm_flex
+sumo|glutmax,quads_vast,hams,adductors|erector,ql,traps_up
+smith_squat|quads_vast,glutmax|hams,adductors,erector
+hip_thrust|glutmax|hams,quads_vast,glutmed
+abductor|glutmed,glutmax|piri
+kickback|glutmax|hams,glutmed,erector
+calf_stand|gastro,soleus|tibialis
+calf_seat|soleus|gastro
+plank|rectus_abd,transversus|obliques,delt_ant,erector
+crunch|rectus_abd|obliques
+hang_raise|rectus_abd,psoas|obliques,forearm_flex
+ab_wheel|rectus_abd,transversus|lats,obliques,erector
+cable_crunch|rectus_abd|obliques,transversus
+russian|obliques|rectus_abd,transversus
+wrist_curl|forearm_flex|
+kb_swing|glutmax,hams|erector,ql,delt_ant,rectus_abd
+clean|quads_vast,glutmax,traps_up|hams,delt_ant,erector,forearm_flex,gastro`;
+const EX3D=Object.fromEntries(EX3D_RAW.split('\n').map(l=>{const [id,p,s]=l.split('|');return [id,{p:sp(p),s:sp(s)}];}));
+/* za vlastite vježbe, koje nemaju upisane mišiće: tipični mišići skupine */
+const GRP3D={
+  'Prsa':{p:['pect'],s:['delt_ant','triceps']},
+  'Leđa':{p:['lats','traps_mid'],s:['rhomboids','biceps','delt_post','erector']},
+  'Ramena':{p:['delt_ant','delt_lat'],s:['delt_post','traps_up','triceps']},
+  'Biceps':{p:['biceps'],s:['brachialis','forearm_flex']},
+  'Triceps':{p:['triceps'],s:['delt_ant']},
+  'Noge':{p:['quads_vast','quads_rf','glutmax'],s:['hams','adductors']},
+  'Gluteus':{p:['glutmax'],s:['glutmed','hams']},
+  'Listovi':{p:['gastro','soleus'],s:['tibialis']},
+  'Trbuh':{p:['rectus_abd'],s:['obliques','transversus']},
+  'Podlaktice':{p:['forearm_flex','forearm_ext'],s:[]},
+  'Cijelo tijelo':{p:['quads_vast','glutmax','erector'],s:['lats','delt_ant','hams']}
+};
+/* duboki mišići: kad ih vježba ističe, ostali se prikažu prozirno */
+const DEEP3D=['transversus','obliques','psoas','ql','multifidus','piri','glutmed'];
+/* mišići na stražnjoj strani tijela: odlučuju o početnom pogledu */
+const BACK3D=['glutmax','glutmed','piri','hams','erector','multifidus','ql','lats','teres','traps_up','traps_mid','rhomboids','delt_post','triceps'];
+function mus3d(ex){
+  const ok=k=>!!M3K[k];
+  const m=EX3D[ex.id];
+  if(m)return {p:m.p.filter(ok),s:m.s.filter(ok),approx:false};
+  const g=GRP3D[ex.muscle];
+  if(g)return {p:g.p.filter(ok),s:g.s.filter(ok),approx:true};
+  return {p:[],s:[],approx:true};
+}
+
 /* ---------- body diagram ---------- */
 /* [muscle key | null for neutral, shape e=ellipse(cx,cy,rx,ry) r=rect(x,y,w,h)]  front figure centred at x=24, back figure at x=76 */
 const BODY=[

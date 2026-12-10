@@ -1,0 +1,14 @@
+{
+  "name": "dnevnik-kilaze-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Alati za pripremu 3D modela i testiranje. Ne isporučuje se s aplikacijom.",
+  "type": "module",
+  "dependencies": {
+    "meshoptimizer": "^0.22.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
