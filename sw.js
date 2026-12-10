@@ -1,5 +1,8 @@
 /* Dnevnik kilaže: offline cache. The app opens from cache instantly and refreshes itself in the background. */
-const CACHE = 'dk-2026.11.28.2';
+const CACHE = 'dk-2026.12.10';
+/* 3D model je nepromjenjiv i velik: ima svoj cache koji preživi nove
+   verzije aplikacije, pa se nakon ažuriranja ne preuzima ponovno. */
+const M3D = 'dk-m3d-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -8,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== M3D).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -19,6 +22,19 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameOrigin && !fonts) return;
+
+  /* Model: prvo cache, mreža samo kad ga nema. */
+  if (sameOrigin && url.pathname.includes('/m3d/')) {
+    e.respondWith(caches.open(M3D).then(async cache => {
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      const res = await fetch(req);
+      if (res && res.ok) cache.put(req, res.clone());
+      return res;
+    }));
+    return;
+  }
+
   e.respondWith(caches.open(CACHE).then(async cache => {
     const key = req.mode === 'navigate' ? './index.html' : req;
     const cached = await cache.match(key, { ignoreSearch: req.mode === 'navigate' });
