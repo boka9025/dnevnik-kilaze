@@ -1,23 +1,40 @@
 /* Dnevnik kilaže: offline cache. The app opens from cache instantly and refreshes itself in the background. */
-const CACHE = 'dk-2026.12.12';
+const CACHE = 'dk-2026.12.13';
 /* 3D model je nepromjenjiv i velik: ima svoj cache koji preživi nove
    verzije aplikacije, pa se nakon ažuriranja ne preuzima ponovno. */
 const M3D = 'dk-m3d-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
-/* Slike likova vježbi: male, nepromjenjive, a trebaju i offline.
-   Spremaju se u cache modela, pa ih nova verzija aplikacije ne baca. */
+/* Slike likova vježbi: male, a trebaju i offline. Spremaju se u cache modela,
+   pa ih nova verzija aplikacije ne baca. FIGREV se podigne kad se slike
+   promijene (npr. ispravljeni mišići vježbe): tada se iste slike dohvate
+   ponovno, a veliki model ostaje u cacheu. */
+const FIGREV = '2026.12.13';
+const REVKEY = 'm3d/fig/rev';
 async function cacheFigures() {
   const cache = await caches.open(M3D);
   const res = await fetch('m3d/fig/index.json');
   if (!res.ok) return;
   await cache.put('m3d/fig/index.json', res.clone());
   const list = await res.json();
+  const have = await cache.match(REVKEY);
+  const stale = (have ? await have.text() : '') !== FIGREV;
+  let ok = true;
   await Promise.all(list.files.map(async name => {
     const url = 'm3d/fig/' + name + '.webp';
-    if (await cache.match(url)) return;
-    try { const r = await fetch(url); if (r.ok) await cache.put(url, r); } catch (e) {}
+    if (!stale && await cache.match(url)) return;
+    try { const r = await fetch(url); if (r.ok) await cache.put(url, r); else ok = false; }
+    catch (e) { ok = false; }
   }));
+  /* Slike kojih više nema u popisu ne trebaju zauzimati mjesto. */
+  const names = new Set(list.files);
+  for (const req of await cache.keys()) {
+    const p = new URL(req.url).pathname;
+    if (!p.includes('/m3d/fig/') || !p.endsWith('.webp')) continue;
+    const name = p.slice(p.lastIndexOf('/') + 1, -5);
+    if (!names.has(name)) await cache.delete(req);
+  }
+  if (ok) await cache.put(REVKEY, new Response(FIGREV));
 }
 
 self.addEventListener('install', e => {

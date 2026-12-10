@@ -267,7 +267,7 @@ textarea.inp.note{min-height:64px;font-size:16px;font-family:inherit;resize:vert
 <div id="toast" role="status" hidden></div>
 
 <script>
-const APP_VERSION="2026.12.12";
+const APP_VERSION="2026.12.13";
 (function(){
 "use strict";
 
@@ -281,6 +281,8 @@ function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 lsLoad();
 if(!Array.isArray(S.meas))S.meas=[];
 if(!Array.isArray(S.maxes))S.maxes=[];
+/* vlastiti nazivi vježbi: exId -> {hr, en}; ne diraju id, pa treninzi i maksimumi ostaju vezani */
+if(!S.names||typeof S.names!=='object'||Array.isArray(S.names))S.names={};
 function migrateBw(){if(Array.isArray(S.bw)&&S.bw.length){S.bw.forEach(b=>{if(b&&b.d&&typeof b.kg==='number'&&!S.meas.some(e=>e.d===b.d))S.meas.push({id:'m'+b.d.toString(36),d:b.d,v:{weight:b.kg}});});S.bw=[];return true;}return false;}
 if(migrateBw()){S.metaAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 /* Zapamti kad je uređaj dobio ovu verziju, da se u Profilu vidi
@@ -311,7 +313,7 @@ const eq=m=>EN()?(EQ_EN[m]||m):m;
 const TYPES={w:['Kilaža × ponavljanja','Weight × reps'],bw:['Vlastita težina (+ dodatni kg)','Bodyweight (+ added kg)'],t:['Vrijeme (sekunde)','Duration (seconds)']};
 const typeLbl=t=>L(TYPES[t][0],TYPES[t][1]);
 const MK={chest:['Prsa','Chest'],delts:['Prednje rame','Front delts'],delt_lat:['Bočno rame','Side delts'],rdelt:['Stražnje rame','Rear delts'],biceps:['Biceps','Biceps'],triceps:['Triceps','Triceps'],forearms:['Podlaktice','Forearms'],abs:['Trbušni','Abs'],obliques:['Kosi trbušni','Obliques'],quads:['Kvadricepsi','Quads'],hams:['Stražnja loža','Hamstrings'],glutes:['Gluteus','Glutes'],calves:['Listovi','Calves'],traps:['Trapezi','Traps'],rhomboids:['Romboidi','Rhomboids'],lats:['Latissimus','Lats'],adductors:['Primicači','Adductors'],lowback:['Donja leđa','Lower back']};
-const GROUP_MK={'Prsa':['chest'],'Leđa':['lats','traps'],'Ramena':['delts'],'Biceps':['biceps'],'Triceps':['triceps'],'Noge':['quads','hams'],'Gluteus':['glutes'],'Listovi':['calves'],'Trbuh':['abs'],'Podlaktice':['forearms'],'Cijelo tijelo':['quads','glutes','lats','delts']};
+const GROUP_MK={'Prsa':['chest'],'Leđa':['lats','traps','rhomboids'],'Ramena':['delts','delt_lat'],'Biceps':['biceps'],'Triceps':['triceps'],'Noge':['quads','hams'],'Gluteus':['glutes'],'Listovi':['calves'],'Trbuh':['abs'],'Podlaktice':['forearms'],'Cijelo tijelo':['quads','glutes','lats','delts']};
 /* id | hr | en | group | equipment | type | primary | secondary */
 const EX_RAW=`bench|Bench press (šipka)|Bench Press (Barbell)|Prsa|Šipka|w|chest|delts,triceps
 incline_bench|Kosi bench press (šipka)|Incline Bench Press (Barbell)|Prsa|Šipka|w|chest,delts|triceps
@@ -337,54 +339,54 @@ cable_fly_seat|Razvlačenje na sajlama (sjedeći)|Seated Cable Fly (Machine)|Prs
 low_high_fly|Razvlačenje s donjih sajli|Low-to-High Cable Fly|Prsa|Sajla|w|chest|delts
 smith_bench|Potisak na Smith spravi|Bench Press (Smith Machine)|Prsa|Smith|w|chest|delts,triceps
 assisted_dip|Propadanja s protuutegom (sprava)|Assisted Dip (Machine)|Prsa|Sprava|w|chest,triceps|delts
-deadlift|Mrtvo dizanje (šipka)|Deadlift (Barbell)|Leđa|Šipka|w|lowback,hams,glutes|quads,traps,forearms,lats
-pullup|Zgibovi|Pull-Up|Leđa|Tijelo|bw|lats|biceps,rdelt,forearms
-chinup|Zgibovi pothvatom|Chin-Up|Leđa|Tijelo|bw|lats,biceps|forearms
-lat_pd|Lat pulldown (sajla)|Lat Pulldown (Cable)|Leđa|Sajla|w|lats|biceps,rdelt
-bb_row|Veslanje šipkom|Bent Over Row (Barbell)|Leđa|Šipka|w|lats,traps|rdelt,biceps,lowback
-db_row|Jednoručno veslanje bučicom|Single Arm Row (Dumbbell)|Leđa|Bučice|w|lats|rdelt,biceps,traps
-cable_row|Veslanje na sajli (sjedeći)|Seated Cable Row|Leđa|Sajla|w|lats,traps|rdelt,biceps
-tbar_row|T-bar veslanje|T-Bar Row|Leđa|Šipka|w|lats,traps|rdelt,biceps,lowback
+deadlift|Mrtvo dizanje (šipka)|Deadlift (Barbell)|Leđa|Šipka|w|lowback,hams,glutes|quads,adductors,traps,forearms,lats
+pullup|Zgibovi|Pull-Up|Leđa|Tijelo|bw|lats|biceps,rdelt,traps,rhomboids,forearms
+chinup|Zgibovi pothvatom|Chin-Up|Leđa|Tijelo|bw|lats,biceps|forearms,traps,rhomboids
+lat_pd|Lat pulldown (sajla)|Lat Pulldown (Cable)|Leđa|Sajla|w|lats|biceps,rdelt,traps,rhomboids
+bb_row|Veslanje šipkom|Bent Over Row (Barbell)|Leđa|Šipka|w|lats,traps,rhomboids|rdelt,biceps,lowback
+db_row|Jednoručno veslanje bučicom|Single Arm Row (Dumbbell)|Leđa|Bučice|w|lats|rdelt,biceps,traps,rhomboids
+cable_row|Veslanje na sajli (sjedeći)|Seated Cable Row|Leđa|Sajla|w|lats,traps,rhomboids|rdelt,biceps
+tbar_row|T-bar veslanje|T-Bar Row|Leđa|Šipka|w|lats,traps,rhomboids|rdelt,biceps,lowback
 pullover|Pullover na sajli|Straight Arm Pulldown (Cable)|Leđa|Sajla|w|lats|chest,triceps
 hyperext|Hiperekstenzija|Back Extension|Leđa|Tijelo|bw|lowback|glutes,hams
 shrug|Slijeganje ramenima (bučice)|Shrug (Dumbbell)|Leđa|Bučice|w|traps|forearms
-pendlay|Pendlay veslanje|Pendlay Row (Barbell)|Leđa|Šipka|w|lats,traps|rdelt,biceps,lowback
+pendlay|Pendlay veslanje|Pendlay Row (Barbell)|Leđa|Šipka|w|lats,traps,rhomboids|rdelt,biceps,lowback
 rack_pull|Rack pull|Rack Pull (Barbell)|Leđa|Šipka|w|traps,lowback|lats,glutes,forearms
-meadows|Meadows veslanje (landmine)|Meadows Row (Landmine)|Leđa|Šipka|w|lats|rdelt,biceps,traps
+meadows|Meadows veslanje (landmine)|Meadows Row (Landmine)|Leđa|Šipka|w|lats|rdelt,biceps,traps,rhomboids
 chest_sup_row|Veslanje s osloncem prsa (bučice)|Chest-Supported Row (Dumbbell)|Leđa|Bučice|w|lats,rhomboids,traps|rdelt,biceps
 db_deadlift|Mrtvo dizanje bučicama|Deadlift (Dumbbell)|Leđa|Bučice|w|lowback,hams,glutes|traps,forearms
-rev_pulldown|Lat pulldown pothvatom|Reverse-Grip Lat Pulldown|Leđa|Sajla|w|lats,biceps|rdelt
-sa_pulldown|Jednoručni lat pulldown|Single-Arm Lat Pulldown (Cable)|Leđa|Sajla|w|lats|biceps,rdelt
+rev_pulldown|Lat pulldown pothvatom|Reverse-Grip Lat Pulldown|Leđa|Sajla|w|lats,biceps|rdelt,traps,rhomboids
+sa_pulldown|Jednoručni lat pulldown|Single-Arm Lat Pulldown (Cable)|Leđa|Sajla|w|lats|biceps,rdelt,traps,rhomboids
 pullover_m|Pullover sprava (Nautilus)|Pullover (Machine)|Leđa|Sprava|w|lats|triceps,chest
-assisted_pullup|Zgibovi s protuutegom (sprava)|Assisted Pull-Up (Machine)|Leđa|Sprava|w|lats|biceps,rdelt
-iso_row|Jednoručno veslanje (Hammer Strength)|Iso-Lateral Row (Hammer Strength)|Leđa|Sprava|w|lats,traps|rdelt,biceps
-high_row|Visoko veslanje (sprava)|High Row (Machine)|Leđa|Sprava|w|lats,traps|rdelt,biceps
-iso_front_pd|Jednoručno povlačenje sprijeda (Hammer Strength)|Iso-Lateral Front Lat Pulldown|Leđa|Sprava|w|lats|biceps,rdelt
+assisted_pullup|Zgibovi s protuutegom (sprava)|Assisted Pull-Up (Machine)|Leđa|Sprava|w|lats|biceps,rdelt,traps,rhomboids
+iso_row|Jednoručno veslanje (Hammer Strength)|Iso-Lateral Row (Hammer Strength)|Leđa|Sprava|w|lats,traps,rhomboids|rdelt,biceps
+high_row|Visoko veslanje (sprava)|High Row (Machine)|Leđa|Sprava|w|lats,traps,rhomboids|rdelt,biceps
+iso_front_pd|Jednoručno povlačenje sprijeda (Hammer Strength)|Iso-Lateral Front Lat Pulldown|Leđa|Sprava|w|lats|biceps,rdelt,traps,rhomboids
 tbar_row_m|T-bar veslanje s osloncem (sprava)|Chest-Supported T-Bar Row (Machine)|Leđa|Sprava|w|lats,rhomboids,traps|rdelt,biceps
 hyperext_m|Hiperekstenzija na spravi|Back Extension (Machine)|Leđa|Sprava|w|lowback|glutes,hams
 bb_shrug|Slijeganje ramenima (šipka)|Shrug (Barbell)|Leđa|Šipka|w|traps|forearms
 smith_shrug|Slijeganje na Smith spravi|Shrug (Smith Machine)|Leđa|Smith|w|traps|forearms
 cable_shrug|Slijeganje na sajli|Shrug (Cable)|Leđa|Sajla|w|traps|forearms
 shrug_m|Slijeganje na spravi|Shrug (Machine)|Leđa|Sprava|w|traps|forearms
-ohp|Vojnički potisak (šipka)|Overhead Press (Barbell)|Ramena|Šipka|w|delts|triceps,traps
-db_press|Potisak bučicama iznad glave|Shoulder Press (Dumbbell)|Ramena|Bučice|w|delts|triceps
-machine_sp|Potisak za ramena (sprava)|Shoulder Press (Machine)|Ramena|Sprava|w|delts|triceps,traps
-iso_sp|Jednoručni potisak za ramena (Hammer Strength)|Iso-Lateral Shoulder Press (Hammer Strength)|Ramena|Sprava|w|delts|triceps,traps
+ohp|Vojnički potisak (šipka)|Overhead Press (Barbell)|Ramena|Šipka|w|delts,delt_lat|triceps,traps
+db_press|Potisak bučicama iznad glave|Shoulder Press (Dumbbell)|Ramena|Bučice|w|delts,delt_lat|triceps,traps
+machine_sp|Potisak za ramena (sprava)|Shoulder Press (Machine)|Ramena|Sprava|w|delts,delt_lat|triceps,traps
+iso_sp|Jednoručni potisak za ramena (Hammer Strength)|Iso-Lateral Shoulder Press (Hammer Strength)|Ramena|Sprava|w|delts,delt_lat|triceps,traps
 arnold|Arnold potisak|Arnold Press (Dumbbell)|Ramena|Bučice|w|delts,delt_lat|triceps
 lat_raise|Odručenje bučicama|Lateral Raise (Dumbbell)|Ramena|Bučice|w|delt_lat|delts,traps
 cable_lat|Odručenje na sajli|Lateral Raise (Cable)|Ramena|Sajla|w|delt_lat|delts,traps
 front_raise|Prednje podizanje bučica|Front Raise (Dumbbell)|Ramena|Bučice|w|delts|chest
-face_pull|Face pull|Face Pull (Cable)|Ramena|Sajla|w|rdelt,traps|biceps
-rear_delt|Stražnje rame (sprava)|Rear Delt Machine (Reverse Fly)|Ramena|Sprava|w|rdelt|traps
-seated_bb_press|Sjedeći potisak šipkom|Seated Barbell Shoulder Press|Ramena|Šipka|w|delts|triceps,traps
-push_press|Push press|Push Press (Barbell)|Ramena|Šipka|w|delts|triceps,quads,traps
+face_pull|Face pull|Face Pull (Cable)|Ramena|Sajla|w|rdelt,traps,rhomboids|biceps
+rear_delt|Stražnje rame (sprava)|Rear Delt Machine (Reverse Fly)|Ramena|Sprava|w|rdelt|traps,rhomboids
+seated_bb_press|Sjedeći potisak šipkom|Seated Barbell Shoulder Press|Ramena|Šipka|w|delts,delt_lat|triceps,traps
+push_press|Push press|Push Press (Barbell)|Ramena|Šipka|w|delts,delt_lat|triceps,quads,traps
 upright_row|Vučenje šipke uz tijelo|Upright Row (Barbell)|Ramena|Šipka|w|delt_lat,traps|delts,biceps
 bb_front_raise|Prednje podizanje šipkom|Front Raise (Barbell)|Ramena|Šipka|w|delts|chest
 rev_fly_db|Odručenje u pretklonu (bučice)|Bent-Over Reverse Fly (Dumbbell)|Ramena|Bučice|w|rdelt|traps,rhomboids
 lat_raise_m|Odručenje na spravi|Lateral Raise (Machine)|Ramena|Sprava|w|delt_lat|delts,traps
 cable_rear_fly|Razvlačenje za stražnje rame (sajle)|Cable Rear Delt Fly|Ramena|Sajla|w|rdelt|traps,rhomboids
 cable_upright|Vučenje uz tijelo na sajli|Upright Row (Cable)|Ramena|Sajla|w|delt_lat,traps|delts,biceps
-smith_sp|Potisak za ramena na Smith spravi|Shoulder Press (Smith Machine)|Ramena|Smith|w|delts|triceps,traps
+smith_sp|Potisak za ramena na Smith spravi|Shoulder Press (Smith Machine)|Ramena|Smith|w|delts,delt_lat|triceps,traps
 rear_delt_row|Veslanje za stražnje rame (sprava)|Rear Delt Row (Machine)|Leđa|Sprava|w|rdelt,traps,rhomboids|lats,biceps
 bb_curl|Pregib s ravnom šipkom|Bicep Curl (Straight Barbell)|Biceps|Šipka|w|biceps|forearms
 db_curl|Pregib s bučicama|Bicep Curl (Dumbbell)|Biceps|Bučice|w|biceps|forearms
@@ -416,33 +418,33 @@ cable_kickback|Zanoženje podlaktice na sajli|Triceps Kickback (Cable)|Triceps|S
 rev_pushdown|Pushdown pothvatom|Reverse-Grip Pushdown (Cable)|Triceps|Sajla|w|triceps|forearms
 tri_dip_m|Propadanja za triceps (sprava)|Triceps Dip (Machine)|Triceps|Sprava|w|triceps|chest,delts
 tri_ext_m|Ekstenzija tricepsa na spravi|Triceps Extension (Machine)|Triceps|Sprava|w|triceps|
-squat|Čučanj (šipka)|Squat (Barbell)|Noge|Šipka|w|quads,glutes|hams,lowback
-front_squat|Prednji čučanj|Front Squat (Barbell)|Noge|Šipka|w|quads|glutes,abs
-leg_press|Nožni potisak|Leg Press (Machine)|Noge|Sprava|w|quads,glutes|hams
-hack|Hack čučanj|Hack Squat (Machine)|Noge|Sprava|w|quads|glutes
-goblet|Goblet čučanj|Goblet Squat|Noge|Kettlebell|w|quads,glutes|abs
-bulgarian|Bugarski čučanj|Bulgarian Split Squat|Noge|Bučice|w|quads,glutes|hams
-lunge|Iskoraci s bučicama|Lunge (Dumbbell)|Noge|Bučice|w|quads,glutes|hams
+squat|Čučanj (šipka)|Squat (Barbell)|Noge|Šipka|w|quads,glutes|hams,adductors,lowback
+front_squat|Prednji čučanj|Front Squat (Barbell)|Noge|Šipka|w|quads|glutes,adductors,abs
+leg_press|Nožni potisak|Leg Press (Machine)|Noge|Sprava|w|quads,glutes|hams,adductors
+hack|Hack čučanj|Hack Squat (Machine)|Noge|Sprava|w|quads|glutes,adductors
+goblet|Goblet čučanj|Goblet Squat|Noge|Kettlebell|w|quads,glutes|adductors,abs
+bulgarian|Bugarski čučanj|Bulgarian Split Squat|Noge|Bučice|w|quads,glutes|hams,adductors
+lunge|Iskoraci s bučicama|Lunge (Dumbbell)|Noge|Bučice|w|quads,glutes|hams,adductors
 leg_ext|Ekstenzija nogu|Leg Extension (Machine)|Noge|Sprava|w|quads|
 leg_curl|Pregib nogu ležeći|Lying Leg Curl (Machine)|Noge|Sprava|w|hams|calves
 seat_curl|Pregib nogu sjedeći|Seated Leg Curl (Machine)|Noge|Sprava|w|hams|calves
 rdl|Rumunjsko mrtvo dizanje|Romanian Deadlift (Barbell)|Noge|Šipka|w|hams,glutes|lowback
-sumo|Sumo mrtvo dizanje|Sumo Deadlift (Barbell)|Noge|Šipka|w|glutes,quads,hams|lowback,traps
-smith_squat|Čučanj na Smith spravi|Squat (Smith Machine)|Noge|Smith|w|quads,glutes|hams
+sumo|Sumo mrtvo dizanje|Sumo Deadlift (Barbell)|Noge|Šipka|w|glutes,quads,hams,adductors|lowback,traps
+smith_squat|Čučanj na Smith spravi|Squat (Smith Machine)|Noge|Smith|w|quads,glutes|hams,adductors
 good_morning|Good morning|Good Morning (Barbell)|Noge|Šipka|w|hams,lowback|glutes
-bb_lunge|Iskoraci sa šipkom|Lunge (Barbell)|Noge|Šipka|w|quads,glutes|hams
-bb_bulgarian|Bugarski čučanj sa šipkom|Bulgarian Split Squat (Barbell)|Noge|Šipka|w|quads,glutes|hams
+bb_lunge|Iskoraci sa šipkom|Lunge (Barbell)|Noge|Šipka|w|quads,glutes|hams,adductors
+bb_bulgarian|Bugarski čučanj sa šipkom|Bulgarian Split Squat (Barbell)|Noge|Šipka|w|quads,glutes|hams,adductors
 db_rdl|Rumunjsko mrtvo dizanje bučicama|Romanian Deadlift (Dumbbell)|Noge|Bučice|w|hams,glutes|lowback
 step_up|Penjanje na klupu (bučice)|Step-Up (Dumbbell)|Noge|Bučice|w|quads,glutes|hams,calves
-sl_leg_press|Jednonožni potisak|Single-Leg Press (Machine)|Noge|Sprava|w|quads,glutes|hams
-rev_hack|Obrnuti hack čučanj|Reverse Hack Squat (Machine)|Noge|Sprava|w|glutes,quads|hams
-pendulum|Pendulum / V-čučanj (sprava)|Pendulum / V-Squat (Machine)|Noge|Sprava|w|quads,glutes|hams
-belt_squat|Čučanj s pojasom (sprava)|Belt Squat (Machine)|Noge|Sprava|w|quads,glutes|hams
+sl_leg_press|Jednonožni potisak|Single-Leg Press (Machine)|Noge|Sprava|w|quads,glutes|hams,adductors
+rev_hack|Obrnuti hack čučanj|Reverse Hack Squat (Machine)|Noge|Sprava|w|glutes,quads|hams,adductors
+pendulum|Pendulum / V-čučanj (sprava)|Pendulum / V-Squat (Machine)|Noge|Sprava|w|quads,glutes|hams,adductors
+belt_squat|Čučanj s pojasom (sprava)|Belt Squat (Machine)|Noge|Sprava|w|quads,glutes|hams,adductors
 sl_leg_ext|Jednonožna ekstenzija|Single-Leg Extension (Machine)|Noge|Sprava|w|quads|
 stand_leg_curl|Pregib noge stojeći|Standing Leg Curl (Machine)|Noge|Sprava|w|hams|calves
-adductor|Primicanje nogu (sprava)|Hip Adduction (Machine)|Noge|Sprava|w|adductors|quads,glutes
-smith_bulgarian|Bugarski čučanj na Smith spravi|Bulgarian Split Squat (Smith Machine)|Noge|Smith|w|quads,glutes|hams
-hip_thrust|Hip thrust (šipka)|Hip Thrust (Barbell)|Gluteus|Šipka|w|glutes|hams
+adductor|Primicanje nogu (sprava)|Hip Adduction (Machine)|Noge|Sprava|w|adductors|
+smith_bulgarian|Bugarski čučanj na Smith spravi|Bulgarian Split Squat (Smith Machine)|Noge|Smith|w|quads,glutes|hams,adductors
+hip_thrust|Hip thrust (šipka)|Hip Thrust (Barbell)|Gluteus|Šipka|w|glutes|hams,quads
 abductor|Abdukcija (sprava)|Hip Abduction (Machine)|Gluteus|Sprava|w|glutes|
 kickback|Kickback na sajli|Glute Kickback (Cable)|Gluteus|Sajla|w|glutes|hams
 hip_thrust_m|Hip thrust (sprava)|Hip Thrust (Machine)|Gluteus|Sprava|w|glutes|hams,quads
@@ -469,7 +471,7 @@ decline_situp|Trbušnjaci na kosoj klupi|Decline Sit-Up|Trbuh|Tijelo|bw|abs|obli
 wrist_curl|Pregib zapešća|Wrist Curl (Barbell)|Podlaktice|Šipka|w|forearms|
 rev_wrist_curl|Ekstenzija zapešća|Reverse Wrist Curl (Barbell)|Podlaktice|Šipka|w|forearms|
 kb_swing|Kettlebell swing|Kettlebell Swing|Cijelo tijelo|Kettlebell|w|glutes,hams|lowback,delts
-clean|Nabačaj (power clean)|Power Clean|Cijelo tijelo|Šipka|w|quads,glutes,traps|hams,delts,lowback
+clean|Nabačaj (power clean)|Power Clean|Cijelo tijelo|Šipka|w|quads,glutes,traps|hams,delts,lowback,calves
 farmers|Farmerski hod|Farmer's Walk|Cijelo tijelo|Bučice|t|forearms,traps|abs,quads`;
 const sp=x=>x?x.split(',').filter(Boolean):[];
 const BASE_EX=EX_RAW.split('\n').map(l=>{const [id,name,en,muscle,equip,type,p,s]=l.split('|');return {id,name,en,muscle,equip,type,p:sp(p),s:sp(s)};});
@@ -486,10 +488,10 @@ if(dropSamples())lsSave();
 /* ---------- cloud sync (db capability) ---------- */
 let col=null, metaT=null, actT=null;
 const clone=o=>JSON.parse(JSON.stringify(o));
-function metaDoc(){return clone({routines:S.routines,custom:S.custom,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes,deleted:S.deleted.slice(-400),seeded:S.seeded,metaAt:S.metaAt});}
+function metaDoc(){return clone({routines:S.routines,custom:S.custom,names:S.names,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes,deleted:S.deleted.slice(-400),seeded:S.seeded,metaAt:S.metaAt});}
 function onDbErr(){ui.sync='error';renderSyncLine();}
 function okSync(){if(ui.sync!=='cloud'){ui.sync='cloud';renderSyncLine();}}
-function touchMeta(){S.metaAt=Date.now();lsSave();clearTimeout(metaT);metaT=setTimeout(()=>{if(col)col.doc('meta').set(metaDoc()).then(okSync,onDbErr);},700);}
+function touchMeta(){exInvalidate();S.metaAt=Date.now();lsSave();clearTimeout(metaT);metaT=setTimeout(()=>{if(col)col.doc('meta').set(metaDoc()).then(okSync,onDbErr);},700);}
 function touchActive(){S.activeAt=Date.now();lsSave();clearTimeout(actT);actT=setTimeout(touchActiveNow,1200);}
 function touchActiveNow(){if(col)col.doc('active').set({active:S.active?clone(S.active):null,activeAt:S.activeAt}).then(okSync,onDbErr);}
 function pushWorkout(w){lsSave();if(col)return col.doc('w_'+w.id).set(clone(w)).then(okSync,onDbErr);return Promise.resolve();}
@@ -533,7 +535,18 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=n=>F.nf.format(Math.round(n*100)/100);
 const fmtInt=n=>F.n0.format(Math.round(n));
 const num=v=>{if(v===''||v==null)return NaN;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:NaN;};
-function allEx(){return BASE_EX.concat(S.custom);}
+let EXL=null;
+function exInvalidate(){EXL=null;}
+function allEx(){
+  if(EXL)return EXL;
+  EXL=BASE_EX.concat(S.custom).map(e=>{
+    const o=S.names[e.id];if(!o)return e;
+    const r=Object.assign({},e);
+    if(o.hr)r.name=o.hr;if(o.en)r.en=o.en;r.renamed=true;
+    return r;});
+  return EXL;
+}
+function exOrig(id){return BASE_EX.concat(S.custom).find(e=>e.id===id)||null;}
 function exById(id){return allEx().find(e=>e.id===id)||{id,name:'Nepoznata vježba',en:'Unknown exercise',muscle:'',equip:'',type:'w',p:[],s:[]};}
 const exName=ex=>EN()&&ex.en?ex.en:ex.name;
 function exMus(ex){if(ex.p&&ex.p.length)return {p:ex.p,s:ex.s||[]};return {p:GROUP_MK[ex.muscle]||[],s:[]};}
@@ -622,12 +635,12 @@ incline_press_m|pect,delt_ant|triceps
 decline_press_m|pect|triceps,delt_ant
 iso_chest|pect,delt_ant|triceps,serratus
 cable_fly_seat|pect|delt_ant,serratus
-low_high_fly|pect,delt_ant|serratus
+low_high_fly|pect|delt_ant,serratus
 smith_bench|pect,delt_ant|triceps
 assisted_dip|pect,triceps|delt_ant
 deadlift|erector,glutmax,hams|quads_vast,traps_up,lats,forearm_flex,multifidus,ql,adductors
 pullup|lats|biceps,brachialis,teres,delt_post,traps_mid,rhomboids,forearm_flex
-chinup|lats,biceps|brachialis,teres,forearm_flex
+chinup|lats,biceps|brachialis,teres,traps_mid,rhomboids,forearm_flex
 lat_pd|lats|biceps,teres,delt_post,traps_mid,rhomboids
 bb_row|lats,traps_mid|rhomboids,delt_post,biceps,erector
 db_row|lats|teres,delt_post,biceps,traps_mid,rhomboids
@@ -662,7 +675,7 @@ arnold|delt_ant,delt_lat|triceps,rotator
 lat_raise|delt_lat|delt_ant,traps_up,rotator
 cable_lat|delt_lat|delt_ant,traps_up
 front_raise|delt_ant|pect,delt_lat
-face_pull|delt_post,rotator|traps_mid,rhomboids
+face_pull|delt_post,rotator|traps_mid,rhomboids,biceps
 rear_delt|delt_post|rotator,traps_mid,rhomboids
 seated_bb_press|delt_ant,delt_lat|triceps,traps_up
 push_press|delt_ant,delt_lat|triceps,traps_up,quads_vast,glutmax
@@ -728,7 +741,7 @@ pendulum|quads_vast,glutmax|hams,adductors
 belt_squat|quads_vast,glutmax|hams,adductors
 sl_leg_ext|quads_rf,quads_vast|
 stand_leg_curl|hams|gastro
-adductor|adductors|glutmed,quads_vast
+adductor|adductors|
 smith_bulgarian|quads_vast,glutmax|hams,glutmed,adductors
 hip_thrust|glutmax|hams,quads_vast,glutmed
 abductor|glutmed,glutmax|piri
@@ -806,9 +819,9 @@ function bodyFig(ex,w){
 }
 
 /* FIG:start — generira tools/m3d/write_figmap.mjs, ne diraj rukom */
-const FIG={"bench":"bench","incline_bench":"bench","db_bench":"bench","db_incline":"bench","db_fly":"db_fly","cable_cross":"db_fly","chest_press":"bench","pec_deck":"db_fly","machine_fly":"db_fly","pushup":"pushup","dips":"dips","decline_bench":"bench","guillotine":"bench","db_decline":"db_decline","db_incline_fly":"db_incline_fly","db_pullover":"db_pullover","hex_press":"db_decline","incline_press_m":"bench","decline_press_m":"db_decline","iso_chest":"bench","cable_fly_seat":"db_fly","low_high_fly":"db_incline_fly","smith_bench":"bench","assisted_dip":"dips","deadlift":"deadlift","pullup":"pullup","chinup":"chinup","lat_pd":"pullup","bb_row":"bb_row","db_row":"db_row","cable_row":"cable_row","tbar_row":"bb_row","pullover":"pullover","hyperext":"hyperext","shrug":"shrug","pendlay":"bb_row","rack_pull":"rack_pull","meadows":"meadows","chest_sup_row":"chest_sup_row","db_deadlift":"db_deadlift","rev_pulldown":"rev_pulldown","sa_pulldown":"sa_pulldown","pullover_m":"pullover","assisted_pullup":"assisted_pullup","iso_row":"iso_row","high_row":"iso_row","iso_front_pd":"sa_pulldown","tbar_row_m":"chest_sup_row","hyperext_m":"hyperext","bb_shrug":"shrug","smith_shrug":"shrug","cable_shrug":"shrug","shrug_m":"shrug","ohp":"ohp","db_press":"db_press","machine_sp":"db_press","iso_sp":"db_press","arnold":"arnold","lat_raise":"lat_raise","cable_lat":"lat_raise","front_raise":"front_raise","face_pull":"face_pull","rear_delt":"face_pull","seated_bb_press":"db_press","push_press":"push_press","upright_row":"upright_row","bb_front_raise":"front_raise","rev_fly_db":"face_pull","lat_raise_m":"lat_raise","cable_rear_fly":"face_pull","cable_upright":"upright_row","smith_sp":"db_press","rear_delt_row":"rear_delt_row","bb_curl":"bb_curl","db_curl":"bb_curl","hammer":"hammer","ez_reverse":"ez_reverse","preacher":"bb_curl","cable_curl":"bb_curl","conc_curl":"bb_curl","ez_curl":"bb_curl","drag_curl":"drag_curl","zottman":"zottman","incline_curl":"bb_curl","spider_curl":"bb_curl","curl_m":"bb_curl","rope_hammer":"hammer","high_cable_curl":"bb_curl","bayesian":"bb_curl","cgbp":"cgbp","skull":"skull","pushdown":"pushdown","oh_ext":"skull","bench_dip":"bench_dip","jm_press":"bench_dip","db_oh_ext":"skull","db_skull":"skull","tate_press":"tate_press","tri_kickback":"tri_kickback","cable_kickback":"tri_kickback","rev_pushdown":"pushdown","tri_dip_m":"bench_dip","tri_ext_m":"skull","squat":"squat","front_squat":"front_squat","leg_press":"leg_press","hack":"hack","goblet":"goblet","bulgarian":"leg_press","lunge":"leg_press","leg_ext":"leg_ext","leg_curl":"leg_curl","seat_curl":"leg_curl","rdl":"rdl","sumo":"sumo","smith_squat":"smith_squat","good_morning":"good_morning","bb_lunge":"leg_press","bb_bulgarian":"leg_press","db_rdl":"db_rdl","step_up":"step_up","sl_leg_press":"leg_press","rev_hack":"leg_press","pendulum":"leg_press","belt_squat":"leg_press","sl_leg_ext":"leg_ext","stand_leg_curl":"leg_curl","adductor":"adductor","smith_bulgarian":"leg_press","hip_thrust":"hip_thrust","abductor":"abductor","kickback":"kickback","hip_thrust_m":"hip_thrust","glute_kick_m":"hip_thrust","pull_through":"pull_through","ghr":"ghr","calf_stand":"calf_stand","calf_seat":"leg_curl","donkey_calf":"calf_stand","leg_press_calf":"calf_stand","smith_calf":"calf_stand","plank":"plank","crunch":"crunch","hang_raise":"crunch","ab_wheel":"ab_wheel","cable_crunch":"cable_crunch","russian":"russian","ab_m":"cable_crunch","rotary_torso":"russian","captains":"crunch","pallof":"pallof","woodchopper":"woodchopper","decline_situp":"crunch","wrist_curl":"wrist_curl","rev_wrist_curl":"rev_wrist_curl","kb_swing":"kb_swing","clean":"clean","farmers":"farmers"};
+const FIG={"bench":"bench","incline_bench":"bench","db_bench":"bench","db_incline":"bench","db_fly":"db_fly","cable_cross":"db_fly","chest_press":"bench","pec_deck":"db_fly","machine_fly":"db_fly","pushup":"pushup","dips":"dips","decline_bench":"bench","guillotine":"bench","db_decline":"db_decline","db_incline_fly":"db_incline_fly","db_pullover":"db_pullover","hex_press":"db_decline","incline_press_m":"bench","decline_press_m":"db_decline","iso_chest":"bench","cable_fly_seat":"db_fly","low_high_fly":"db_fly","smith_bench":"bench","assisted_dip":"dips","deadlift":"deadlift","pullup":"pullup","chinup":"chinup","lat_pd":"pullup","bb_row":"bb_row","db_row":"db_row","cable_row":"cable_row","tbar_row":"bb_row","pullover":"pullover","hyperext":"hyperext","shrug":"shrug","pendlay":"bb_row","rack_pull":"rack_pull","meadows":"meadows","chest_sup_row":"chest_sup_row","db_deadlift":"db_deadlift","rev_pulldown":"chinup","sa_pulldown":"sa_pulldown","pullover_m":"pullover","assisted_pullup":"assisted_pullup","iso_row":"iso_row","high_row":"iso_row","iso_front_pd":"sa_pulldown","tbar_row_m":"chest_sup_row","hyperext_m":"hyperext","bb_shrug":"shrug","smith_shrug":"shrug","cable_shrug":"shrug","shrug_m":"shrug","ohp":"ohp","db_press":"db_press","machine_sp":"db_press","iso_sp":"db_press","arnold":"arnold","lat_raise":"lat_raise","cable_lat":"lat_raise","front_raise":"front_raise","face_pull":"face_pull","rear_delt":"rear_delt","seated_bb_press":"db_press","push_press":"push_press","upright_row":"upright_row","bb_front_raise":"front_raise","rev_fly_db":"rear_delt","lat_raise_m":"lat_raise","cable_rear_fly":"rear_delt","cable_upright":"upright_row","smith_sp":"db_press","rear_delt_row":"rear_delt_row","bb_curl":"bb_curl","db_curl":"bb_curl","hammer":"hammer","ez_reverse":"ez_reverse","preacher":"bb_curl","cable_curl":"bb_curl","conc_curl":"bb_curl","ez_curl":"bb_curl","drag_curl":"drag_curl","zottman":"zottman","incline_curl":"bb_curl","spider_curl":"bb_curl","curl_m":"bb_curl","rope_hammer":"hammer","high_cable_curl":"bb_curl","bayesian":"bb_curl","cgbp":"cgbp","skull":"skull","pushdown":"pushdown","oh_ext":"skull","bench_dip":"bench_dip","jm_press":"bench_dip","db_oh_ext":"skull","db_skull":"skull","tate_press":"tate_press","tri_kickback":"tri_kickback","cable_kickback":"tri_kickback","rev_pushdown":"pushdown","tri_dip_m":"bench_dip","tri_ext_m":"skull","squat":"squat","front_squat":"front_squat","leg_press":"leg_press","hack":"hack","goblet":"goblet","bulgarian":"leg_press","lunge":"leg_press","leg_ext":"leg_ext","leg_curl":"leg_curl","seat_curl":"leg_curl","rdl":"rdl","sumo":"sumo","smith_squat":"smith_squat","good_morning":"good_morning","bb_lunge":"leg_press","bb_bulgarian":"leg_press","db_rdl":"db_rdl","step_up":"step_up","sl_leg_press":"leg_press","rev_hack":"leg_press","pendulum":"leg_press","belt_squat":"leg_press","sl_leg_ext":"leg_ext","stand_leg_curl":"leg_curl","adductor":"adductor","smith_bulgarian":"leg_press","hip_thrust":"hip_thrust","abductor":"abductor","kickback":"kickback","hip_thrust_m":"hip_thrust","glute_kick_m":"hip_thrust","pull_through":"pull_through","ghr":"ghr","calf_stand":"calf_stand","calf_seat":"leg_curl","donkey_calf":"calf_stand","leg_press_calf":"calf_stand","smith_calf":"calf_stand","plank":"plank","crunch":"crunch","hang_raise":"crunch","ab_wheel":"ab_wheel","cable_crunch":"cable_crunch","russian":"russian","ab_m":"cable_crunch","rotary_torso":"russian","captains":"crunch","pallof":"pallof","woodchopper":"woodchopper","decline_situp":"crunch","wrist_curl":"wrist_curl","rev_wrist_curl":"rev_wrist_curl","kb_swing":"kb_swing","clean":"clean","farmers":"farmers"};
 const FIGG={"Prsa":"g_Prsa","Leđa":"g_Lea","Ramena":"g_Ramena","Biceps":"bb_curl","Triceps":"g_Triceps","Noge":"g_Noge","Gluteus":"hip_thrust","Listovi":"calf_stand","Trbuh":"cable_crunch","Podlaktice":"rev_wrist_curl","Cijelo tijelo":"g_Cijelotijelo"};
-const FIGB=new Set(["deadlift","pullup","chinup","bb_row","db_row","cable_row","pullover","hyperext","shrug","rack_pull","meadows","chest_sup_row","db_deadlift","rev_pulldown","sa_pulldown","assisted_pullup","iso_row","face_pull","upright_row","rear_delt_row","cgbp","skull","pushdown","bench_dip","tate_press","tri_kickback","leg_press","hack","goblet","rdl","sumo","smith_squat","good_morning","db_rdl","step_up","hip_thrust","abductor","kickback","pull_through","ghr","kb_swing","clean","farmers","g_Lea","g_Triceps","g_Cijelotijelo"]);
+const FIGB=new Set(["deadlift","pullup","chinup","bb_row","db_row","cable_row","pullover","hyperext","shrug","rack_pull","meadows","chest_sup_row","db_deadlift","sa_pulldown","assisted_pullup","iso_row","face_pull","rear_delt","upright_row","rear_delt_row","cgbp","skull","pushdown","bench_dip","tate_press","tri_kickback","leg_press","hack","goblet","rdl","sumo","smith_squat","good_morning","db_rdl","step_up","hip_thrust","abductor","kickback","pull_through","ghr","kb_swing","clean","farmers","g_Lea","g_Triceps","g_Cijelotijelo"]);
 /* FIG:end */
 
 function mus3d(ex){
@@ -1165,6 +1178,7 @@ function vExercise(id){
     <div class="muted" style="font-size:12px">${esc(figSide(ex)||L('Lijevo sprijeda, desno straga','Left: front, right: back'))}</div></div></div>`;
   h+=`<button class="btn block" type="button" data-a="open3d" data-id="${id}" style="display:flex;align-items:center;justify-content:center;gap:8px">${I.cube||''}${L('Pogledaj mišiće u 3D','See the muscles in 3D')}</button>`;
   h+=`<button class="btn primary block" data-a="quickMax" data-id="${id}">+ ${L('Upiši trenutni maksimum','Log current max')}</button>`;
+  h+=`<button class="btn block" data-a="renEx" data-id="${id}">${L('Preimenuj vježbu','Rename exercise')}</button>`;
   h+=`<div class="tiles">`;
   if(t==='w')h+=tile(L('Procijenjeni 1RM','Estimated 1RM'),b.e1rm?fmt(Math.round(b.e1rm*2)/2)+' kg':'–',L('Epley formula','Epley formula'))+tile(L('Najveća kilaža','Heaviest weight'),b.maxKg?fmt(b.maxKg)+' kg':'–','')+tile(L('Najbolji set (volumen)','Best set volume'),b.vol?fmtInt(b.vol)+' kg':'–',L('kg × pon.','kg × reps'))+tile(L('Treninga','Workouts'),b.sessions,last);
   else if(t==='bw')h+=tile(L('Najviše ponavljanja','Most reps'),b.reps||'–','')+tile(L('Najveći dodatni teret','Most added weight'),b.maxKg?'+'+fmt(b.maxKg)+' kg':'–','')+tile(L('Setova ukupno','Total sets'),b.sets,'')+tile(L('Treninga','Workouts'),b.sessions,last);
@@ -1417,6 +1431,15 @@ function renderSheet(){
       <div class="field"><label for="nxEquip">${L('Oprema','Equipment')}</label><select class="inp" id="nxEquip">${EQUIP.map(m=>`<option value="${m}">${esc(eq(m))}</option>`).join('')}</select></div>
       <div class="field"><label for="nxType">${L('Kako se bilježi','How it’s logged')}</label><select class="inp" id="nxType">${Object.keys(TYPES).map(k=>`<option value="${k}">${esc(typeLbl(k))}</option>`).join('')}</select></div>
       <button class="btn primary block" type="submit">${L('Spremi vježbu','Save exercise')}</button><button class="btn block" type="button" data-a="${s.back?'backToPicker':'closeSheet'}">${cancel}</button></form>`;
+  }else if(s.type==='ren'){
+    const ex=exById(s.exId);const o=S.names[s.exId]||{};
+    h+=`<div class="sh-h"><h3>${L('Preimenuj vježbu','Rename exercise')}</h3></div><form class="sh-body" data-form="ren">
+      <div class="field"><label for="rnHr">${L('Hrvatski naziv','Croatian name')}</label><input class="inp" id="rnHr" value="${esc(ex.name||'')}" autocomplete="off"></div>
+      <div class="field"><label for="rnEn">${L('Engleski naziv','English name')}</label><input class="inp" id="rnEn" value="${esc(ex.en||'')}" autocomplete="off"></div>
+      <div class="sync" style="margin-bottom:10px">${L('Mijenja se samo naziv. Treninzi, maksimumi i rutine ostaju vezani na ovu vježbu.','Only the name changes. Workouts, maxes and routines stay linked to this exercise.')}</div>
+      <button class="btn primary block" type="submit">${L('Spremi naziv','Save name')}</button>
+      ${(o.hr||o.en)?`<button class="btn block" type="button" data-a="renReset" data-id="${esc(s.exId)}">${L('Vrati izvorni naziv','Restore original name')}</button>`:''}
+      <button class="btn block" type="button" data-a="closeSheet">${cancel}</button></form>`;
   }else if(s.type==='rest'){
     const opts=[0,30,45,60,75,90,105,120,150,180,240,300];const cur=s.i==null?S.settings.rest:S.active.exercises[s.i].rest;
     h+=`<div class="sh-h"><h3>${s.i==null?L('Zadani odmor','Default rest'):L('Odmor između setova','Rest between sets')}</h3></div><div class="sh-body"><div class="menu">${opts.map(o=>`<button data-a="restSet" data-v="${o}">${restLbl(o)}${cur===o?'<span class="s">✓</span>':''}</button>`).join('')}</div></div>`;
@@ -1541,7 +1564,7 @@ function checkSet(i,j){
 }
 function lastBackupTxt(){const t=S.settings.lastBackup;return t?' · '+L('zadnji backup ','last backup ')+F.dy.format(t):' · '+L('backup još nije napravljen','no backup yet');}
 function exportData(){
-  const data=JSON.stringify({app:'dnevnik-kilaze',version:1,exportedAt:new Date().toISOString(),routines:S.routines,workouts:S.workouts,custom:S.custom,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes},null,1);
+  const data=JSON.stringify({app:'dnevnik-kilaze',version:1,exportedAt:new Date().toISOString(),routines:S.routines,workouts:S.workouts,custom:S.custom,names:S.names,settings:S.settings,bw:S.bw,meas:S.meas,maxes:S.maxes},null,1);
   const fname='dnevnik-kilaze-'+new Date().toISOString().slice(0,10)+'.json';
   const done=()=>{S.settings.lastBackup=Date.now();lsSave();renderMain();};
   (async()=>{
@@ -1560,6 +1583,7 @@ function importData(txt){
   d.workouts.forEach(w=>{if(w&&w.id&&Array.isArray(w.exercises)&&!ids.has(w.id)){S.workouts.push(w);ids.add(w.id);added++;pushWorkout(w);}});
   S.workouts.sort((a,b)=>b.start-a.start);
   if(Array.isArray(d.custom))d.custom.forEach(c=>{if(c&&c.id&&!S.custom.some(x=>x.id===c.id))S.custom.push(c);});
+  if(d.names&&typeof d.names==='object'&&!Array.isArray(d.names))Object.keys(d.names).forEach(k=>{const o=d.names[k];if(o&&!S.names[k])S.names[k]={hr:o.hr||'',en:o.en||''};});
   if(Array.isArray(d.routines))d.routines.forEach(r=>{if(r&&r.id&&!S.routines.some(x=>x.id===r.id))S.routines.push(r);});
   if(Array.isArray(d.bw))d.bw.forEach(b=>{if(b&&b.d&&!S.bw.some(x=>x.d===b.d))S.bw.push(b);});migrateBw();
   if(Array.isArray(d.maxes))d.maxes.forEach(m=>{if(m&&m.id&&m.exId&&!S.maxes.some(x=>x.id===m.id))S.maxes.push(m);});
@@ -1704,6 +1728,8 @@ const A={
   quickMax(el){openSheet({type:'max',exId:el.dataset.id});setTimeout(()=>{const i=$('#mxKg')||$('#mxR');i&&i.focus();},60);},
   maxFeel(el){const on=el.getAttribute('aria-pressed')==='true';el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));if(!on)el.setAttribute('aria-pressed','true');},
   maxEdit(el){const m=S.maxes.find(x=>x.id===el.dataset.id);if(m)openSheet({type:'max',exId:m.exId,editId:m.id});},
+  renEx(el){openSheet({type:'ren',exId:el.dataset.id});setTimeout(()=>{const i=$('#rnHr');i&&i.focus();},60);},
+  renReset(el){const id=el.dataset.id;delete S.names[id];touchMeta();closeSheet();render();toast(L('Vraćen izvorni naziv.','Original name restored.'));},
   maxDel(el){const id=el.dataset.id;S.maxes=S.maxes.filter(x=>x.id!==id);touchMeta();closeSheet();render();toast(L('Unos obrisan.','Entry deleted.'));},
   openExFromSheet(el){closeSheet();ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
   sheetAct(el){const a=ui.sheet&&ui.sheet.actions[+el.dataset.i];if(a&&a.fn)a.fn();}
@@ -1739,6 +1765,14 @@ document.addEventListener('submit',ev=>{const form=ev.target;ev.preventDefault()
     const i=S.maxes.findIndex(x=>x.id===rec.id);if(i>=0)S.maxes[i]=rec;else S.maxes.push(rec);touchMeta();closeSheet();render();
     const better=t==='w'?e1rm(kg,rp)>prior.e1rm+0.01||kg>prior.maxKg:rp>prior.reps;
     toast(prior.sets&&better?L('Novi rekord: ','New record: ')+setStr(rec,t):L('Maksimum spremljen: ','Max saved: ')+setStr(rec,t));}
+  else if(form.dataset.form==='ren'){const id=ui.sheet.exId;const org=exOrig(id)||{};
+    const hr=$('#rnHr').value.trim().slice(0,80),en=$('#rnEn').value.trim().slice(0,80);
+    if(!hr&&!en){toast(L('Upiši naziv vježbe.','Enter a name.'));return;}
+    const cu=S.custom.find(c=>c.id===id);
+    if(cu){cu.name=hr||en;if(en)cu.en=en;else delete cu.en;delete S.names[id];}
+    else{const o={};if(hr&&hr!==org.name)o.hr=hr;if(en&&en!==org.en)o.en=en;
+      if(o.hr||o.en)S.names[id]=o;else delete S.names[id];}
+    touchMeta();closeSheet();render();toast(L('Naziv spremljen.','Name saved.'));}
   else if(form.dataset.form==='newEx'){const name=$('#nxName').value.trim();if(!name){toast(L('Upiši naziv vježbe.','Enter a name.'));return;}
     const ex={id:'c'+uid(),name,muscle:$('#nxMuscle').value,equip:$('#nxEquip').value,type:$('#nxType').value};S.custom.push(ex);touchMeta();
     const back=ui.sheet.back;if(back){back.sel.push(ex.id);back.q='';ui.sheet=back;renderSheet();}else{closeSheet();renderMain();}toast(L('Vježba dodana.','Exercise added.'));}

@@ -50,6 +50,7 @@ S = {
   maxes:    [{ id, exId, d, kg, reps }],        // ručno upisani maksimumi
   meas:     [{ id, d, v: { weight, waist, chest, biceps, biceps_l, ... } }],
   custom:   [{ id, name, muscle, equip, type }], // vlastite vježbe, id počinje s "c"
+  names:    { exId: { hr, en } },               // vlastiti nazivi vježbi (korisnik ih mijenja u aplikaciji)
   settings: { lang, rest, sound, measOn, measSides, lastBackup },
   active:   null | trening u tijeku,
   deleted:  [id, ...], bw: [] (staro, prebačeno u meas), seeded, metaAt, activeAt
@@ -60,7 +61,8 @@ S = {
 - `d`, `start` i `end` su vrijeme u milisekundama.
 - Procijenjeni 1RM računa se Epley formulom: `kg × (1 + pon/30)`.
 - Trenutni maksimum vježbe je set s najvećim procijenjenim 1RM-om, kroz treninge i ručne unose zajedno (`allData()`, `bestSet()`).
-- Backup format (izvoz i uvoz): `{ app:'dnevnik-kilaze', version:1, exportedAt, routines, workouts, custom, settings, bw, meas, maxes }`. Uvoz spaja po `id` i ništa ne briše.
+- Backup format (izvoz i uvoz): `{ app:'dnevnik-kilaze', version:1, exportedAt, routines, workouts, custom, names, settings, bw, meas, maxes }`. Uvoz spaja po `id` i ništa ne briše.
+- `names` je sloj preko ugrađenog popisa: `id` ostaje isti, mijenja se samo prikazani naziv. Vlastite vježbe se preimenuju u samom zapisu u `custom`, bez `names`. `allEx()` spaja popis i nazive i pamti rezultat; `touchMeta()` poništi to pamćenje.
 
 ## Popis vježbi (`EX_RAW` u `index.html`)
 
@@ -75,6 +77,10 @@ id|hrvatski naziv|engleski naziv|skupina|oprema|vrsta|primarni mišići|sekundar
 - **vrsta**: `w` kilaža × ponavljanja, `bw` vlastita težina (+ dodatni kg), `t` vrijeme u sekundama
 - **mišići** (ključevi za lik tijela, odvojeni zarezom): `chest, delts, delt_lat, rdelt, biceps, triceps, forearms, abs, obliques, quads, adductors, hams, glutes, calves, traps, rhomboids, lats, lowback`. Primarni se boje crveno, a sekundarni svjetlije.
 - Novi mišić traži ključ u `MK` (HR/EN naziv) i oblik u `BODY` (elipsa ili pravokutnik; prednji lik oko x=24, stražnji oko x=76).
+
+### Nazive mijenja korisnik, ne Claude
+
+Naziv vježbe je korisnikov. Claude ga ne prepravlja sam, čak ni kad je netočan ili nespretan — samo ga spomene. Korisnik ga mijenja u aplikaciji: **detalj vježbe → Preimenuj vježbu** (hrvatski i engleski naziv, uz gumb „Vrati izvorni naziv”). Mišiće, skupinu i opremu Claude i dalje ispravlja.
 
 ### Pravila za dodavanje vježbe
 
@@ -92,6 +98,18 @@ iso_sp|Jednoručni potisak za ramena (Hammer Strength)|Iso-Lateral Shoulder Pres
 
 Vježbe dodane na korisnikov zahtjev: `machine_fly`, `rear_delt_row` (uveden mišić `rhomboids`), `machine_sp`, `iso_sp`, `ez_reverse`. Preimenovane: `rear_delt` → Rear Delt Machine (Reverse Fly), `pec_deck` → Pectoral Fly / Pec Deck (Machine), `bb_curl` → Bicep Curl (Straight Barbell).
 
+**10.12.2026. — provjera mišića.** Svih 158 vježbi provjereno je naziv po naziv, uz ExRx.net kao mjerilo. Ispravljeno:
+
+- **Primicanje nogu (sprava)** više ne tvrdi da radi kvadricepse i gluteus; radi samo primicače (ExRx: target primicači, sinergisti pectineus i gracilis). Isto u 3D tablici, gdje je kao pomoćni mišić stajao srednji gluteus, a on je odmicač, ne primicač.
+- **Potisci iznad glave** (`ohp`, `db_press`, `machine_sp`, `iso_sp`, `seated_bb_press`, `push_press`, `smith_sp`) sada kao primarno imaju i bočno rame, ne samo prednje. Ključ `delts` u `MK` znači prednje rame.
+- **Povlačenja i veslanja** (18 vježbi) dobila su romboide, koje su prije imale samo neke. ExRx ih kod svakog povlačenja i veslanja navodi uz srednji trapez.
+- **Čučnjevi, iskoraci i pressovi za noge** (17 vježbi) dobili su primicače kao pomoćni mišić; sumo mrtvo dizanje kao primarni.
+- **Stražnje rame**: `rear_delt` i `face_pull` dobili su romboide, kao što ih već imaju `rev_fly_db` i `cable_rear_fly`.
+- Sitnije: `chinup` (trapez i romboidi), `hip_thrust` (kvadricepsi), `clean` (listovi), `low_high_fly` (prednje rame kao pomoćni, ne glavni).
+- `GROUP_MK` (rezerva za vlastite vježbe): Leđa dobivaju romboide, Ramena bočno rame.
+
+Testovi u `tools/test/t_2dfix.mjs` sada čuvaju ta pravila, a provjeravaju i da svaka vježba ima ispravan redak u `EX3D_RAW` i da nijedan mišić nije istovremeno primaran i sekundaran.
+
 **10.12.2026.** Popis je proširen s 72 na 158 vježbi po korisnikovom katalogu teretane (šipka, bučice, sajle, Smith, Hammer Strength i ostale sprave). Tada je uveden i mišić `adductors` (primicači), s oblicima na prednjem liku i ključem `adductors` u `M3K`.
 
 ## Ikona uz naziv vježbe
@@ -108,7 +126,7 @@ Uz naziv vježbe stoji **ikona pokreta**: shema sprave i smjer pokreta strelicom
 - **Trening u tijeku**: setovi s kg i ponavljanjima, prethodni rezultat uz svaki set, vrste setova, rest timer (zadano 90 s, ±15 s, zvuk), PR obavijesti, ekran ostaje upaljen.
 - **Rutine**: vlastite rutine kao bazen vježbi s brojem vježbi po treningu. „Odaberi današnje vježbe” predlaže one koje najduže nisu rađene. Lik tijela pokazuje koje mišiće rutina pokriva.
 - **Povijest**: treninzi po mjesecima, detalj treninga, ponovi trening, spremi kao rutinu.
-- **Vježbe**: pretraga HR/EN, filteri po skupini i „Moje”, uz svaku trenutni maksimum. Dodir otvara brzi unos maksimuma bez pokretanja treninga. Detalj vježbe ima rekorde i graf (1RM, max kg, volumen, ponavljanja).
+- **Vježbe**: pretraga HR/EN, filteri po skupini i „Moje”, uz svaku trenutni maksimum. Dodir otvara brzi unos maksimuma bez pokretanja treninga. Detalj vježbe ima rekorde, graf (1RM, max kg, volumen, ponavljanja) i **Preimenuj vježbu**.
 - **Mjere**: težina, struk, prsa, biceps (zadano), plus po izboru postotak masti, vrat, ramena, bokovi, bedro, list, podlaktica (jedna strana ili L/D). Uz svaku mjeru je uputa kako mjeriti. Prikazuje promjenu za tjedan, 4 tjedna i od početka, omjer struk/prsa te graf snage za skupinu.
 - **Profil**: statistika, tjedni niz, setovi po mišićima u 30 dana, kalkulator pločica i 1RM, jezik, zadani odmor, zvuk, izvoz i uvoz backupa (iOS izbornik za dijeljenje u Datoteke).
 - Na iPhoneu postoji podsjetnik „Tjedne mjere” svake nedjelje u 7:30 (aplikacija Podsjetnici), a nedjeljom i ponedjeljkom aplikacija prikazuje traku za unos mjera.
@@ -123,9 +141,9 @@ Dodan 10.12.2026. Gumb **Pogledaj mišiće u 3D** stoji u detalju vježbe, a **3
 - **Kad dodaješ vježbu, dodaj joj i redak u `EX3D_RAW`.** Ključ koji ne postoji u `M3K` se tiho izostavi.
 - **Lik vježbe nije više 2D SVG nego slika izrenderana iz 3D modela** (`m3d/fig/*.webp`, 82 slike, 2 MB): mišići istaknuti, kostur vidljiv, ostali mišići prozirni — ista zadana postavka kao u 3D prikazu. Stranu odlučuje prvi, glavni mišić vježbe.
   - Priprema: `node tools/m3d/render_figs.mjs` izrenderira slike, pa `node tools/m3d/write_figmap.mjs` upiše popis u `index.html` između `FIG:start` i `FIG:end`. **Oba pokreni kad promijeniš `EX3D_RAW`, `GRP3D` ili izgled modela.**
-  - Service worker ih pri instalaciji spremi u cache modela, pa rade offline i ne preuzimaju se opet pri novoj verziji.
+  - Service worker ih pri instalaciji spremi u cache modela, pa rade offline i ne preuzimaju se opet pri novoj verziji. **Kad se slike promijene, podigni `FIGREV` u `sw.js`**: tada se dohvate ponovno, a veliki model ostaje u cacheu. Slika koje više nema u `m3d/fig/index.json` se izbaci.
   - 2D lik (`bodySvg`) ostaje za prikaz pokrivenosti rutine, jer je to proizvoljna unija mišića koja se ne da unaprijed izrenderati.
-- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (12 datoteka, oko 230 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
+- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (14 datoteka, oko 150 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
 - Priprema modela (`tools/m3d/`) traži portable Blender i sirovi Z-Anatomy `.blend`; ništa od toga nije u repozitoriju.
 
 ## Objava nove verzije
@@ -147,6 +165,7 @@ U Profilu je kartica **Aplikacija**: verzija, datum i sat kad je uređaj dobio t
 - **27.10.** Dodani HR/EN, lik tijela s mišićima, vlastite rutine kao bazen, tjelesne mjere i nedjeljni podsjetnik.
 - **7.11.** Dodan brzi unos maksimuma iz popisa vježbi.
 - **11.11.** Prečac se odjavljivao iz Claudea, pa je sinkronizacija bila nepouzdana.
+- **10.12.** Provjera mišića po nazivu vježbe (ExRx) i preimenovanje vježbe iz aplikacije.
 - **28.11.** Korisniku je artifact bio prespor. Odbačena je native iOS aplikacija (besplatni potpis istječe za 7 dana, a plaćeni Apple račun stoji 99 USD godišnje). Prijelaz na PWA na GitHub Pages. Svi podaci su preneseni backupom (3 treninga, 1 rutina, 27 maksimuma, 3 vlastite vježbe).
 
 ## Ideje za kasnije
