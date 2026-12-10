@@ -1,0 +1,6 @@
+# Korisnikovi podaci nikad ne idu u javni repozitorij
+*backup*.json
+
+# Radne datoteke pripreme 3D modela (Blender, sirovi model, snimke testova)
+tools/work/
+node_modules/

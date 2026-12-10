@@ -1,2 +1,0 @@
-# dnevnik-kilaze
-Prva verzija
