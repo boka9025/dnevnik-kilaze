@@ -263,7 +263,7 @@ textarea.inp.note{min-height:64px;font-size:16px;font-family:inherit;resize:vert
 <div id="toast" role="status" hidden></div>
 
 <script>
-const APP_VERSION="2026.12.10";
+const APP_VERSION="2026.12.11";
 (function(){
 "use strict";
 
@@ -279,6 +279,9 @@ if(!Array.isArray(S.meas))S.meas=[];
 if(!Array.isArray(S.maxes))S.maxes=[];
 function migrateBw(){if(Array.isArray(S.bw)&&S.bw.length){S.bw.forEach(b=>{if(b&&b.d&&typeof b.kg==='number'&&!S.meas.some(e=>e.d===b.d))S.meas.push({id:'m'+b.d.toString(36),d:b.d,v:{weight:b.kg}});});S.bw=[];return true;}return false;}
 if(migrateBw()){S.metaAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+/* Zapamti kad je uređaj dobio ovu verziju, da se u Profilu vidi
+   je li ažuriranje stvarno sjelo. */
+if(S.settings.ver!==APP_VERSION){S.settings.ver=APP_VERSION;S.settings.updAt=Date.now();lsSave();}
 
 /* ---------- language ---------- */
 const EN=()=>S.settings.lang==='en';
@@ -920,6 +923,11 @@ function vMe(){
   h+=`<button class="card" data-a="tab" data-k="measure" style="display:flex;align-items:center;gap:12px;text-align:left;width:100%"><span style="color:var(--accent)">${I.tape}</span><span style="flex:1"><b>${L('Tjelesne mjere','Body measurements')}</b><div class="sync">${L('Težina, struk, prsa, biceps…','Weight, waist, chest, biceps…')}</div></span>${I.chev}</button>`;
   h+=`<div class="sec-h"><h2>${L('Alati','Tools')}</h2></div><div class="menu"><button data-a="plateCalc">${L('Kalkulator pločica','Plate calculator')}<span class="s">${L('šipka 20 kg','20 kg bar')}</span></button><button data-a="rmCalc">${L('Kalkulator 1RM','1RM calculator')}<span class="s">${L('postoci','percentages')}</span></button></div>`;
   h+=`<div class="sec-h"><h2>${L('Postavke','Settings')}</h2></div><div class="menu"><button data-a="toggleLang">${L('Jezik','Language')}<span class="s">${EN()?'English':'Hrvatski'}</span></button><button data-a="defRest">${L('Zadani odmor','Default rest')}<span class="s">${restLbl(S.settings.rest)}</span></button><button data-a="toggleSound">${L('Zvuk kad odmor završi','Sound when rest ends')}<span class="s">${S.settings.sound?L('Uključen','On'):L('Isključen','Off')}</span></button></div>`;
+  h+=`<div class="sec-h"><h2>${L('Aplikacija','App')}</h2></div><div class="card" id="updCard" style="display:flex;flex-direction:column;gap:10px">
+    <div class="kv"><span>${L('Verzija','Version')}</span><b class="num">${APP_VERSION}</b></div>
+    <div class="sync">${L('Zadnje ažuriranje','Last updated')}: ${S.settings.updAt?esc(F.dy.format(S.settings.updAt)+' '+F.t.format(S.settings.updAt)):'–'}</div>
+    <button class="btn block" data-a="updateApp">${L('Ažuriraj aplikaciju','Update app')}</button>
+    <span class="sync" style="font-size:12px">${L('Provjeri ima li nova verzija. Ako ima, aplikacija se sama ponovno učita.','Checks for a new version. If there is one, the app reloads itself.')}</span></div>`;
   h+=`<div class="sec-h"><h2>${L('Podaci','Data')}</h2></div><div class="card" style="display:flex;flex-direction:column;gap:10px"><div id="syncLine">${syncLine()}</div>
     <div style="display:flex;gap:8px"><button class="btn block" data-a="export">${L('Izvezi backup','Export backup')}</button><button class="btn block" data-a="import">${L('Uvezi','Import')}</button></div></div>`;
   return h+'</div>';
@@ -1332,6 +1340,32 @@ const A={
   newEx(){openSheet({type:'newEx'});},
   delCustom(el){const id=el.dataset.id;confirmSheet(L('Obrisati vježbu?','Delete exercise?'),L('Stari treninzi s njom ostaju, ali će je prikazivati kao nepoznatu.','Past workouts keep it, but it will show as unknown.'),[{label:L('Obriši','Delete'),danger:true,fn:()=>{S.custom=S.custom.filter(c=>c.id!==id);touchMeta();closeSheet();ui.view=null;render();}}]);},
   openEx(el){ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
+  async updateApp(el){
+    if(!('serviceWorker' in navigator)){toast(L('Ažuriranje ovdje nije dostupno.','Updating isn’t available here.'));return;}
+    const old=el.textContent;el.disabled=true;el.textContent=L('Provjeravam…','Checking…');
+    try{
+      const reg=await navigator.serviceWorker.getRegistration();
+      if(!reg){location.reload();return;}
+      let found=!!reg.installing||!!reg.waiting;
+      const onFound=()=>{found=true;};
+      reg.addEventListener('updatefound',onFound);
+      await reg.update();
+      reg.removeEventListener('updatefound',onFound);
+      /* Događaj updatefound zna promaknuti, pa se oslanjamo i na stanje
+         registracije: novi service worker je tu ako se instalira ili čeka. */
+      if(found||reg.installing||reg.waiting){
+        toast(L('Nova verzija stiže, aplikacija se ponovno učitava.','New version found, reloading the app.'));
+        /* Pričekaj da novi service worker preuzme stranicu, inače bi se
+           ponovno učitala stara verzija iz starog cachea. */
+        await new Promise(r=>{let done=false;const fin=()=>{if(!done){done=true;r();}};
+          navigator.serviceWorker.addEventListener('controllerchange',fin,{once:true});setTimeout(fin,5000);});
+        location.reload();return;
+      }
+      toast(L('Već imaš najnoviju verziju','You already have the latest version')+' ('+APP_VERSION+').');
+    }catch(e){
+      toast(L('Provjera nije uspjela. Provjeri vezu.','The check failed. Check your connection.'));
+    }finally{el.disabled=false;el.textContent=old;}
+  },
   open3d(el){open3d(exById(el.dataset.id));},
   exInfo(el){openSheet({type:'info',exId:S.active.exercises[+el.dataset.i].exId});},
   exMuscle(el){ui.exMuscle=el.dataset.m;renderMain();},

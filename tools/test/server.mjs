@@ -17,6 +17,7 @@ const TYPES = {
 export async function serve(root) {
   const hits = [];
   const blocked = new Set();
+  const patches = [];   // {match, from, to} — simulira noviju verziju na poslužitelju
   const server = createServer(async (req, res) => {
     const url = decodeURIComponent(req.url.split('?')[0]);
     hits.push(url);
@@ -26,7 +27,13 @@ export async function serve(root) {
     const path = join(root, safe);
     try {
       if ((await stat(path)).isDirectory()) throw new Error('dir');
-      const body = await readFile(path);
+      let body = await readFile(path);
+      const ps = patches.filter(p => url.includes(p.match));
+      if (ps.length) {
+        let txt = body.toString('utf8');
+        for (const p of ps) txt = txt.split(p.from).join(p.to);
+        body = Buffer.from(txt, 'utf8');
+      }
       res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' });
       res.end(body);
     } catch {
@@ -40,6 +47,8 @@ export async function serve(root) {
     hits,
     block: s => blocked.add(s),
     unblock: s => blocked.delete(s),
+    patch: (match, from, to) => patches.push({ match, from, to }),
+    unpatch: () => { patches.length = 0; },
     close: () => new Promise(r => server.close(r)),
   };
 }

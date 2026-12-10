@@ -121,7 +121,9 @@ Dodan 10.12.2026. U detalju vježbe gumb **3D prikaz mišića** otvori cjeloekra
    - sintaksu skripte: izvuci sadržaj `<script>` i pokreni `node --check`
    - po mogućnosti klik-test u Playwrightu na širini 390 px (uvoz backupa, trening, unos maksimuma, offline)
 4. Commit i push na granu `main`. GitHub Pages objavi za 1–2 minute.
-5. Korisniku reci da zatvori i ponovno otvori aplikaciju. Prvo otvaranje preuzme novu verziju u pozadini, a drugo je prikaže.
+5. Korisniku reci da u **Profil → Aplikacija** pritisne **Ažuriraj aplikaciju**. Gumb provjeri ima li nova verzija i sam ponovno učita aplikaciju. Alternativa je zatvoriti i dvaput otvoriti aplikaciju.
+
+U Profilu je kartica **Aplikacija**: verzija, datum i sat kad je uređaj dobio tu verziju (`S.settings.ver` i `S.settings.updAt`, zapisuju se pri pokretanju kad se verzija promijeni) i gumb za ažuriranje.
 
 ## Povijest odluka
 
