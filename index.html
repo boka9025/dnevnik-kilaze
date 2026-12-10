@@ -595,10 +595,19 @@ const GRP3D={
   'Podlaktice':{p:['forearm_flex','forearm_ext'],s:[]},
   'Cijelo tijelo':{p:['quads_vast','glutmax','erector'],s:['lats','delt_ant','hams']}
 };
-/* duboki mišići: kad ih vježba ističe, ostali se prikažu prozirno */
-const DEEP3D=['transversus','obliques','psoas','ql','multifidus','piri','glutmed'];
-/* mišići na stražnjoj strani tijela: odlučuju o početnom pogledu */
-const BACK3D=['glutmax','glutmed','piri','hams','erector','multifidus','ql','lats','teres','traps_up','traps_mid','rhomboids','delt_post','triceps'];
+/* 3D prikaz se učitava tek kad ga korisnik prvi put zatraži. */
+let b3d=null,b3dBusy=false;
+async function open3d(ex){
+  if(b3dBusy)return;b3dBusy=true;
+  try{
+    if(!b3d){b3d=await import('./m3d/body3d.js');window.Body3D=b3d;}
+    const m=mus3d(ex);
+    await b3d.open({title:exName(ex),primary:m.p,secondary:m.s,approx:m.approx,
+      lang:S.settings.lang,names:M3K});
+  }catch(e){
+    toast(L('3D prikaz se nije učitao. Provjeri vezu.','The 3D view failed to load. Check your connection.'));
+  }finally{b3dBusy=false;}
+}
 function mus3d(ex){
   const ok=k=>!!M3K[k];
   const m=EX3D[ex.id];
@@ -877,7 +886,8 @@ function vExercise(id){
   h+=`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="bdbox" style="padding:8px">${bodySvg(ex,150)}</span>
     <div class="legend" style="flex:1;min-width:130px"><div><i style="background:var(--mus-p)"></i><b>${L('Primarni','Primary')}</b><br><span class="muted">${esc(m.p.map(k=>L(MK[k][0],MK[k][1])).join(', ')||'–')}</span></div>
     ${m.s.length?`<div><i style="background:var(--mus-s)"></i><b>${L('Sekundarni','Secondary')}</b><br><span class="muted">${esc(m.s.map(k=>L(MK[k][0],MK[k][1])).join(', '))}</span></div>`:''}
-    <div class="muted" style="font-size:12px">${L('Lijevo sprijeda, desno straga','Left: front, right: back')}</div></div></div>`;
+    <div class="muted" style="font-size:12px">${L('Lijevo sprijeda, desno straga','Left: front, right: back')}</div>
+    <button class="btn ghost" type="button" data-a="open3d" data-id="${id}" style="margin-top:8px">${L('3D prikaz mišića','3D muscle view')}</button></div></div>`;
   h+=`<button class="btn primary block" data-a="quickMax" data-id="${id}">+ ${L('Upiši trenutni maksimum','Log current max')}</button>`;
   h+=`<div class="tiles">`;
   if(t==='w')h+=tile(L('Procijenjeni 1RM','Estimated 1RM'),b.e1rm?fmt(Math.round(b.e1rm*2)/2)+' kg':'–',L('Epley formula','Epley formula'))+tile(L('Najveća kilaža','Heaviest weight'),b.maxKg?fmt(b.maxKg)+' kg':'–','')+tile(L('Najbolji set (volumen)','Best set volume'),b.vol?fmtInt(b.vol)+' kg':'–',L('kg × pon.','kg × reps'))+tile(L('Treninga','Workouts'),b.sessions,last);
@@ -1322,6 +1332,7 @@ const A={
   newEx(){openSheet({type:'newEx'});},
   delCustom(el){const id=el.dataset.id;confirmSheet(L('Obrisati vježbu?','Delete exercise?'),L('Stari treninzi s njom ostaju, ali će je prikazivati kao nepoznatu.','Past workouts keep it, but it will show as unknown.'),[{label:L('Obriši','Delete'),danger:true,fn:()=>{S.custom=S.custom.filter(c=>c.id!==id);touchMeta();closeSheet();ui.view=null;render();}}]);},
   openEx(el){ui.view={type:'ex',id:el.dataset.id};render();window.scrollTo(0,0);},
+  open3d(el){open3d(exById(el.dataset.id));},
   exInfo(el){openSheet({type:'info',exId:S.active.exercises[+el.dataset.i].exId});},
   exMuscle(el){ui.exMuscle=el.dataset.m;renderMain();},
   metric(el){ui.metric=el.dataset.k;renderMain();},

@@ -67,9 +67,12 @@ async function loadModel() {
   if (model) return model;
   if (modelPromise) return modelPromise;
   modelPromise = (async () => {
+    // Bez cache:'force-cache': preglednik bi inače ponovio i spremljeni
+    // neuspjeli odgovor, pa ponovni pokušaj nikad ne bi stigao do mreže.
+    // Za offline se brine service worker.
     const [hRes, bRes] = await Promise.all([
-      fetch(BASE + 'body.json', { cache: 'force-cache' }),
-      fetch(BASE + 'body.bin', { cache: 'force-cache' }),
+      fetch(BASE + 'body.json'),
+      fetch(BASE + 'body.bin'),
     ]);
     if (!hRes.ok || !bRes.ok) throw new Error('model nije dohvaćen');
     const header = await hRes.json();

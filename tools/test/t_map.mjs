@@ -103,6 +103,14 @@ const tests = {
     assert.deepEqual(r.p, GRP3D['Leđa'].p);
     assert.equal(r.approx, true);
   },
+  'tipfeler u tablici se tiho izostavi, prikaz se ne ruši'() {
+    // Ista tablica, ali s izmišljenim ključem dopisanim uz prsa.
+    const patched = src.replace('const EX3D_RAW=`bench|pect,delt_ant|triceps,serratus',
+      'const EX3D_RAW=`bench|pect,delt_ant,pecc|triceps,serratus,tricepss');
+    const m = new Function(patched)().mus3d({ id: 'bench', muscle: 'Prsa' });
+    assert.deepEqual(m.p, ['pect', 'delt_ant']);
+    assert.deepEqual(m.s, ['triceps', 'serratus']);
+  },
   'mus3d preživi nepoznatu skupinu'() {
     const r = mus3d({ id: 'cxyz', muscle: 'Nepostojeća' });
     assert.ok(Array.isArray(r.p));
