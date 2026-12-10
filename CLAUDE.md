@@ -31,6 +31,8 @@ Nema build koraka ni ovisnosti. Sve je obični HTML/CSS/JS.
 | `sw.js` | Service worker: offline cache, stale-while-revalidate |
 | `manifest.webmanifest` | Naziv, ikone, standalone prikaz |
 | `icons/` | `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` |
+| `m3d/` | 3D prikaz mišića: model (`body.json` + `body.bin`), preglednik (`body3d.js`, `body3d.css`), three.js r180, licenca |
+| `tools/` | Priprema modela (Blender, pakiranje) i testovi; `tools/work/` nije u repozitoriju |
 | `.nojekyll` | Isključuje Jekyll na GitHub Pages |
 
 - Podaci su samo na uređaju, u `localStorage` pod ključem `dnevnik-kilaze-v1`. Nema servera ni sinkronizacije.
@@ -100,6 +102,17 @@ Vježbe dodane na korisnikov zahtjev: `machine_fly`, `rear_delt_row` (uveden mi�
 - **Profil**: statistika, tjedni niz, setovi po mišićima u 30 dana, kalkulator pločica i 1RM, jezik, zadani odmor, zvuk, izvoz i uvoz backupa (iOS izbornik za dijeljenje u Datoteke).
 - Na iPhoneu postoji podsjetnik „Tjedne mjere” svake nedjelje u 7:30 (aplikacija Podsjetnici), a nedjeljom i ponedjeljkom aplikacija prikazuje traku za unos mjera.
 
+## 3D prikaz mišića
+
+Dodan 10.12.2026. U detalju vježbe gumb **3D prikaz mišića** otvori cjeloekranski prikaz: pravi anatomski model, rotiranje, pogledi Sprijeda/Straga/Bok, dodir na mišić daje naziv, strelice s nazivima, fokus kamere na mišić, prozirnost ostalih i kostur. 2D lik ostaje svugdje gdje je i bio.
+
+- Model je izveden iz **Z-Anatomy** (CC BY-SA 4.0, temeljen na BodyParts3D CC BY 4.0), pojednostavljen na ~348 000 trokuta i zapakiran u Int16 (3,2 MB). Atribucija je u `m3d/LICENSE.txt` i na dnu prikaza; mora ostati.
+- Učitava se tek na pritisak gumba (`import('./m3d/body3d.js')`), ima **vlastiti cache** `dk-m3d-v1` u `sw.js` koji preživi nove verzije aplikacije. Kad se model promijeni, podigni taj broj.
+- Mišići po vježbi su u `EX3D_RAW` u `index.html` (`id|glavni|pomoćni`), nazivi skupina u `M3K`, rezerva po skupini u `GRP3D`. Vlastita vježba bez upisanih mišića dobije mišiće svoje skupine uz napomenu „približno”.
+- **Kad dodaješ vježbu, dodaj joj i redak u `EX3D_RAW`.** Ključ koji ne postoji u `M3K` se tiho izostavi.
+- Testovi: `cd tools && npm install` jednom, pa `node test/t_*.mjs` (12 datoteka, 212 provjera). `t_full.mjs` ostavlja snimke zaslona u `tools/work/`.
+- Priprema modela (`tools/m3d/`) traži portable Blender i sirovi Z-Anatomy `.blend`; ništa od toga nije u repozitoriju.
+
 ## Objava nove verzije
 
 1. Izmijeni `index.html`.
@@ -122,3 +135,4 @@ Vježbe dodane na korisnikov zahtjev: `machine_fly`, `rear_delt_row` (uveden mi�
 
 - Automatski backup u privatni GitHub repozitorij ili Gist (osobni token), da Claude može čitati treninge bez ručnog slanja backupa.
 - Obrisati suvišnu podmapu `dnevnik-kilaze/` u repozitoriju i mrtvi kod `initDb()`.
+- Atribucija 3D modela ispisuje se samo na hrvatskom, i kad je sučelje na engleskom.
