@@ -136,6 +136,16 @@ test('gumb Kostur prikazuje i skriva kosti', async () => {
   assert.equal(await page.evaluate(() => window.B3.__test.bonesVisible()), false);
 });
 
+test('crte od oznaka do mišića nisu odrezane', async () => {
+  const r = await page.evaluate(() => {
+    const svg = document.querySelector('#b3d .b3-svg').getBoundingClientRect();
+    const st = document.querySelector('#b3d .b3-stage').getBoundingClientRect();
+    return { sw: svg.width, sh: svg.height, tw: st.width, th: st.height };
+  });
+  assert.equal(Math.round(r.sw), Math.round(r.tw), `širina crteža ${r.sw}, prikaza ${r.tw}`);
+  assert.equal(Math.round(r.sh), Math.round(r.th), `visina crteža ${r.sh}, prikaza ${r.th}`);
+});
+
 test('nema neuhvaćenih iznimaka', () => {
   assert.deepEqual(errors, []);
 });
