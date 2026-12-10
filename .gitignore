@@ -4,3 +4,4 @@
 # Radne datoteke pripreme 3D modela (Blender, sirovi model, snimke testova)
 tools/work/
 node_modules/
+__pycache__/

@@ -479,6 +479,7 @@ export function close() {
   if (S.onResize) removeEventListener('resize', S.onResize);
   if (S.renderer) {
     S.renderer.setAnimationLoop(null);
+    if (S.controls) S.controls.dispose();
     for (const m of S.meshes || []) m.geometry.dispose();
     for (const k of Object.keys(S.mats || {})) S.mats[k].dispose();
     S.renderer.dispose();
