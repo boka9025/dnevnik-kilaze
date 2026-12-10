@@ -1,0 +1,23 @@
+3D model tijela (body.json, body.bin)
+=====================================
+
+Izvedeno iz Z-Anatomy (https://github.com/Z-Anatomy/Models-of-human-anatomy),
+koji je sam izveden iz BodyParts3D.
+
+  Z-Anatomy — Gauthier Kervyn (dizajn, 3D, anatomija), Marcin Zielinski
+  BodyParts3D © The Database Center for Life Science
+
+Licenca: Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0) — https://creativecommons.org/licenses/by-sa/4.0/
+
+Izmjene: izdvojeni su mišići i kosti, mreže su pojednostavljene
+meshoptimizerom, pozicije kvantizirane u Int16, a objekti svrstani u
+mišićne grupe za potrebe ove aplikacije.
+
+Kao izvedeno djelo, ove datoteke se dijele pod istom licencom
+(CC BY-SA 4.0). Ostatak aplikacije nije izvedeno djelo ovog modela.
+
+three.module.min.js, three.core.min.js, OrbitControls.js
+========================================================
+three.js r180, © 2010-2025 three.js authors, MIT licenca.
+https://github.com/mrdoob/three.js
