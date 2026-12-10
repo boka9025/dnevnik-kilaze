@@ -104,7 +104,7 @@ Vježbe dodane na korisnikov zahtjev: `machine_fly`, `rear_delt_row` (uveden mi�
 
 ## 3D prikaz mišića
 
-Dodan 10.12.2026. U detalju vježbe gumb **3D prikaz mišića** otvori cjeloekranski prikaz: pravi anatomski model, rotiranje, pogledi Sprijeda/Straga/Bok, dodir na mišić daje naziv, strelice s nazivima, fokus kamere na mišić, prozirnost ostalih i kostur. 2D lik ostaje svugdje gdje je i bio.
+Dodan 10.12.2026. Gumb **Pogledaj mišiće u 3D** stoji u detalju vježbe, a **3D mišići** i u brzom unosu maksimuma (dodir na vježbu u popisu), jer je u detalju bio prezakopan. Otvori cjeloekranski prikaz: pravi anatomski model, rotiranje, pogledi Sprijeda/Straga/Bok, dodir na mišić daje naziv, strelice s nazivima, fokus kamere na mišić, prozirnost ostalih i kostur. 2D lik ostaje svugdje gdje je i bio.
 
 - Model je izveden iz **Z-Anatomy** (CC BY-SA 4.0, temeljen na BodyParts3D CC BY 4.0), pojednostavljen na ~348 000 trokuta i zapakiran u Int16 (3,2 MB). Atribucija je u `m3d/LICENSE.txt` i na dnu prikaza; mora ostati.
 - Učitava se tek na pritisak gumba (`import('./m3d/body3d.js')`), ima **vlastiti cache** `dk-m3d-v1` u `sw.js` koji preživi nove verzije aplikacije. Kad se model promijeni, podigni taj broj.

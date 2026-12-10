@@ -263,7 +263,7 @@ textarea.inp.note{min-height:64px;font-size:16px;font-family:inherit;resize:vert
 <div id="toast" role="status" hidden></div>
 
 <script>
-const APP_VERSION="2026.12.11";
+const APP_VERSION="2026.12.11.2";
 (function(){
 "use strict";
 
@@ -672,6 +672,7 @@ const I={
   timer:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4M9.5 2.5h5"/></svg>',
   x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
+  cube:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5v10"/></svg>',
   tape:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="11" r="6.5"/><circle cx="9.5" cy="11" r="2"/><path d="M9.5 17.5H21v-4h-3M14 17.5v-2M17.5 17.5v-2"/></svg>',
   play:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>'
 };
@@ -889,8 +890,8 @@ function vExercise(id){
   h+=`<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="bdbox" style="padding:8px">${bodySvg(ex,150)}</span>
     <div class="legend" style="flex:1;min-width:130px"><div><i style="background:var(--mus-p)"></i><b>${L('Primarni','Primary')}</b><br><span class="muted">${esc(m.p.map(k=>L(MK[k][0],MK[k][1])).join(', ')||'–')}</span></div>
     ${m.s.length?`<div><i style="background:var(--mus-s)"></i><b>${L('Sekundarni','Secondary')}</b><br><span class="muted">${esc(m.s.map(k=>L(MK[k][0],MK[k][1])).join(', '))}</span></div>`:''}
-    <div class="muted" style="font-size:12px">${L('Lijevo sprijeda, desno straga','Left: front, right: back')}</div>
-    <button class="btn ghost" type="button" data-a="open3d" data-id="${id}" style="margin-top:8px">${L('3D prikaz mišića','3D muscle view')}</button></div></div>`;
+    <div class="muted" style="font-size:12px">${L('Lijevo sprijeda, desno straga','Left: front, right: back')}</div></div></div>`;
+  h+=`<button class="btn block" type="button" data-a="open3d" data-id="${id}" style="display:flex;align-items:center;justify-content:center;gap:8px">${I.cube||''}${L('Pogledaj mišiće u 3D','See the muscles in 3D')}</button>`;
   h+=`<button class="btn primary block" data-a="quickMax" data-id="${id}">+ ${L('Upiši trenutni maksimum','Log current max')}</button>`;
   h+=`<div class="tiles">`;
   if(t==='w')h+=tile(L('Procijenjeni 1RM','Estimated 1RM'),b.e1rm?fmt(Math.round(b.e1rm*2)/2)+' kg':'–',L('Epley formula','Epley formula'))+tile(L('Najveća kilaža','Heaviest weight'),b.maxKg?fmt(b.maxKg)+' kg':'–','')+tile(L('Najbolji set (volumen)','Best set volume'),b.vol?fmtInt(b.vol)+' kg':'–',L('kg × pon.','kg × reps'))+tile(L('Treninga','Workouts'),b.sessions,last);
@@ -1123,7 +1124,8 @@ function renderSheet(){
       <div class="field"><label for="mxN">${L('Komentar','Comment')}</label><textarea class="inp note" id="mxN" rows="2" maxlength="300" placeholder="${L('npr. zadnje ponavljanje na rubu, ili moglo je još 2','e.g. last rep was a grind, or had 2 more in the tank')}">${rec?esc(rec.note||''):''}</textarea></div>
       <button class="btn primary block" type="submit">${rec?L('Spremi promjene','Save changes'):L('Spremi maksimum','Save max')}</button>
       ${rec?`<button class="btn danger block" type="button" data-a="maxDel" data-id="${rec.id}">${L('Obriši ovaj unos','Delete this entry')}</button>`:''}
-      <button class="btn ghost block" type="button" data-a="openExFromSheet" data-id="${ex.id}">${L('Napredak i povijest','Progress and history')} ›</button></form>`;
+      <div style="display:flex;gap:8px"><button class="btn block" type="button" data-a="open3d" data-id="${ex.id}" style="display:flex;align-items:center;justify-content:center;gap:6px">${I.cube}${L('3D mišići','3D muscles')}</button>
+      <button class="btn block" type="button" data-a="openExFromSheet" data-id="${ex.id}">${L('Napredak','Progress')} ›</button></div></form>`;
   }else if(s.type==='measSet'){
     const on=measOn();
     h+=`<div class="sh-h"><h3>${L('Što pratim','What I track')}</h3></div><div class="sh-body"><div class="list">${MEAS.map(m=>`<button class="row" data-a="measToggle" data-k="${m.k}" aria-pressed="${on.includes(m.k)}"><span class="grow"><div class="t">${esc(L(m.hr,m.en))}</div><div class="s">${m.unit}${m.side?' · '+L('lijeva/desna','left/right'):''}</div></span><span class="tick">${I.check}</span></button>`).join('')}</div>
